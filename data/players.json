@@ -2552,6 +2552,130 @@
     "일본 이치하라 보요고"
    ],
    "teams": []
+  },
+  "kt|스기모토 코우키": {
+   "pid": "56011",
+   "no": "11",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=56011",
+   "kteam": "KT",
+   "birth": "2000-05-19",
+   "h": 182,
+   "w": 90,
+   "career": "일본 오가키니혼대부고-일본 니혼대",
+   "draft": "26 KT 아시아쿼터",
+   "joined": "26KT",
+   "school": [
+    "일본 오가키니혼대부고",
+    "일본 니혼대"
+   ],
+   "teams": []
+  },
+  "kt|로건 앨런": {
+   "pid": "55912",
+   "no": "43",
+   "hand": "좌투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=55912",
+   "kteam": "KT",
+   "birth": "1997-05-23",
+   "h": 186,
+   "w": 105,
+   "career": "미국 IMG Academy(고)-NC",
+   "draft": "25 NC 자유선발",
+   "joined": "25NC",
+   "school": [
+    "미국 IMG Academy(고)"
+   ],
+   "teams": [
+    "NC"
+   ]
+  },
+  "ss|미야지 유라": {
+   "pid": "56415",
+   "no": "",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=56415",
+   "kteam": "삼성",
+   "birth": "1999-08-02",
+   "h": 186,
+   "w": 90,
+   "career": "일본 도카이대-삼성",
+   "draft": "26 삼성 아시아쿼터",
+   "joined": "26삼성",
+   "school": [
+    "일본 도카이대"
+   ],
+   "teams": [
+    "삼성"
+   ]
+  },
+  "nc|블레인 크림": {
+   "pid": "56950",
+   "no": "50",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=56950",
+   "kteam": "NC",
+   "birth": "1997-06-17",
+   "h": 178,
+   "w": 101,
+   "career": "미국 Mississippi(대)",
+   "draft": "26 NC 자유선발",
+   "joined": "26NC",
+   "school": [
+    "미국 Mississippi(대)"
+   ],
+   "teams": []
+  },
+  "nc|라일리 톰슨": {
+   "pid": "55903",
+   "no": "3",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=55903",
+   "kteam": "NC",
+   "birth": "1996-07-09",
+   "h": 190,
+   "w": 100,
+   "career": "미국 Louisville(대)",
+   "draft": "25 NC 자유선발",
+   "joined": "25NC",
+   "school": [
+    "미국 Louisville(대)"
+   ],
+   "teams": []
+  },
+  "nc|커티스 테일러": {
+   "pid": "56966",
+   "no": "66",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=56966",
+   "kteam": "NC",
+   "birth": "1995-07-25",
+   "h": 198,
+   "w": 106,
+   "career": "캐나다 British Columbia(대)",
+   "draft": "26 NC 자유선발",
+   "joined": "26NC",
+   "school": [
+    "캐나다 British Columbia(대)"
+   ],
+   "teams": []
+  },
+  "hh|오웬 화이트": {
+   "pid": "56724",
+   "no": "24",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=56724",
+   "kteam": "한화",
+   "birth": "1999-08-09",
+   "h": 190,
+   "w": 90,
+   "career": "미국 Carson(고)",
+   "draft": "26 한화 자유선발",
+   "joined": "26한화",
+   "school": [
+    "미국 Carson(고)"
+   ],
+   "teams": []
   }
  },
  "updated": "2026-12-21"
