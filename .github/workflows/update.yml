@@ -4,8 +4,8 @@ on:
   schedule:
     # 시즌(3~11월) 경기 시간대: 한국 14:00~22:59 → 5분마다
     - cron: '*/5 5-13 * 3-11 *'
-    # 매일 아침 9시 23분(한국) 한 번 — 비시즌 확인용
-    - cron: '23 0 * * *'
+    # 그 밖의 시간(비시즌 포함)에는 매시 23분 — 소식·일정·이적 소식 확인
+    - cron: '23 * * * *'
   workflow_dispatch:
     inputs:
       test_date:
@@ -50,6 +50,8 @@ jobs:
           if [ "${{ github.event_name }}" != "schedule" ] || { [ "$(date -u +%H)" = "00" ] && [ "$(date -u +%M)" -lt 30 ]; }; then python3 scripts/fetch_schedule.py || true; fi
           # 비시즌에 자동 실행이 꺼지지 않도록 매달 1일 한 번 기록을 남김
           if [ "$(date -u +%d)" = "01" ] && [ "$(date -u +%H)" = "00" ]; then date -u +%FT%TZ > data/heartbeat.txt; fi
+          # 새 소식이 없어도 '마지막 확인 시각'은 남김 (화면 위 업데이트 시각)
+          if [ -n "$(git status --porcelain data)" ] || [ "${{ github.event_name }}" != "push" ]; then TZ=Asia/Seoul date '+{"t":"%Y-%m-%dT%H:%M:%S+09:00"}' > data/checked.json; fi
           if [ -n "$(git status --porcelain data)" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; else echo "changed=false" >> "$GITHUB_OUTPUT"; fi
 
       - name: 바뀐 데이터 저장
