@@ -20,16 +20,11 @@ def main():
     req = urllib.request.Request("https://www.koreabaseball.com/Record/Ranking/Top5.aspx",
                                  headers={"User-Agent": "Mozilla/5.0 (KBO-Live personal fan page)"})
     s = urllib.request.urlopen(req, timeout=25).read().decode("utf-8", "replace")
-    blocks = re.findall(r'class="title">\s*(.*?)\s*TOP5\s*</span>.*?<ol class="rankList">(.*?)</ol>', s, re.S)
-    if not blocks:
-        # 첫 부문은 제목 형식이 달라서 따로 잡음
-        print("부문을 찾지 못함")
-        return
-    first = re.search(r'<ol class="rankList">(.*?)</ol>', s, re.S)
     lists = []
-    if first and first.group(1) != blocks[0][1]:
-        lists.append(("타율", first.group(1)))
-    lists += [(txt(t), b) for t, b in blocks]
+    for m in re.finditer(r'<ol class="rankList">(.*?)</ol>', s, re.S):
+        before = txt(s[max(0, m.start() - 3000):m.start()])
+        t = re.findall(r"([가-힣A-Za-z0-9]+)\s*TOP5", before)
+        lists.append((t[-1] if t else "타율", m.group(1)))
     out = {"bat": {}, "pit": {}}
     side = "bat"
     for title, b in lists:
