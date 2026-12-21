@@ -58,10 +58,21 @@ def split_career(c):
     return parts[: last + 1], parts[last + 1:]
 
 
-def info(name, team):
-    j = json.loads(get(BASE + "/ws/Controls.asmx/GetSearchPlayer", {"name": name},
+def search(q):
+    j = json.loads(get(BASE + "/ws/Controls.asmx/GetSearchPlayer", {"name": q},
                        {"X-Requested-With": "XMLHttpRequest"}))
-    c = pick(j.get("now") or [], team)
+    return j.get("now") or []
+
+
+def info(name, team):
+    c = pick(search(name), team)
+    if not c and " " in name:
+        # 외국인 선수는 KBO 등록명이 짧은 경우가 많음 → 이름 조각으로, 같은 팀일 때만 인정
+        for q in [name.replace(" ", "")] + name.split():
+            c = next((x for x in search(q) if x.get("T_NM") == TNM.get(team)), None)
+            if c:
+                name = c.get("P_NM") or q
+                break
     if not c:
         return None
     pid = str(c["P_ID"])
