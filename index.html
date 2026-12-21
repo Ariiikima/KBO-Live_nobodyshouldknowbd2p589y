@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e0e0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KBO 라이브">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>KBO 라이브</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 스포츠 앱 — 빠르고 단정하게, 숫자가 주인공
+   IDEA: FotMob 같은 리그 앱 — 경기 카드, 순위표, 기록 카드, 선수 프로필
+   PICTURE: 한국시리즈 최종전 스코어 카드 + 팀 컬러 유니폼 선수 카드
+   COLOUR and TYPE: 차콜 바탕, 카드, 초록 액센트, 팀 컬러 배지 / Noto Sans KR 400·600·800
+   LAYOUT: 상단 앱바, 본문 한 컬럼(최대 640px), 하단 탭바 5개, 팀·경기 상세는 아래에서 올라오는 시트 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f1f1f1,#0e0e0e);--card:light-dark(#fff,#1b1b1b);--card2:light-dark(#f6f6f6,#232323);
+--line:light-dark(#e7e7e7,#2b2b2b);--ink:light-dark(#121212,#f2f2f2);--sub:light-dark(#6a6a6a,#9c9c9c);
+--acc:light-dark(#00985f,#2ccb83);--accink:light-dark(#fff,#04170e);--chip:light-dark(#ebebeb,#282828)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app{max-width:640px;margin:0 auto;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+.lg{width:40px;height:40px;border-radius:12px;background:var(--acc);color:var(--accink);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.bar h1{font-size:19px;margin:0;line-height:1.15}
+.bar p{margin:0;color:var(--sub);font-size:13px}
+.pill{margin-left:auto;background:var(--chip);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;flex:none}
+main{padding:12px}
+.card{background:var(--card);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;font-weight:800;font-size:15px;border-bottom:1px solid var(--line)}
+.ch small{font-weight:600;color:var(--sub);font-size:13px}
+.sub{color:var(--sub)}
+.bd{--tc:#444;--tt:#fff;width:26px;height:26px;border-radius:50%;background:var(--tc);color:var(--tt);display:inline-grid;place-items:center;font-size:9.5px;font-weight:800;letter-spacing:-.3px;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.bd.lgb{width:54px;height:54px;font-size:15px}.bd.xl{width:64px;height:64px;font-size:17px}
+/* hero */
+.hero{padding:16px 14px 14px;text-align:center;background:linear-gradient(160deg,color-mix(in srgb,#074CA1 26%,var(--card)),var(--card) 62%)}
+.hero-top{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);font-weight:600}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;margin:14px 0 8px}
+.ht{display:grid;justify-items:center;gap:6px;font-weight:800;font-size:15px}
+.hs{font-size:clamp(38px,11vw,52px);font-weight:800;line-height:1;display:flex;gap:10px;align-items:baseline;font-variant-numeric:tabular-nums}
+.hs .lo{color:var(--sub)}
+.hs i{font-style:normal;color:var(--sub);font-size:.6em}
+.ft{display:inline-block;margin-top:4px;font-size:12px;font-weight:600;background:var(--chip);border-radius:99px;padding:2px 10px}
+.hnote{margin:8px 0 0;font-weight:600}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line)}
+.facts div{background:var(--card);padding:10px 8px;text-align:center}
+.facts b{display:block;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.facts span{font-size:12px;color:var(--sub)}
+/* match rows */
+.mrow{display:grid;grid-template-columns:52px minmax(0,1fr) 64px minmax(0,1fr);align-items:center;gap:6px;width:100%;padding:12px 14px;text-align:left;border-top:1px solid var(--line)}
+.mrow:first-of-type{border-top:0}
+.mrow:hover{background:var(--card2)}
+.md{font-size:12px;color:var(--sub);line-height:1.3}
+.tm{display:flex;align-items:center;gap:8px;font-weight:600}
+.tm.r{justify-content:flex-end;text-align:right}
+.sc{text-align:center;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sc .lo{color:var(--sub);font-weight:600}
+.win{font-weight:800}.los{color:var(--sub)}
+.xnote{padding:10px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--sub);display:flex;gap:8px}
+.xnote:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc);margin-top:7px;flex:none}
+.ser{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--card2);font-size:13px;font-weight:600}
+/* table */
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 14px;font-size:12px;color:var(--sub)}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:12px;color:var(--sub);font-weight:600;padding:8px 4px;text-align:right}
+td{padding:10px 4px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+th:nth-child(2),td:nth-child(2){text-align:left}
+th:first-child,td:first-child{width:34px;text-align:center;padding-left:8px}
+td:last-child,th:last-child{padding-right:14px}
+tr.tap{cursor:pointer}tr.tap:hover td{background:var(--card2)}
+.rk{position:relative;font-weight:600}
+.rk:before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--q,transparent)}
+.tn{display:flex;align-items:center;gap:8px;font-weight:600}
+.cup{width:15px;height:15px;stroke:#e0a800;fill:none;stroke-width:2}
+.bars{padding:6px 14px 14px}
+.brow{display:grid;grid-template-columns:44px minmax(0,1fr) 48px;align-items:center;gap:8px;font-size:13px;padding:4px 0}
+.btrack{height:10px;border-radius:5px;background:var(--chip);overflow:hidden}
+.btrack div{height:100%;border-radius:5px}
+.brow b{text-align:right;font-variant-numeric:tabular-nums}
+/* segmented */
+.seg{display:flex;background:var(--chip);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;padding:9px;border-radius:9px;font-weight:600;color:var(--sub);min-height:40px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.grid .card{margin:0}
+.lrow{display:flex;align-items:center;gap:10px;padding:12px 14px;width:100%;text-align:left}
+.lrow .nm{flex:1;font-weight:600}
+.lrow .nm small{display:block;color:var(--sub);font-weight:400;font-size:12px}
+.lrow .v{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.lrow.ru{border-top:1px solid var(--line);padding-block:9px}
+.lrow.ru .v{font-size:16px;color:var(--sub)}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:6px;padding:1px 7px;margin:0 14px 12px}
+/* follow */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;padding:12px}
+.tt{display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;background:var(--card2);min-height:48px;text-align:left;font-weight:600}
+.tt svg{margin-left:auto;width:18px;height:18px;flex:none}
+.star{fill:none;stroke:var(--sub);stroke-width:1.8}
+.on .star,.star.on{fill:#f5b400;stroke:#f5b400}
+.empty{padding:22px 16px;text-align:center;color:var(--sub)}
+/* sim */
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:8px;align-items:center;padding:12px 14px}
+.ctl label{font-size:12px;color:var(--sub);display:block;margin-bottom:4px}
+select{width:100%;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card2);padding:0 10px}
+.vs{text-align:center;color:var(--sub);font-weight:800;padding-top:18px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 14px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;background:var(--chip);font-weight:600}
+.btn.pri{background:var(--acc);color:var(--accink)}
+.btn[aria-pressed=true]{outline:2px solid var(--acc)}
+.sb{display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,1fr);align-items:center;padding:16px 10px 12px}
+.sb .ht b{font-size:clamp(34px,10vw,46px);line-height:1;font-variant-numeric:tabular-nums}
+.mid{display:grid;justify-items:center;gap:4px;font-size:13px;font-weight:600}
+.live{color:#ff4d4d;display:flex;align-items:center;gap:5px}
+.live:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;animation:p 1.2s infinite}
+@keyframes p{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.live:before{animation:none}.sheet{transition:none!important}}
+.dia{width:64px;height:46px}
+.outs{display:flex;gap:4px}.outs i{width:8px;height:8px;border-radius:50%;background:var(--chip)}.outs i.o{background:#ff4d4d}
+.last{text-align:center;font-size:13px;color:var(--sub);padding:0 14px 12px;min-height:32px}
+.scroll{overflow-x:auto}
+.ls{font-size:13px}.ls td,.ls th{text-align:center;padding:7px 6px;min-width:26px}
+.ls td:first-child,.ls th:first-child{text-align:left;width:auto;padding-left:14px}
+.ls .tot{font-weight:800}
+.fig{position:relative;height:150px;margin:4px 14px 6px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.wpk{display:flex;justify-content:space-between;padding:0 14px 12px;font-size:13px;font-weight:600}
+.feed{list-style:none;margin:0;padding:0;max-height:320px;overflow-y:auto}
+.feed li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;padding:9px 14px;border-top:1px solid var(--line);font-size:14px}
+.feed li span{color:var(--sub);font-size:12px;padding-top:2px}
+.feed li.big{font-weight:600}
+/* live */
+.lvdot{display:inline-block;background:#e5484d;color:#fff;font-size:10px;font-weight:800;border-radius:5px;padding:0 5px;letter-spacing:.3px;animation:lvp 1.6s ease-in-out infinite}
+@keyframes lvp{50%{opacity:.55}}@media(prefers-reduced-motion:reduce){.lvdot{animation:none}}
+.mrow.lrw{cursor:default}.mrow.lrw:hover{background:none}
+.sc small{font-size:13px;font-weight:600;color:var(--sub)}
+.lvempty{padding:14px;color:var(--sub);font-size:14px;line-height:1.6}
+.disc{font-size:12px;color:var(--sub);padding:0 4px 8px}
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav div{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{display:grid;justify-items:center;gap:2px;padding:9px 0 8px;font-size:11.5px;font-weight:600;color:var(--sub);min-height:56px}
+nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=page]{color:var(--acc)}
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.op{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:10;max-width:640px;margin:0 auto;max-height:88vh;overflow-y:auto;background:var(--bg);border-radius:20px 20px 0 0;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.sheet:not(.op){visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}
+.sheet.op{transform:none}
+.shh{padding:18px 16px 16px;position:relative}
+.shh .bd.xl{box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.shh h2{margin:10px 0 2px;font-size:24px;line-height:1.15}
+.shh p{margin:0;opacity:.85;font-size:14px}
+.x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;font-size:22px;line-height:1}
+.fol{position:absolute;right:58px;top:10px;height:44px;padding:0 14px;border-radius:22px;background:rgba(255,255,255,.18);font-weight:600;display:flex;align-items:center;gap:6px}
+.fol svg{width:18px;height:18px}
+.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center}
+.kv div{padding:12px 4px;border-left:1px solid var(--line)}.kv div:first-child{border:0}
+.kv b{display:block;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}.kv span{font-size:12px;color:var(--sub)}
+.shb{padding:12px}
+.pav{width:36px;height:36px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-weight:800;flex:none}
+.pcs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.pc{background:var(--card);padding:10px 12px;display:grid;gap:8px;align-content:start}
+.pch{display:flex;gap:8px;align-items:center}
+.pch .nm{font-weight:600;font-size:14px;line-height:1.3}.pch small{display:block;color:var(--sub);font-weight:400;font-size:12px}
+.btn.sm{min-height:40px;padding:0 12px;font-size:14px}
+.ai{font-size:12px;min-height:40px;display:flex;align-items:center}
+.pen{border-top:1px solid var(--line);background:var(--card2)}
+.pen .lrow{border-top:1px solid var(--line)}
+.lrow:disabled{opacity:.45;cursor:default}
+.mseg{margin:0 14px 12px}
+.av{width:44px;height:44px;border-radius:12px;background:var(--chip);display:grid;place-items:center;flex:none;overflow:hidden}
+.av svg{width:40px;height:40px}
+.av.xl{width:92px;height:92px;border-radius:22px;background:rgba(255,255,255,.16)}.av.xl svg{width:84px;height:84px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.chip{font-size:11px;font-weight:600;padding:1px 7px;border-radius:6px;background:var(--chip);color:var(--sub);line-height:1.6}
+.chip.mv{background:color-mix(in srgb,#f59e0b 20%,transparent);color:light-dark(#b45309,#fbbf24)}
+.chip.fa{background:color-mix(in srgb,#3b82f6 20%,transparent);color:light-dark(#1d4ed8,#93c5fd)}
+.chip.fg{background:color-mix(in srgb,#14b8a6 20%,transparent);color:light-dark(#0f766e,#5eead4)}
+.chip.rk{background:color-mix(in srgb,var(--acc) 20%,transparent);color:var(--acc)}
+.shh .chip{background:rgba(255,255,255,.2);color:#fff}
+.chev{color:var(--sub);font-size:22px;line-height:1}
+.nrow{display:grid;grid-template-columns:44px minmax(0,1fr) 14px;gap:8px;align-items:center;width:100%;padding:11px 14px;text-align:left;border-top:1px solid var(--line);font-size:14px;line-height:1.45}
+.nrow:first-of-type{border-top:0}.nrow:hover{background:var(--card2)}
+.role{font-weight:700;font-size:12px}.role.sp{color:light-dark(#1d4ed8,#93c5fd)}.role.rp{color:light-dark(#0f766e,#5eead4)}.role.cl{color:light-dark(#b91c1c,#fca5a5)}
+.stl{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px 14px}
+.stl span{background:var(--card2);border-radius:10px;padding:8px 12px;font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
+.phead{display:flex;gap:14px;align-items:center;margin-top:42px}
+.phead h2{margin:0 0 2px}
+.back{position:absolute;left:10px;top:10px;height:40px;padding:0 14px;border-radius:20px;background:rgba(255,255,255,.18);font-weight:600;color:#fff}
+.story{line-height:1.7}
+.tl{list-style:none;margin:0;padding:6px 14px 12px}
+.tl li{position:relative;padding:6px 0 6px 20px}
+.tl li:before{content:"";position:absolute;left:3px;top:13px;width:9px;height:9px;border-radius:50%;background:#f59e0b}
+.tl li+li:after{content:"";position:absolute;left:7px;top:-6px;height:18px;border-left:1px dashed var(--sub)}
+.ln a{color:var(--acc);font-weight:600;text-decoration:none}
+.srch{width:100%;font-size:16px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;color:var(--ink);margin-bottom:10px}
+.fchips{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
+.fchips button{flex:none;min-height:38px;padding:0 14px;border-radius:19px;background:var(--chip);font-weight:600;font-size:14px;color:var(--sub)}
+.fchips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ln{padding:12px 14px;border-top:1px solid var(--line)}.ln:first-of-type{border:0}
+@media(max-width:420px){.ls .bd{display:none}.ls td,.ls th{padding:7px 3px;min-width:22px}.ls td:first-child,.ls th:first-child{padding-left:12px}}
+@media(max-width:400px){.mrow{grid-template-columns:44px minmax(0,1fr) 58px minmax(0,1fr);padding-inline:10px}.tm .bd{display:none}th.hm,td.hm{display:none}.sb{grid-template-columns:minmax(0,1fr) 100px minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <div class="lg">KBO</div>
+    <div><h1>KBO 리그</h1><p>2026 시즌 종료 · <span id="upd">데이터 기준 2026.12.10</span></p></div>
+    <span class="pill">2026</span>
+  </header>
+  <main id="v"></main>
+</div>
+<nav aria-label="메뉴"><div>
+  <button data-go="matches"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>경기</button>
+  <button data-go="table"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>순위</button>
+  <button data-go="stats"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>기록</button>
+  <button data-go="following"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>팔로잉</button>
+</div></nav>
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="상세"></section>
+
+<script>
+{
+/* ---------- 2026 시즌 데이터 (언론 보도 기준, 2026.11.29 정리) ---------- */
+const T={
+ kt:{n:'KT 위즈',k:'KT',s:'KT',c:'#111',t:'#ff4545',bc:'#ff4545',city:'수원',park:'수원 KT위즈파크',w:90,l:49,d:5,ps:'한국시리즈 준우승',note:'5년 만의 정규시즌 1위. 정규시즌 상대 전적에서 밀린 팀은 삼성(7승 9패)뿐이었지만 한국시리즈에서 삼성에 1승 4패. 시즌 뒤 이강철 감독과 재계약했고, 이 감독은 올해의 감독상을 받았어요.'},
+ ss:{n:'삼성 라이온즈',k:'삼성',s:'SS',c:'#074CA1',t:'#fff',city:'대구',park:'대구 삼성라이온즈파크',w:83,l:58,d:3,ps:'한국시리즈 우승',champ:1,note:'12년 만의 한국시리즈 우승이자 통산 9번째(V9). 1패 뒤 4연승으로 정규시즌 1위 KT를 꺾었고 시리즈 MVP는 구자욱. 스토브리그에선 구자욱이 SSG로 떠났고, 원태인은 4년 195억 원에 잔류했어요.'},
+ kia:{n:'KIA 타이거즈',k:'KIA',s:'KIA',c:'#EA0029',t:'#fff',city:'광주',park:'광주-기아챔피언스필드',w:79,l:63,d:2,ps:'플레이오프 진출',note:'최종전에서 3위 확정. 준플레이오프에서 LG를 3승 무패로 꺾고 플레이오프에서 삼성에 2승 3패.'},
+ lg:{n:'LG 트윈스',k:'LG',s:'LG',c:'#C30452',t:'#fff',city:'서울',park:'잠실야구장',w:78,l:65,d:1,ps:'준플레이오프 진출',note:'디펜딩 챔피언. 와일드카드 결정전에서 두산을 4-1로 이겼지만 준플레이오프에서 KIA에 3패.'},
+ ds:{n:'두산 베어스',k:'두산',s:'DS',c:'#1a1748',t:'#fff',bc:'#5b57c9',city:'서울',park:'잠실야구장',w:73,l:66,d:5,ps:'와일드카드 결정전',note:'지난해 9위에서 5위로 올라 2년 만에 가을야구 진출.'},
+ ssg:{n:'SSG 랜더스',k:'SSG',s:'SSG',c:'#CE0E2D',t:'#ffd24a',city:'인천',park:'인천 SSG랜더스필드',w:65,l:74,d:5,ps:'',note:'6월 창단 최다 13연패를 겪고 6위로 마무리. 시즌 뒤 구자욱을 KBO 역대 최고액(8년 308억 원)에 영입했고, 외국인 4명 중 3명을 바꿨어요.'},
+ lt:{n:'롯데 자이언츠',k:'롯데',s:'LT',c:'#041E42',t:'#ff5a6e',bc:'#2d62b8',city:'부산',park:'사직야구장',w:64,l:77,d:3,ps:'',note:'레이예스가 211안타로 KBO 단일 시즌 최다 안타 신기록. 9년 연속 가을야구 진출에 실패했고, 시즌 뒤 김태형 감독과 결별하고 이동욱 감독을 선임했어요.'},
+ nc:{n:'NC 다이노스',k:'NC',s:'NC',c:'#315288',t:'#e3c79a',city:'창원',park:'창원NC파크',w:64,l:78,d:2,ps:'',note:'8위로 시즌 종료.'},
+ hh:{n:'한화 이글스',k:'한화',s:'HH',c:'#FC4E00',t:'#fff',city:'대전',park:'대전 한화생명 볼파크',w:57,l:83,d:4,ps:'',note:'지난해 정규시즌 2위에서 9위로. 김경문 감독이 계약 만료로 물러났고 류지현 전 국가대표 감독이 새 사령탑이 됐어요.'},
+ kw:{n:'키움 히어로즈',k:'키움',s:'KW',c:'#820024',t:'#fff',city:'서울',park:'고척스카이돔',w:50,l:90,d:4,ps:'',note:'4년 연속 최하위.'}
+};
+const BAT=[
+ {k:'타율',v:'.371',p:'구자욱',t:'ss',tag:'첫 타율왕'},
+ {k:'홈런',v:'45',p:'김도영',t:'kia',tag:'생애 첫 홈런왕',r:{p:'힐리어드',t:'kt',v:'44'}},
+ {k:'안타',v:'211',p:'레이예스',t:'lt',tag:'KBO 단일 시즌 신기록',r:{p:'최원준',t:'kt',v:'208'}},
+ {k:'타점',v:'139',p:'힐리어드',t:'kt'},
+ {k:'득점',v:'125',p:'최원준',t:'kt'},
+ {k:'도루',v:'55',p:'황성빈',t:'lt'},
+ {k:'출루율',v:'.458',p:'구자욱',t:'ss'},
+ {k:'장타율',v:'.647',p:'김도영',t:'kia'}];
+const PIT=[
+ {k:'다승',v:'15',p:'고영표',t:'kt',tag:'공동 1위',r:{p:'임찬규',t:'lg',v:'15'}},
+ {k:'평균자책점',v:'2.24',p:'곽빈',t:'ds',tag:'유일한 2관왕 투수'},
+ {k:'탈삼진',v:'197',p:'곽빈',t:'ds'},
+ {k:'승률',v:'.769',p:'소형준',t:'kt',tag:'10승 3패'},
+ {k:'세이브',v:'35',p:'김재윤',t:'ss'},
+ {k:'홀드',v:'25',p:'스기모토 코우키',t:'kt',tag:'아시아쿼터 첫 타이틀'}];
+const SER=[
+ {id:'ks',n:'한국시리즈',f:'7전 4선승',a:'kt',h:'ss',sa:1,sh:4,g:[{id:'ks5',d:'11.08',no:'5차전',a:'kt',h:'ss',as:1,hs:12,park:'대구 삼성라이온즈파크',notes:['삼성이 12-1 대승으로 1패 뒤 4연승, 시리즈 마무리','한국시리즈 MVP 구자욱','삼성 12년 만의 우승, 통산 9번째']}],x:['4차전 1회말 6득점, 사사구 19개로 한국시리즈 최다 기록']},
+ {id:'po',n:'플레이오프',f:'5전 3선승',a:'kia',h:'ss',sa:2,sh:3,g:[{id:'po5',d:'11.01',no:'5차전',a:'kia',h:'ss',as:1,hs:6,park:'대구 삼성라이온즈파크',notes:['원태인 호투, 타선 11안타 폭발','삼성 한국시리즈 진출 확정']}]},
+ {id:'spo',n:'준플레이오프',f:'5전 3선승',a:'lg',h:'kia',sa:0,sh:3,g:[{id:'spo1',d:'10.17',no:'1차전',a:'lg',h:'kia',as:1,hs:5,park:'광주-기아챔피언스필드',notes:['KIA 홈 1차전 승리로 시리즈 출발']}],x:['3차전(잠실) 김도영 만루홈런으로 KIA 3연승 마무리']},
+ {id:'wc',n:'와일드카드 결정전',f:'4위 1승 안고 시작',a:'ds',h:'lg',sa:0,sh:1,g:[{id:'wc1',d:'10.14',no:'1차전',a:'ds',h:'lg',as:1,hs:4,park:'잠실야구장',notes:['결승 홈런 오스틴, 경기 MVP','올해를 끝으로 철거되는 잠실구장의 마지막 라이벌전']}]}];
+const GAMES={};SER.forEach(s=>s.g.forEach(g=>GAMES[g.id]={...g,ser:s}));
+
+const UPDATED='2026.11.29';
+/* ---------- 선수 데이터 (2026 시즌·스토브리그 기사 요약, 2026.11.29 기준) ----------
+   [팀, 이름, 포지션, 태그, 이야기, 이적·계약, 출처번호] */
+const SRC=[
+'https://www.etoday.co.kr/news/view/2648940',
+'https://sports.khan.co.kr/article/202611260200006',
+'https://banggam.com/columns/kbo-2027-fa-market-preview',
+'https://www.spotvnews.co.kr/news/articleView.html?idxno=1020190',
+'https://isplus.com/article/view/isp202610050149',
+'https://khan.co.kr/article/202610051737001',
+'https://sports.khan.co.kr/article/202604021458003',
+'https://sports.khan.co.kr/article/202605151251003',
+'https://isplus.com/article/view/isp202610050074',
+'https://www.fnnews.com/news/202610012229024462',
+'https://kbmaeil.com/article/20261113500116',
+'https://www.xportsnews.com/article/2220217',
+'https://www.imaeil.com/page/view/2025123109414722622',
+'https://news.tf.co.kr/read/column/2277500.htm',
+'https://supple.kr/news/cmw7kas07jv5ral9pkdd0heys',
+'https://www.fnnews.com/news/202610141326154161',
+'https://www.mt.co.kr/sports/2026/09/07/2026090613305886592',
+'https://sports.khan.co.kr/article/202607141728003',
+'https://www.mt.co.kr/sports/2026/08/18/2026081820535840787',
+'https://www.xportsnews.com/article/2214209',
+'https://osen.co.kr/article/G1112728955',
+'https://www.nocutnews.co.kr/news/6437498',
+'https://isplus.com/article/view/isp202610210157',
+'https://osen.co.kr/article/G1112874528',
+'https://v.daum.net/v/Wl0fzggROJ',
+'https://osen.co.kr/article/G1112769197',
+'https://sports.khan.co.kr/article/202603302012006',
+'https://www.mt.co.kr/sports/2026/07/27/2026072615500051642',
+'https://www.newsis.com/view/NISX20260702_0003693577',
+'https://isplus.com/article/view/isp202610150129',
+'https://osen.co.kr/article/G1112788617',
+'https://isplus.com/article/view/isp202610110055',
+'https://www.xportsnews.com/article/2087047',
+'https://koreabaseball.com/MediaNews/News/BreakingNews/View.aspx?bdSe=61777',
+'https://osen.co.kr/article/G1112762464',
+'https://v.daum.net/v/G3FVTvhDsB',
+'https://sports.khan.co.kr/article/202604091457003',
+'https://www.xportsnews.com/article/2202715',
+'https://isplus.com/article/view/isp202610090012',
+'https://osen.co.kr/article/G1112770669',
+'https://isplus.com/article/view/isp202608260034',
+'https://osen.co.kr/article/G1112769028',
+'https://www.fnnews.com/news/202610141345063097',
+'https://v.daum.net/v/20260627053205570',
+'https://v.daum.net/v/7yG4rk5Tj3',
+'https://www.starnewskorea.com/sports/2026/01/22/2026012214105433625',
+'https://news.tf.co.kr/read/ogmeta/2292737.htm',
+'https://sports.khan.co.kr/article/202603221621003',
+'https://sports.khan.co.kr/article/202512111431003',
+'https://www.xportsnews.com/article/2103524',
+'https://www.mt.co.kr/sports/2026/09/09/2026090908161128790',
+'https://news.tf.co.kr/read/ogmeta/2356545.htm',
+'https://star.ohmynews.com/NWS_Web/OhmyStar/at_pg.aspx?CNTN_CD=A0003259993',
+'https://sports.khan.co.kr/article/202605160830003',
+'https://sports.khan.co.kr/article/202605260100006/amp',
+'https://www.nocutnews.co.kr/news/6525745',
+'https://osen.co.kr/article/G1112768997',
+'https://news.tf.co.kr/read/ogmeta/2356536.htm',
+'https://www.mt.co.kr/sports/2026/06/26/2026062610380980874',
+'https://www.koreabaseball.com/MediaNews/News/Interview/View.aspx?bdSe=61610',
+'https://osen.co.kr/article/G1112716763',
+'https://www.mt.co.kr/sports/2026/10/04/2026100416555442245',
+'https://sports.khan.co.kr/article/202606291404003',
+'https://osen.co.kr/article/G1112789183',
+'https://www.xportsnews.com/article/2131825',
+'https://www.koreabaseball.com/MediaNews/News/Interview/View.aspx?bdSe=61450',
+'https://www.koreadaily.com/article/20261009054037872',
+'https://isplus.com/article/view/isp202610190003',
+'https://www.mt.co.kr/sports/2026/07/26/2026072616001049380',
+'https://www.xportsnews.com/article/2185828',
+'https://www.xportsnews.com/article/2206892',
+'https://khan.co.kr/article/202610142226001',
+'https://www.wikitree.co.kr/articles/1166303',
+'https://www.koreabaseball.com/MediaNews/News/BreakingNews/View.aspx?bdSe=61930',
+'https://www.xportsnews.com/article/2087746',
+'https://www.mt.co.kr/sports/2026/07/26/2026072615494196213',
+'https://news.tf.co.kr/read/ogmeta/2277520.htm',
+'https://sports.khan.co.kr/article/202605051742003',
+'https://isplus.com/article/view/isp202610130124',
+'https://www.segye.com/newsView/20261015506680',
+'https://www.xportsnews.com/article/2206816',
+'https://wikidocs.net/blog/@mythos/26922/',
+'https://sports.khan.co.kr/article/202607101011003',
+'https://sports.khan.co.kr/article/202603260320006',
+'https://sports.khan.co.kr/article/202603251532023',
+'https://osen.co.kr/article/G1112832124',
+'https://sports.khan.co.kr/article/202606261535003',
+'https://www.xportsnews.com/article/2088421',
+'https://www.tving.com/sports/kbo/team/NC',
+'https://v.daum.net/v/20251229195036237',
+'https://v.daum.net/v/KUMLa7kLLF',
+'https://sports.khan.co.kr/article/202607200100006',
+'https://sports.khan.co.kr/article/202605271113003',
+'https://www.koreabaseball.com/MediaNews/News/Interview/View.aspx?bdSe=61309',
+'https://osen.co.kr/article/G1112765838',
+'https://nocutnews.co.kr/news/6603674',
+'https://knnews.co.kr/m2/list.php?gubun=ncdinos',
+'https://news.tf.co.kr/read/column/2292732.htm'];
+const PLR=[
+['kt','김현수','외야수','이적','LG의 2025년 통합 우승 멤버였다가 KT로 옮긴 베테랑. 이적 첫해 결승 홈런 등으로 정규시즌 1위에 힘을 보태며 우승 청부사라는 별명을 다시 증명했어요.',['2025 시즌 뒤 LG → KT'],4],
+['kt','최원준','외야수','이적','2026년 KT에 새로 합류한 외야수. 득점 1위(125점)에 208안타로 최다 안타 2위에 오르며 공격의 출발점 역할을 했어요.',['2026 시즌 KT 합류'],6],
+['kt','힐리어드','외야수','외국인','4번 타자 겸 중견수로 뛴 새 외국인 타자. 44홈런 139타점으로 타점왕에 올라, 로하스 이후 KT 외국인 타자의 오랜 숙제를 풀었다는 평가를 받았어요.',['2026 시즌 KT 입단'],7],
+['kt','안현민','외야수','','부상으로 두 달 넘게 빠졌다가 돌아와 3번 타순에 섰어요. 정규시즌 우승을 확정한 10월 5일 경기에서도 홈런을 쳤어요.',[],5],
+['kt','이강민','내야수','신인','KT의 약점이던 유격수 자리를 채운 신인. 시즌 초반부터 방망이도 터졌어요.',[],6],
+['kt','장준원','내야수','','정규시즌 우승을 확정한 10월 5일 롯데전에서 홈런 두 방을 날렸어요.',[],5],
+['kt','배정대','외야수','FA','KT 외야를 지켜 온 선수로, 2027 FA 자격(A등급)을 얻었어요.',['2027 FA 승인 (A등급)'],0],
+['kt','김민혁','외야수','FA','2027 FA 자격을 얻은 KT 선수 6명 가운데 한 명(A등급)이에요.',['2027 FA 승인 (A등급)'],0],
+['kt','고영표','투수','','15승으로 LG 임찬규와 함께 다승 공동 1위에 올랐어요. KT 선발진의 기둥이에요.',[],70],
+['kt','소형준','투수','','10승 3패, 승률 .769로 승률왕. 아시안게임 금메달을 따고 귀국 사흘 만에 선발로 나와 6이닝 2실점을 던졌어요.',[],9],
+['kt','오원석','투수','','선발과 불펜을 오간 좌완. 7월 NC전에서 82일 만에 승리를 따냈고, 시즌 막판엔 구원승도 챙겼어요.',[],73],
+['kt','박영현','투수','','KT 뒷문을 지킨 마무리. 시즌 막판 29세이브로 두 시즌 연속 30세이브를 눈앞에 뒀어요.',[],8],
+['kt','스기모토 코우키','투수','아시아쿼터','25홀드로 홀드왕. 아시아쿼터 선수로는 처음 KBO 개인 타이틀을 땄어요.',[],70],
+['kt','로건 앨런','투수','외국인','정규시즌 우승을 확정한 경기에서 8이닝 무실점, 삼진 14개로 개인 한 경기 최다 탈삼진 기록을 새로 썼어요.',[],5],
+['kt','한승혁','투수','FA','두 자릿수 홀드를 올린 KT 불펜 4인방 중 한 명. 2027 FA 자격(B등급)을 얻었어요.',['2027 FA 승인 (B등급)'],8],
+['ss','구자욱','외야수','FA','삼성 주장. 타율 .371·출루율 .458로 2관왕에 한국시리즈 MVP. 햄스트링 부상으로 가을엔 외야 수비를 못 했지만 방망이로 시리즈를 이끌었어요. 이번 FA 시장 최대어로 꼽혀요.',['2027 FA 승인 (A등급)','11월 26일 보도 기준 계약 발표 전'],1],
+['ss','디아즈','내야수','외국인','2025년 홈런왕 출신 1루수로 재계약해 2026년에도 삼성에서 뛰었어요. 한국시리즈에서 타석별 승리 확률 기여도가 팀 1위였어요.',['2025년 말 삼성과 재계약'],10],
+['ss','최형우','지명타자','이적','KIA에서 뛰다 친정 삼성으로 돌아온 베테랑 타자. 한국시리즈 5차전에서 적시타를 쳤어요.',['2025 시즌 뒤 KIA → 삼성 복귀'],12],
+['ss','강민호','포수','','삼성 안방을 지킨 베테랑 포수. 2026년 한국시리즈에서 생애 첫 우승을 맛봤어요.',[],14],
+['ss','김영웅','내야수','','두 시즌 연속 두 자릿수 홈런을 친 젊은 거포 3루수. 올해 부상과 슬럼프를 겪었지만 한국시리즈 5차전에서 적시타를 쳤어요.',[],11],
+['ss','이재현','내야수','','7월 두산전에서 쐐기 투런 홈런을 치는 등 하위 타선에서 장타를 보탠 유격수예요.',[],75],
+['ss','김지찬','외야수','','아시안게임 대표로 금메달을 땄고, 한국시리즈에서도 고른 활약으로 힘을 보탰어요.',[],10],
+['ss','전병우','내야수','이적,FA','2023 시즌 뒤 2차 드래프트로 키움에서 왔어요. 2026년 12홈런 54타점으로 커리어 하이를 찍으며 김영웅의 공백을 메웠어요.',['2023 2차 드래프트 키움 → 삼성','2027 FA 승인 (C등급)'],11],
+['ss','원태인','투수','FA','삼성의 토종 에이스. 플레이오프 5차전 호투로 한국시리즈 진출을 이끌었고, 우승을 확정한 5차전 선발로도 나섰어요.',['2027 FA 승인 (A등급)'],14],
+['ss','후라도','투수','외국인,이적','키움에서 뛰다 삼성으로 옮긴 외국인 투수. 2026년 개막전 선발을 맡았고, 우승을 이끈 핵심 영입으로 꼽혀요.',['키움 → 삼성'],11],
+['ss','김재윤','투수','','35세이브로 세이브왕. 다만 포스트시즌 직전 이탈해 가을에는 함께하지 못했어요.',[],11],
+['ss','김태훈','투수','이적','2023년 4월 이원석과 트레이드로 키움에서 왔어요. 2026년 47경기 평균자책점 2.48로 불펜에서 부활했어요.',['2023.4 트레이드 키움 → 삼성'],11],
+['ss','미야지 유라','투수','아시아쿼터','최고 157km 직구와 포크볼이 무기인 아시아쿼터 투수. 셋업맨 역할을 기대받고 합류했어요.',['2026 시즌 삼성 합류'],13],
+['ss','배찬승','투수','','삼성이 키우는 젊은 파워 투수로, 아시안게임 대표에 뽑혔어요.',[],13],
+['ss','이호성','투수','','2025년 막판 마무리로 활약해 2026년 삼성 뒷문의 핵심 변수로 꼽혔어요.',[],76],
+['kia','김도영','내야수','','45홈런·장타율 .647로 생애 첫 홈런왕. 2025년엔 햄스트링 부상으로 30경기만 뛰었지만, 올해는 WBC·아시안게임까지 치르고도 시즌을 완주했어요. 준플레이오프 3차전 만루홈런의 주인공이에요.',['2026 연봉 5억 → 2억5천만 원 (전년 부상 여파)'],19],
+['kia','나성범','외야수','','최형우·박찬호가 떠난 KIA 타선에서 김도영과 함께 분전한 베테랑이에요.',[],15],
+['kia','카스트로','야수','외국인','김도영이 옆에서 배우는 게 많다고 할 만큼 좋은 타자. KIA 3위 돌풍을 이끈 외국인 선수 중 한 명이에요.',[],69],
+['kia','박재현','외야수','','2026년 KIA 최고의 히트상품으로 꼽힌 2년 차 리드오프. 아시안게임 대표로 금메달을 땄어요.',[],77],
+['kia','김선빈','내야수','','전반기 부진을 겪은 베테랑 2루수. 후반기 반등이 숙제로 꼽혔어요.',[],17],
+['kia','하주석','내야수','이적','한화를 떠나 KIA에서 2026 시즌을 보냈어요. 8월 이적 후 처음 대전을 찾아 한화 팬들에게 인사했어요.',['한화 → KIA'],18],
+['kia','김태군','포수','FA','KIA 안방을 맡았지만 7월 햄스트링 부상으로 말소되기도 했어요.',['2027 FA 승인 (B등급)'],28],
+['kia','김호령','외야수','FA','데뷔 12년 차에 처음 억대 연봉을 받았어요. C등급 FA라 이적 조건이 유리하다는 평가예요.',['2027 FA 승인 (C등급)'],1],
+['kia','네일','투수','외국인','10승보다 이닝 1위가 더 자랑스럽다고 말한 KIA 에이스예요.',[],16],
+['kia','올러','투수','외국인','KIA의 외국인 농사 대풍작을 이끈 한 축으로 꼽힌 투수예요.',[],15],
+['kia','양현종','투수','','전반기에 로테이션을 한 번도 거르지 않고 매번 5이닝 이상을 던지며 젊어진 선발진을 지탱했어요.',[],17],
+['kia','이의리','투수','','시즌 초 부진으로 선발 로테이션에서 빠졌다가, 8월에는 세이브를 올리는 등 역할을 바꿨어요.',[],18],
+['kia','성영탁','투수','','전반기 깜짝 활약으로 언성 히어로에 꼽힌 3년 차. 억대 연봉에 진입했고 아시안게임 대표로도 뽑혔어요.',[],16],
+['lg','오스틴','내야수','외국인','LG에서 4번째 시즌을 보낸 1루수. 와일드카드 결정전 결승 홈런으로 경기 MVP가 됐어요. LG를 가족에게 집 같은 곳이라고 말해요.',['2025년 말 LG와 재계약'],21],
+['lg','홍창기','외야수','FA','2027 FA A등급. 올해 부진했던 성적이 협상의 변수로 꼽혀요.',['2027 FA 승인 (A등급)'],1],
+['lg','박해민','외야수','','와일드카드 결정전 7회 1사 만루에서 큰 타구를 잡아내며 위기를 막았어요.',[],72],
+['lg','박동원','포수','FA','LG 안방을 지키는 포수로, 2027 FA 자격(B등급)을 얻었어요.',['2027 FA 승인 (B등급)'],0],
+['lg','문보경','내야수','','시즌 중 부상으로 빠졌다 돌아왔고, 포스트시즌에도 수비 도중 다쳤어요.',[],22],
+['lg','신민재','내야수','','2025년 커리어 시즌을 보낸 2루수. 2026년엔 주축 야수들과 함께 타격 부진을 겪었어요.',[],22],
+['lg','문성주','외야수','','4월 두산전 9회 역전 결승타의 주인공이에요.',[],30],
+['lg','구본혁','내야수','','주전들이 빠졌을 때 빈자리를 잘 메웠다고 오스틴이 직접 칭찬한 선수예요.',[],24],
+['lg','치리노스','투수','외국인','2025년 13승으로 통합 우승에 기여하고 재계약한 에이스예요.',['2025년 말 LG와 재계약'],21],
+['lg','톨허스트','투수','외국인','2025년 대체 선수로 와 한국시리즈 2승을 거두고 재계약했어요.',['2025년 말 LG와 재계약'],21],
+['lg','임찬규','투수','','15승으로 KT 고영표와 다승 공동 1위에 올랐어요.',[],70],
+['lg','고우석','투수','이적','미국 무대 도전을 마치고 LG로 돌아와 2026년 불펜에서 공을 던졌어요.',['미국 진출 후 LG 복귀'],23],
+['lg','우강훈','투수','','2026 신인상 후보에 오른 LG 투수예요.',[],78],
+['ds','양의지','포수','FA','두산 안방의 중심. 2027 FA 시장이 열리자마자 두산과 2년 최대 55억 원에 재계약했어요.',['2027 FA · 두산 잔류 (2년 최대 55억 원)'],2],
+['ds','박찬호','내야수','이적','KIA에서 두산으로 4년 최대 80억 원에 옮긴 유격수로, 2026 FA 시장 1호 계약이었어요. 개막 초반 무득점이 이어지자 직접 선수단 미팅을 열었어요.',['2025.11 KIA → 두산 FA (4년 최대 80억 원)'],25],
+['ds','정수빈','외야수','FA','두산 중견수. 2027 FA B등급으로, 잔류 가능성이 크다는 전망이에요.',['2027 FA 승인 (B등급)'],1],
+['ds','양석환','내야수','','와일드카드 결정전 7회 1사 만루에서 대타로 나와 희생플라이를 쳤어요.',[],79],
+['ds','안재석','내야수','','두산 내야 주전으로 뛰며 시즌 최종전에도 3루수로 나섰어요.',[],80],
+['ds','박준순','내야수','','아시안게임 대표로 뽑힌 젊은 내야수예요.',[],81],
+['ds','세베리노','내야수','외국인','시즌 중 합류한 외국인 타자. 사령탑이 KBO 적응이 고무적이라고 평가했어요.',['2026 시즌 중 두산 합류'],27],
+['ds','손아섭','외야수','이적','2026 시즌 두산 유니폼을 입고 뛴 베테랑 교타자예요.',['2026 시즌 두산 소속'],28],
+['ds','곽빈','투수','','평균자책점(2.24)·탈삼진(197) 2관왕. WBC와 아시안게임 대표로도 뛰었고 와일드카드 결정전 선발로 나섰어요.',[],29],
+['ds','최민석','투수','','전반기 언성 히어로로 꼽힌 젊은 투수. 아시안게임 대표에 뽑혔어요.',[],82],
+['ds','김택연','투수','','두산의 마무리. 4월 LG전 도중 부상을 당했어요.',[],30],
+['ssg','최정','내야수','','KBO 통산 홈런 1위. 518홈런으로 2026년을 시작해 11시즌 연속 20홈런을 달성했어요. 시즌 막판 부상이 있었지만 내년 건강한 복귀가 예상돼요.',[],33],
+['ssg','김재환','외야수','이적','두산을 떠나 2025년 12월 SSG에 합류한 거포. 타자 친화 구장인 인천에서 20홈런 이상을 기대받았어요.',['2025.12 두산 → SSG'],32],
+['ssg','한유섬','지명타자','','최정·김재환·고명준과 중심 타선을 이룬 베테랑 거포예요.',[],83],
+['ssg','고명준','내야수','','최정과 김재환 뒤에서 타점을 쓸어 담는 역할을 맡은 젊은 거포예요.',[],84],
+['ssg','최지훈','외야수','FA','2027 FA 시장이 열리자 SSG와 재계약했어요.',['2027 FA · SSG 잔류'],1],
+['ssg','오태곤','야수','FA','SSG 주장. 2027 FA 1호 계약으로 SSG와 3년 총액 11억 원에 재계약했어요.',['2027 FA 1호 · SSG 잔류 (3년 11억 원)'],3],
+['ssg','박성한','내야수','','SSG 유격수로 시즌 최종전까지 리드오프를 맡았어요.',[],66],
+['ssg','조형우','포수','','아시안게임 금메달로 병역 혜택을 받아 앞으로 팀에 전념할 수 있게 됐어요.',[],31],
+['ssg','정준재','내야수','','아시안게임 금메달로 병역 혜택을 받은 2루수예요.',[],31],
+['ssg','에레디아','외야수','외국인','3년 연속 수비상을 받은 외야수. 2026년 어깨 부상으로 한동안 이탈했어요.',[],35],
+['ssg','김광현','투수','','SSG 마운드의 상징. 최정과 함께 내년 시즌 건강한 복귀가 기대돼요.',[],31],
+['ssg','조병현','투수','','아시안게임 대표에 뽑힌 SSG 불펜 투수예요.',[],81],
+['ssg','노경은','투수','','리그 최강으로 꼽힌 SSG 필승조를 이끈 베테랑이에요.',[],36],
+['ssg','김민준','투수','신인','신인으로 9승을 거두고 신인상 후보에 올랐어요.',[],31],
+['lt','레이예스','외야수','외국인','1번 타자로 211안타를 쳐 KBO 단일 시즌 최다 안타 신기록을 세웠어요. 3년 연속 최다 안타 타이틀이에요.',[],70],
+['lt','한동희','내야수','','2026년 롯데의 새 4번 타자로 자리 잡았어요.',[],38],
+['lt','고승민','내야수','','스프링캠프 중 징계로 시즌 초반을 쉬었다가, 복귀 뒤 늦게 발동이 걸렸어요.',[],37],
+['lt','나승엽','내야수','','고승민과 함께 시즌 초반을 쉬었다가 복귀 뒤 반등했어요.',[],37],
+['lt','황성빈','외야수','','55도루로 도루왕에 올랐어요.',[],70],
+['lt','전민재','내야수','','롯데 센터 라인을 단단하게 만든 내야수로 꼽혔어요.',[],38],
+['lt','손성빈','포수','','센터 라인 강화의 한 축. 시즌 최종전에서 솔로 홈런을 쳤어요.',[],42],
+['lt','김진욱','투수','','마침내 알을 깨고 올 시즌 리그 최고 수준의 좌완으로 성장한 롯데 에이스예요.',[],37],
+['lt','박세웅','투수','','시즌 최종전 선발로 나선 롯데 토종 선발이에요.',[],80],
+['lt','김원중','투수','','롯데 마무리. 8월 KIA전 만루홈런 허용 등 불펜 고민의 중심에 있었어요.',[],40],
+['lt','박정민','투수','신인','개막전에서 데뷔 첫 세이브를 올렸고 신인상 후보에 올랐어요.',[],41],
+['lt','로드리게스','투수','외국인','개막전 선발로 나서 최고 156km를 던지며 1선발 기대를 받았어요.',['2026 시즌 롯데 입단'],41],
+['nc','김주원','내야수','','2025년 첫 골든글러브와 수비상을 받은 국가대표 유격수. 재계약 대상자 중 최고 연봉(3억5천만 원)을 받았어요.',[],45],
+['nc','박민우','내야수','','2012년 창단 멤버이자 주장. 2023시즌을 앞두고 8년 140억 원 FA 계약을 맺으며 창원에 뿌리를 내렸어요.',[],46],
+['nc','김형준','포수','','3시즌 연속 10홈런을 친 NC 안방마님이에요.',[],88],
+['nc','김휘집','내야수','','외국인 타자가 부진할 때 4번 타자로 나섰고, 9월 구단 월간 MVP에 뽑혔어요.',[],68],
+['nc','블레인 크림','내야수','외국인','데이비슨 대신 7월에 합류한 1루수. 마이너리그 5시즌 연속 20홈런 파워를 기대받았어요.',['2026.7 NC 입단 (데이비슨 대체)'],44],
+['nc','권희동','외야수','FA','NC의 2027 FA 승인 선수(B등급)예요.',['2027 FA 승인 (B등급)'],0],
+['nc','구창모','투수','','라일리 부상으로 2026 개막전 선발을 맡았어요. 꿈을 이뤘다며 남다른 의미를 밝혔어요.',[],47],
+['nc','라일리 톰슨','투수','외국인','2025년 17승·216탈삼진으로 다승 공동 1위에 오른 뒤 재계약했어요.',['2025년 말 NC와 재계약'],48],
+['nc','커티스 테일러','투수','외국인','2026 시즌을 앞두고 새로 영입한 외국인 투수예요.',['2026 시즌 NC 입단'],87],
+['nc','전사민','투수','','연봉이 242% 올라 팀 내 최고 인상률을 기록했고, 첫 올스타에도 뽑혔어요.',[],49],
+['nc','김영규','투수','','국가대표 좌완 불펜이지만 2026년 시즌 아웃 부상을 당했어요.',[],86],
+['hh','강백호','지명타자','이적','KT에서 4년 100억 원 FA로 옮겨 와 이적 첫해 데뷔 첫 30홈런을 쳤어요. 개막전 연장 11회 끝내기도 그의 몫이었어요.',['2025 시즌 뒤 KT → 한화 FA (4년 100억 원)'],50],
+['hh','노시환','내야수','','비FA 11년 307억 원 장기 계약을 맺은 한화의 4번 타자예요.',['한화와 11년 307억 원 비FA 다년 계약'],51],
+['hh','문현빈','외야수','','4년 차에 시즌 초 팀 홈런 1위를 달린 3번 타자예요.',[],53],
+['hh','허인서','포수','','2022년 2차 2라운드 출신 군필 포수. 첫 풀타임 시즌에 올스타전 MVP, 신인상 후보, 포수 골든글러브 후보로까지 떠올랐어요.',[],52],
+['hh','채은성','내야수','','한화 주장. 부상으로 오래 빠졌다가 6월 복귀를 준비했어요.',[],58],
+['hh','페라자','외야수','외국인','두 시즌 만에 한화로 돌아온 외국인 타자로, 시즌 초 화력의 한 축이었어요.',['두 시즌 만에 한화 복귀'],54],
+['hh','오재원','외야수','신인','2026 신인 드래프트 1라운드 3순위. 한화 최초로 고졸 신인 개막전 리드오프로 나섰어요.',[],56],
+['hh','류현진','투수','','2026년 한미 통산 200승을 달성한 레전드예요.',[],55],
+['hh','에르난데스','투수','외국인','2026 개막전 선발로 나선 외국인 투수예요.',[],56],
+['hh','오웬 화이트','투수','외국인','한화가 마지막으로 영입해 외국인 구성을 마친 투수예요.',['2026 시즌 한화 입단'],89],
+['hh','왕옌청','투수','','6월까지 6승을 거두며 선발로 제 몫을 했어요.',[],59],
+['hh','김서현','투수','','재능 있는 젊은 투수로, 확실한 보직이 필요하다는 평가를 받았어요.',[],57],
+['hh','정우주','투수','','2년 차 시즌을 보낸 강속구 유망주예요.',[],90],
+['hh','황준서','투수','','김서현·정우주와 함께 한화 마운드의 미래로 꼽히는 투수예요.',[],57],
+['kw','안치홍','내야수','이적','2차 드래프트로 키움에 합류한 베테랑 내야수예요.',['2차 드래프트로 키움 합류'],60],
+['kw','서건창','내야수','이적','하위권 탈출을 위해 키움이 수혈한 베테랑. 6월 한화전 끝내기 안타를 쳤어요.',['키움 복귀'],65],
+['kw','이주형','외야수','','홈 개막전 멀티히트 등 키움 외야를 지켰어요.',[],64],
+['kw','박찬혁','외야수','','홈 개막전에서 멀티히트로 승리에 힘을 보탰어요.',[],64],
+['kw','박한결','내야수','신인','구단 최초로 고졸 신인 개막전 2루수 선발 출전 기록을 세웠어요.',[],56],
+['kw','히우라','내야수','외국인','5월 말 브룩스 대신 합류했고, 데이비슨과 함께 외국인 타자 두 명 체제를 이뤘어요.',['2026.5 키움 입단 (브룩스 대체)'],62],
+['kw','데이비슨','내야수','외국인,이적','NC에서 홈런왕까지 했지만 6월 방출된 뒤 키움으로 옮겼어요. 후반기 첫 3경기 타율 6할대로 부활을 알렸어요.',['2026.6 NC 방출','2026.7 키움 입단'],91],
+['kw','안우진','투수','','군 복무를 마치고 돌아온 에이스. 어깨 수술 여파로 늦게 합류했지만 최고 159km를 던졌고, 10월 한화전 10탈삼진으로 5승째를 올렸어요.',[],61],
+['kw','알칸타라','투수','외국인','키움 에이스. 홈 개막전 승리를 이끌었고, 붕대 투혼으로 8연패를 끊기도 했어요.',[],64],
+['kw','와일스','투수','외국인','2026 시즌을 앞두고 새로 영입한 외국인 투수예요.',['2026 시즌 키움 입단'],62],
+['kw','박준현','투수','신인','2026 신인 드래프트 전체 1순위. 고졸 신인 역대 13번째로 데뷔전 승리를 따냈어요.',[],63],
+['kw','김윤하','투수','','시범경기부터 선발로 나서며 키움 젊은 선발진의 한 축을 맡았어요.',[],94],
+['kw','유토','투수','','시범경기부터 선발로 나서며 키움 마운드에 힘을 보탠 투수예요.',[],94]];
+/* ---------- 투수 보강 (2026 시즌 기사 기준) ----------
+   새 선수: [팀, 이름, 포지션, 태그, 이야기, 이적·계약, 출처URL]  /  PX: 보직·기록·수정 사항 */
+PLR.push(
+['kt','보쉴리','투수','외국인','시즌 초반 7승을 올린 KT 외국인 에이스. 6월 어깨 부상으로 빠진 뒤 공백이 길어졌어요.',[],'https://www.mydaily.co.kr/page/view/2026060916370291710'],
+['kt','사우어','투수','외국인','KT 선발 로테이션을 돈 외국인 투수예요.',[],'https://osen.co.kr/article/G1112830929'],
+['kt','손동현','투수','','KT 불펜 투수로 2026 올스타전 무대를 밟았어요.',[],'https://www.tving.com/sports/kbo/team/KT'],
+['kt','김민수','투수','FA','KT 불펜 투수로, 2027 FA 자격을 얻었어요.',['2027 FA 승인'],'https://www.etoday.co.kr/news/view/2648940'],
+['ss','최원태','투수','이적','FA로 영입한 토종 선발. 전반기 14경기 3승 5패, 평균자책점 4.70으로 고전해 후반기 반등이 과제였어요.',['2024.12 LG → 삼성 FA (4년 70억 원)'],'https://v.daum.net/v/20260728130450053'],
+['ss','페덱','투수','외국인','전반기를 마친 뒤 오러클린 대신 영입한 외국인 투수로, 영입 당시 현역 빅리거였어요.',['2026.7 삼성 입단 (오러클린 대체)'],'https://v.daum.net/v/20260715082712968'],
+['kia','황동하','투수','','KIA 선발 로테이션의 토종 투수. 6월 말까지 6승 1패를 올렸어요.',[],'https://v.daum.net/v/20260627114252711'],
+['kia','정해영','투수','','통산 150세이브를 넘긴 KIA 클로저였지만 올해는 성영탁에게 9회를 넘기고 셋업으로 옮겼어요. 6월부터 흔들리며 쓰임새가 애매해졌어요.',[],'https://www.mydaily.co.kr/page/view/2026100305191797475'],
+['kia','조상우','투수','','정해영과 함께 7~8회를 막는 필승조를 꾸렸어요.',[],'https://www.mydaily.co.kr/page/view/2026100305191797475'],
+['lg','손주영','투수','','선발 10승 투수 출신. WBC 뒤 옆구리 부상으로 늦게 합류했다가, 유영찬의 팔꿈치 수술 공백을 메우려 5월 마무리로 바꿨어요. 28세이브까지 블론세이브 없이 구단 최다 14연속 세이브를 세웠어요.',[],'https://osen.co.kr/article/G1112830929'],
+['lg','유영찬','투수','','개막 후 11세이브를 올린 LG 마무리였지만 4월 팔꿈치 부상으로 수술을 받고 시즌을 마감했어요.',[],'https://sports.khan.co.kr/article/202606162000006/'],
+['lg','송승기','투수','','4월엔 완벽했지만 5월 이후 흔들렸어요. 담 증세를 털고 후반기 로테이션을 준비했어요.',[],'https://sports.khan.co.kr/article/202607160700006'],
+['lg','웰스','투수','','6월 KT전 등 LG 선발로 나선 좌완 투수예요.',[],'https://osen.co.kr/article/G1112830929'],
+['ds','잭로그','투수','외국인','2025년부터 두산 선발을 맡은 외국인 좌완. 플렉센이 빠진 시즌 초 최민석과 둘이서 선발진을 버텼어요.',[],'https://osen.co.kr/article/G1112787201'],
+['ds','플렉센','투수','외국인','돌아온 에이스로 기대를 모았지만 4월 4일 어깨를 다쳐 이탈했어요.',['두산 복귀'],'https://osen.co.kr/article/G1112777648'],
+['ds','최승용','투수','','두산 4선발. 기복이 있었지만 선발진의 한 축을 맡았어요.',[],'https://sports.khan.co.kr/article/202605210000006'],
+['ds','벤자민','투수','외국인','9월 삼성전 호투 등 시즌 후반 두산 선발진에 힘을 보탠 외국인 투수예요.',[],'https://www.nocutnews.co.kr/news/6579433'],
+['ds','이영하','투수','','9월 NC전 등 두산 불펜에서 1이닝씩 책임진 베테랑이에요.',[],'https://www.starnewskorea.com/sports/2026/09/13/2026091314241039459'],
+['ssg','김건우','투수','','지난해 투구 폼을 바꾼 뒤 2026년 2선발로 낙점됐어요. 개막 시리즈에서 첫 승을 따냈고, 9월 중순 팀 내 다승 1위(8승)였어요.',[],'https://sports.khan.co.kr/article/202603300702003/amp'],
+['ssg','화이트','투수','외국인','SSG 외국인 선발로 4월 롯데전 등 로테이션을 돌았어요.',[],'https://osen.co.kr/article/G1112787723'],
+['ssg','문승원','투수','','SSG 필승조의 베테랑. 7월 두산전에서 8회를 맡았어요.',[],'https://sports.khan.co.kr/article/202607072108003'],
+['ssg','전영준','투수','','리그 최강으로 꼽힌 SSG 불펜에서 한 단계 도약했어요.',[],'https://sports.khan.co.kr/article/202604091457003'],
+['lt','비슬리','투수','외국인','로드리게스와 원투펀치로 기대받은 외국인 투수. 10승을 거뒀지만 후반기 기복이 컸고 막판엔 부상으로 빠졌어요.',['2026 시즌 롯데 입단'],'https://isplus.com/article/view/isp202610120077'],
+['lt','나균안','투수','','5인 로테이션을 끝까지 지킨 토종 선발. 롯데 선발 5명이 모두 규정이닝을 채운 건 2014년 삼성 이후 12년 만이에요.',[],'https://isplus.com/article/view/isp202610120077'],
+['lt','교야마','투수','아시아쿼터','5선발 후보로 영입한 일본인 아시아쿼터 투수로, 시즌 중엔 불펜에서 던졌어요.',['2026 시즌 롯데 입단'],'https://osen.co.kr/article/G1112720069'],
+['lt','최준용','투수','','롯데 필승조. 7월 두산전에서 블론세이브를 했지만 팀이 연장 끝에 이겼어요.',[],'https://osen.co.kr/article/G1112832124'],
+['nc','토다','투수','아시아쿼터','NC 아시아쿼터 투수로, 시즌 후반엔 선발로도 나섰어요.',[],'https://www.koreadaily.com/article/20260913040054628'],
+['nc','클레빈저','투수','외국인','테일러를 대신해 시즌 중 영입한 외국인 투수예요.',['2026 시즌 중 NC 입단 (테일러 대체)'],'https://knnews.co.kr/m2/list.php?gubun=ncdinos'],
+['nc','류진욱','투수','','전사민과 함께 생애 첫 올스타에 뽑힌 NC 불펜 투수예요.',[],'https://knnews.co.kr/m2/list.php?gubun=ncdinos'],
+['hh','문동주','투수','','한화 토종 선발. 4월 KT전 등 선발 로테이션을 맡았어요.',[],'https://www.koreadaily.com/article/20260908051804434'],
+['kw','하영민','투수','','키움 프랜차이즈 투수로 시즌 중 비FA 다년 계약을 맺었어요. 내년 선발 3자리 중 하나로 사실상 확정이에요.',['키움과 비FA 다년 계약'],'https://isplus.com/article/view/isp202611190101'],
+['kw','정현우','투수','','2025 신인 드래프트 전체 1순위. 내년 선발 자리를 놓고 경쟁해요.',[],'https://isplus.com/article/view/isp202611190047'],
+['kw','전준표','투수','','2024 1라운드 8순위 출신으로 올해 성장한 모습을 보였어요.',[],'https://isplus.com/article/view/isp202611190101'],
+['kw','배동현','투수','','시즌 초 4승을 올렸지만 이후 7연패에 빠져 7월 말소됐어요.',[],'https://mobile.newsis.com/view/NISX20260723_0003720265']);
+/* 보직(r)·기록(st)·이야기(s)·이적(mv)·태그(tg)·출처(u) 수정 */
+const PX={
+'kt|고영표':{r:'선발',st:'15승 · 다승 공동 1위 · KT 유일 규정이닝 투수'},
+'kt|소형준':{r:'선발',st:'10승 3패 · 승률 .769 (승률왕)'},
+'kt|오원석':{r:'선발',st:'선발·불펜 겸업 · AG 대표',mv:['SSG → KT 트레이드 (KT 2년 차)'],u:'https://v.daum.net/v/20260509084715012'},
+'kt|박영현':{r:'마무리',st:'29세이브 이상 · AG 대표'},
+'kt|스기모토 코우키':{r:'불펜',st:'25홀드 (홀드왕)'},
+'kt|로건 앨런':{r:'선발',st:'우승 확정전 8이닝 14K',s:'보쉴리가 다치자 6주 단기 대체로 들어왔다가 계약이 연장돼 후반기 1선발로 나섰어요. 정규시즌 우승을 확정한 경기에서 8이닝 무실점, 삼진 14개로 개인 한 경기 최다 탈삼진을 새로 썼어요.',mv:['2025 NC → 2026 KT (대체 외국인 → 연장)']},
+'kt|한승혁':{r:'불펜',st:'10홀드 이상'},
+'kt|보쉴리':{r:'선발',st:'6월 초까지 7승'},'kt|사우어':{r:'선발'},'kt|손동현':{r:'불펜'},'kt|김민수':{r:'불펜'},
+'ss|원태인':{r:'선발',st:'규정이닝 달성 · 8월 초 6승 5패 ERA 4.14',s:'삼성의 토종 에이스. 8월 초까지 6승 5패, 평균자책점 4.14로 2020년 이후 가장 힘든 시즌을 보냈지만 가을엔 플레이오프 5차전 호투로 한국시리즈를 열었고, 우승 확정 5차전 선발도 맡았어요.'},
+'ss|후라도':{r:'선발',st:'규정이닝 달성 · 9월 초 6승 1패',s:'키움에서 옮겨 온 리그 최고 이닝이터. 개막전 선발을 맡았지만 7월 어깨 부상으로 빠졌다가 9월 복귀했어요.'},
+'ss|김재윤':{r:'마무리',st:'35세이브 · 데뷔 첫 타이틀',s:'35세이브로 2015년 데뷔 후 첫 개인 타이틀을 땄어요. 7월엔 통산 214세이브로 역대 공동 5위에 올랐어요. 다만 포스트시즌 직전 이탈했어요.'},
+'ss|김태훈':{r:'불펜',st:'47경기 ERA 2.48'},'ss|미야지 유라':{r:'불펜'},'ss|배찬승':{r:'불펜'},'ss|이호성':{r:'불펜'},
+'ss|최원태':{r:'선발',st:'전반기 3승 5패 ERA 4.70'},'ss|페덱':{r:'선발'},
+'kia|네일':{r:'선발',st:'31경기 183이닝 · 13승 7패 · ERA 3.49',s:'리그 최다 이닝(183)과 퀄리티스타트 1위(20회)에 오른 KIA 에이스. 10승보다 이닝 1위가 더 자랑스럽다고 말했어요.'},
+'kia|올러':{r:'선발',st:'30경기 178이닝 · 11승 10패 · ERA 3.13',s:'피안타율 1위(.204)에 이닝 2위. 네일과 함께 KIA 외국인 투수 동반 10승을 6년 만에 만들었어요.',u:'https://www.xportsnews.com/article/2210568'},
+'kia|양현종':{r:'선발'},'kia|이의리':{r:'불펜'},'kia|성영탁':{r:'마무리',st:'6월 첫 10세이브 · AG 대표'},
+'kia|황동하':{r:'선발',st:'6월 말 6승 1패'},'kia|정해영':{r:'불펜'},'kia|조상우':{r:'불펜'},
+'lg|임찬규':{r:'선발',st:'15승 · 다승 공동 1위 · MVP 후보'},'lg|치리노스':{r:'선발'},'lg|톨허스트':{r:'선발'},'lg|고우석':{r:'불펜'},'lg|우강훈':{r:'불펜'},
+'lg|손주영':{r:'마무리',st:'9월 19일 기준 29세이브'},'lg|유영찬':{r:'불펜',st:'11세이브 후 시즌 아웃'},'lg|송승기':{r:'선발'},'lg|웰스':{r:'선발'},
+'ds|곽빈':{r:'선발',st:'27경기 161이닝 · 11승 7패 · ERA 2.24 · 197K · WHIP 1.04',s:'평균자책점·탈삼진·WHIP 1위에 QS 공동 1위(20회). 9이닝당 탈삼진 11.01개로 선동열·류현진을 넘어 역대 1위에 올랐고, 아시안게임 결승전 선발로 금메달을 이끈 MVP 유력 후보예요.',u:'https://osen.co.kr/article/G1112892357'},
+'ds|최민석':{r:'선발',st:'27경기 14승 5패 · ERA 3.20',s:'5선발로 출발한 2년 차가 곽빈과 원투펀치가 됐어요. 아시안게임에선 2경기 9이닝 1실점으로 금메달에 힘을 보탰지만, 시즌 막판 팔꿈치 염좌로 APBC 대표팀에서 빠졌어요.',u:'https://www.xportsnews.com/article/2214687'},
+'ds|김택연':{r:'마무리'},'ds|잭로그':{r:'선발'},'ds|플렉센':{r:'선발',st:'2경기 2패 ERA 5.40 후 부상'},'ds|최승용':{r:'선발'},'ds|벤자민':{r:'선발'},'ds|이영하':{r:'불펜'},
+'ssg|김민준':{r:'선발',st:'9승 · 신인상 후보',s:'대구고 출신 2026 1라운드 5순위. 개막 직전 어깨 근육 미세 손상으로 6월 9일에야 데뷔했지만, 7월 두산전 6이닝 무실점으로 팀 9연패를 끊는 등 신인으로 9승을 거뒀어요.',u:'https://isplus.com/article/view/isp202607070251'},
+'ssg|조병현':{r:'마무리',st:'시즌 내내 마무리 유지 · AG 대표',s:'부상·부진으로 대부분 팀의 마무리가 바뀐 2026년에도 끝까지 SSG 9회를 지킨 3명 중 한 명이에요. 아시안게임 대표에도 뽑혔어요.',u:'https://www.mt.co.kr/sports/2026/06/16/2026061611395312476'},
+'ssg|노경은':{r:'불펜',st:'2025년 35홀드 홀드왕'},'ssg|김광현':{r:'선발'},
+'ssg|김건우':{r:'선발',st:'9월 중순 8승'},'ssg|화이트':{r:'선발'},'ssg|문승원':{r:'불펜'},'ssg|전영준':{r:'불펜'},
+'lt|로드리게스':{r:'선발',st:'10승 · QS 13 · 탈삼진 리그 2위권',s:'개막전 선발로 나서 최고 156km를 던진 1선발. 구위는 좋았지만 평균자책점은 4점대였고, 시즌 막판 부상으로 빠졌어요.',u:'https://isplus.com/article/view/isp202610120077'},
+'lt|김진욱':{r:'선발',st:'7승 · ERA 4.12 · 데뷔 첫 규정이닝',s:'비시즌에 사비로 일본 야구 아카데미를 찾아 투구 폼을 다듬었고, 5선발로 시작해 1선발 역할까지 맡았어요. 아시안게임 대표로도 뽑혔어요.',u:'https://isplus.com/article/view/isp202607070115'},
+'lt|박세웅':{r:'선발',st:'3승 · ERA 4.71'},'lt|김원중':{r:'마무리'},'lt|박정민':{r:'불펜'},
+'lt|비슬리':{r:'선발',st:'10승 · ERA 4.96 · QS 12'},'lt|나균안':{r:'선발'},'lt|교야마':{r:'불펜'},'lt|최준용':{r:'불펜'},
+'nc|구창모':{r:'선발',st:'29경기 163이닝 · 12승 8패 · ERA 4.03',s:'라일리 부상으로 개막전 선발을 맡았고, 데뷔 12년 만에 처음 규정이닝을 채웠어요. 12승은 개인 최다이자 NC 토종 투수 한 시즌 최다승 타이 기록이에요.',u:'https://www.xportsnews.com/article/2213771'},
+'nc|라일리 톰슨':{r:'선발'},'nc|커티스 테일러':{r:'선발',mv:['2026 시즌 NC 입단','시즌 중 클레빈저로 교체']},'nc|전사민':{r:'불펜'},'nc|김영규':{r:'불펜'},
+'nc|토다':{r:'선발'},'nc|클레빈저':{r:'선발'},'nc|류진욱':{r:'불펜'},
+'hh|류현진':{r:'선발',st:'9승 · 전반기 8승 ERA 3.26 WHIP 1.06',s:'2026년 한미 통산 200승과 2500탈삼진을 달성한 레전드. 전반기를 평균자책점 4위로 마쳤지만 후반기 승운이 따르지 않았고, 9월 22일 등판을 끝으로 시즌을 일찍 마쳤어요.',u:'https://v.daum.net/v/9tgq2TQ9lo'},
+'hh|에르난데스':{r:'선발'},'hh|오웬 화이트':{r:'선발'},'hh|왕옌청':{r:'선발',st:'6월 6승 · 대만 AG 대표'},
+'hh|김서현':{r:'불펜',s:'시즌 초 한화 마무리였지만 부진으로 보직이 바뀌었어요. 확실한 역할을 줘야 한다는 평가를 받는 재능이에요.',u:'https://www.mt.co.kr/sports/2026/06/16/2026061611395312476'},
+'hh|정우주':{r:'불펜'},'hh|황준서':{r:'불펜'},'hh|문동주':{r:'선발'},
+'kw|알칸타라':{r:'선발',st:'155이닝 · 9월 팔꿈치 수술',s:'키움 에이스. 홈 개막전 승리를 이끌었고 붕대 투혼으로 8연패를 끊기도 했어요. 9월 팔꿈치 뼛조각 제거 수술로 시즌을 일찍 마쳤고, 키움과 2027년 재계약했어요.',mv:['2027 재계약 (110만 달러)'],u:'https://isplus.com/article/view/isp202611190101'},
+'kw|와일스':{r:'선발',s:'2026 시즌을 앞두고 영입한 외국인 투수지만, 키움이 데이비슨을 데려와 외국인 타자 2명 체제로 바꾸면서 6월 방출됐어요.',mv:['2026 시즌 키움 입단','2026.6 방출 (데이비슨 영입)'],u:'https://sports.khan.co.kr/article/202606292200006'},
+'kw|유토':{r:'마무리',tg:['아시아쿼터'],st:'외국인 최초 단일 시즌 10홀드-10세이브',s:'키움의 아시아쿼터 투수로 2026 올스타전에 나선 유일한 아시아쿼터 선수였어요. 7월엔 외국인 선수 최초로 한 시즌 10홀드-10세이브를 달성했어요.',u:'https://www.tving.com/kbo/team/WO'},
+'kw|안우진':{r:'선발'},'kw|박준현':{r:'선발'},'kw|김윤하':{r:'선발'},'kw|하영민':{r:'선발'},'kw|정현우':{r:'선발'},'kw|전준표':{r:'선발'},'kw|배동현':{r:'선발',st:'4승 후 7연패'},
+'kw|데이비슨':{st:'124경기 .297 · 28홈런 89타점',mv:['2026.6 NC 방출','2026.7 키움 입단','2027 재계약 (110만 달러)'],u:'https://isplus.com/article/view/isp202611190047'},
+'kw|히우라':{st:'72경기 .272 · 13홈런 43타점',mv:['2026.5 키움 입단 (브룩스 대체)','2027 재계약 (80만 달러)'],u:'https://isplus.com/article/view/isp202611190047'}};
+
+/* ---------- 2026.12.10 업데이트: 시상식·골든글러브·스토브리그 ---------- */
+PLR.push(['kt','대니엘','투수','외국인','시즌 중 빠르게 적응해 KT 선발진의 에이스 역할을 했어요. 규정이닝은 못 채웠지만 평균자책점 2.13, 9이닝당 탈삼진 11.3개를 기록했고 한국시리즈 5차전 선발로도 나섰어요.',['2027 재계약 (120만 달러)'],'https://isplus.com/article/view/isp202612040036']);
+const PX2={
+'ss|구자욱':{t:'ssg',tg:['이적','FA'],st:'타율 .371 · 출루율 .458 · KS 타율 .500',s:'2026년 삼성 주장으로 타격 2관왕에 한국시리즈 MVP. 시즌 뒤 FA 최대어로 나와 15년 몸담은 삼성을 떠나 SSG와 KBO 역대 최고액에 계약했어요. 12월 8일엔 SSG 소속으로 4년 연속, 통산 5번째 골든글러브를 받았어요.',mv:['2012 신인 드래프트 2라운드 삼성 입단','2026.12.3 삼성 → SSG FA (8년 총액 308억 원, KBO 역대 최고액)'],u:'https://www.topstarnews.net/news/articleView.html?idxno=16292484'},
+'ss|원태인':{mv:['2027 FA 승인 (A등급)','2026.12.6 삼성 잔류 (4년 최대 195억 원, 투수 역대 최고액)'],s:'대구에서 자란 삼성의 토종 에이스. 8월 초엔 6승 5패, 평균자책점 4.14로 고전했지만 가을에 살아나 우승을 이끌었어요. NC·KIA의 200억 원대 제안을 뿌리치고 4년 최대 195억 원에 삼성에 남았고, 연평균 48억7500만 원은 역대 최고예요.',u:'https://www.mt.co.kr/article/2026120615014124524'},
+'kia|김도영':{st:'45홈런 · 장타율 .647 · 3루 실책 10개',s:'2026 정규시즌 MVP(136표 중 80표)로 개인 통산 두 번째 수상. 홈런왕·장타율 1위에 수비상까지 받았고, 골든글러브는 97.0%로 최고 득표했어요. 2025년엔 부상으로 30경기만 뛰었지만, 올해는 3루를 지키며 실책을 10개로 줄였어요.',u:'https://isplus.com/article/view/isp202611260091'},
+'hh|허인서':{st:'130경기 .283 · 20홈런 79타점',s:'2026 신인상. 군 복무를 마친 2022년 입단 포수가 첫 풀타임 시즌에 올스타 MVP, 신인상, 수비상, 골든글러브까지 휩쓸었어요. 2011년부터 양의지·강민호가 나눠 가졌던 포수 골든글러브를 16년 만에 새 얼굴로 바꿨어요.',u:'https://www.m-i.kr/news/articleView.html?idxno=2028739'},
+'ds|곽빈':{s:'평균자책점·탈삼진·WHIP 1위에 QS 공동 1위(20회). 9이닝당 탈삼진 11.01개로 역대 1위에 올랐어요. MVP 투표 2위(34표), 투수 수비상, 생애 첫 골든글러브를 받았어요.'},
+'ssg|박성한':{s:'SSG 유격수로 시즌 최종전까지 리드오프를 맡았어요. 2026 수비상과 생애 첫 골든글러브(유격수)를 받았어요.',u:'https://www.m-i.kr/news/articleView.html?idxno=2028739'},
+'nc|박민우':{s:'2012년 창단 멤버이자 주장. 2023시즌을 앞두고 8년 140억 원 FA 계약을 맺었고, 2026 골든글러브 2루수 부문을 수상했어요.',u:'https://www.yagoonara.com/awards/2026'},
+'lg|오스틴':{s:'LG에서 4번째 시즌을 보낸 1루수. 와일드카드 결정전 결승 홈런으로 경기 MVP, 시즌 뒤 수비상과 골든글러브(1루수)를 받았어요. LG와 역대 외국인 타자 최고 연봉인 200만 달러에 재계약했어요.',mv:['2025년 말 LG와 재계약','2027 재계약 (200만 달러, 외국인 타자 역대 최고 연봉)'],u:'https://www.topstarnews.net/news/articleView.html?idxno=16286013'},
+'kt|힐리어드':{st:'44홈런 · 139타점 (타점왕)',s:'4번 타자 겸 중견수로 뛴 새 외국인 타자. 4월 타율 .232로 시작했지만 44홈런 139타점으로 타점왕에 올랐고, 골든글러브 외야수 부문 최다 득표(268표)로 첫 수상했어요. KT와 150만 달러에 재계약했어요.',mv:['2026 시즌 KT 입단','2027 재계약 (150만 달러)'],u:'https://www.wikitree.co.kr/articles/1180414'},
+'lt|레이예스':{s:'1번 타자로 211안타를 쳐 KBO 단일 시즌 최다 안타 신기록을 세웠어요. 3년 연속 최다 안타 타이틀에, 골든글러브 외야수 부문 통산 3번째 수상(257표)이에요.',u:'https://namu.wiki/w/2026%20%EC%8B%A0%ED%95%9C%20SOL%20KBO%20%EA%B3%A8%EB%93%A0%EA%B8%80%EB%9F%AC%EB%B8%8C'},
+'hh|강백호':{s:'KT에서 4년 100억 원 FA로 옮겨 와 이적 첫해 데뷔 첫 30홈런-100타점을 달성했어요. 골든글러브 지명타자 부문에서 삼성 최형우를 51표 차로 제치고 수상(193표)했어요.',u:'https://www.wikitree.co.kr/articles/1181558'},
+'ssg|정준재':{s:'아시안게임 금메달로 병역 혜택을 받은 2루수. 박성한과 SSG 키스톤 콤비로 2026 수비상(2루수)을 받았어요.',u:'https://isplus.com/article/view/isp202611180081'},
+'ssg|에레디아':{s:'좌익수로 4년 연속 수비상을 받은 외야수. 2026년엔 어깨 부상으로 한동안 빠졌고, 시즌 뒤 SSG가 새 외국인 타자 하인즈를 영입하면서 결별했어요.',mv:['2026.12 SSG와 결별 (보류권 해제 요청)'],u:'https://www.topstarnews.net/news/articleView.html?idxno=16291494'},
+'lg|박해민':{s:'와일드카드 결정전 7회 1사 만루에서 큰 타구를 잡아내며 위기를 넘겼어요. 2026 수비상 중견수 부문을 받았어요.',u:'https://isplus.com/article/view/isp202611180081'},
+'lg|구본혁':{s:'주전들이 빠졌을 때 빈자리를 잘 메웠다고 오스틴이 직접 칭찬한 선수. 올해 새로 생긴 수비상 유틸리티 부문의 초대 수상자예요.',u:'https://www.topstarnews.net/news/articleView.html?idxno=16287043'},
+'ds|정수빈':{s:'두산 중견수. 2026 골든글러브 시상식에서 페어플레이상을 받았어요. FA(B등급)로 시장에 나왔어요.',mv:['2027 FA 승인 (B등급)','12월 6일 보도 기준 미계약'],u:'https://namu.wiki/w/2026%20%EC%8B%A0%ED%95%9C%20SOL%20KBO%20%EA%B3%A8%EB%93%A0%EA%B8%80%EB%9F%AC%EB%B8%8C'},
+'ds|양의지':{mv:['2027 FA 1호 계약 · 두산 잔류 (2년 최대 55억 원)']},
+'ssg|오태곤':{s:'SSG 주장. FA(C등급)로 나와 SSG와 3년 총액 11억 원에 재계약했어요.',mv:['2027 FA · SSG 잔류 (3년 11억 원)']},
+'ssg|최지훈':{mv:['2027 FA · SSG 잔류 (67억 원)'],u:'https://www.fnnews.com/news/202611210821492512'},
+'lg|홍창기':{mv:['2027 FA 승인 (A등급)','12월 6일 보도 기준 미계약']},
+'lg|박동원':{mv:['2027 FA 승인 (B등급)','12월 6일 보도 기준 미계약']},
+'kt|스기모토 코우키':{s:'25홀드로 홀드왕. 아시아쿼터 선수로는 처음 KBO 개인 타이틀을 땄어요. 시즌 뒤 일본 신인 드래프트에서 소프트뱅크 육성 3순위로 지명돼 일본으로 돌아갔어요.',mv:['2026.11 KT 떠나 소프트뱅크 입단 (NPB 육성 지명)'],u:'https://www.topstarnews.net/news/articleView.html?idxno=16286013'},
+'kt|로건 앨런':{mv:['2025 NC → 2026 KT (대체 외국인 → 연장)','2026.11 KT 보류 명단 제외 (재계약 불발)']},
+'ss|페덱':{mv:['2026.7 삼성 입단 (오러클린 대체)','2026.12 일본 무대로 이적']},
+'kw|알칸타라':{mv:['2027 키움 재계약']}};
+Object.keys(PX2).forEach(k=>{PX[k]=Object.assign(PX[k]||{},PX2[k])});
+/* 시상 */
+const AW={
+ mvp:['김도영','kia','136표 중 80표 · 개인 통산 2번째 (2위 곽빈 34표)'],
+ roy:['허인서','hh','130경기 .283 · 20홈런 79타점'],
+ gg:[['투수','곽빈','ds',''],['포수','허인서','hh','303표 · 16년 만의 새 얼굴'],['1루수','오스틴','lg',''],['2루수','박민우','nc',''],['3루수','김도영','kia','327표 · 97.0% 최고 득표'],['유격수','박성한','ssg','생애 첫 수상'],['외야수','힐리어드','kt','268표 · 첫 수상'],['외야수','레이예스','lt','257표 · 통산 3회'],['외야수','구자욱','ssg','227표 · 통산 5회'],['지명타자','강백호','hh','193표']],
+ df:[['투수','곽빈','ds'],['포수','허인서','hh'],['1루수','오스틴','lg'],['2루수','정준재','ssg'],['3루수','김도영','kia'],['유격수','박성한','ssg'],['좌익수','에레디아','ssg'],['중견수','박해민','lg'],['우익수','김성윤','ss'],['유틸리티','구본혁','lg']],
+ etc:[['올해의 감독상','이강철','kt','재계약 후 수상'],['페어플레이상','정수빈','ds','']]};
+/* 스토브리그 소식 (최신순) */
+const NEWS=[
+ ['12.08','골든글러브: 김도영 97.0% 최고 득표, 허인서가 16년 만에 새 포수 수상자','김도영'],
+ ['12.06','원태인, 삼성 잔류 4년 최대 195억 원 · 투수 역대 최고액','원태인'],
+ ['12.04','KT, 힐리어드(150만 달러)·대니엘(120만 달러) 재계약','힐리어드'],
+ ['12.03','구자욱, 삼성 → SSG 8년 총액 308억 원 · KBO 역대 최고액','구자욱'],
+ ['12.02','SSG, 외국인 4명 중 3명 교체 · 에레디아와 결별','에레디아'],
+ ['11.26','MVP 김도영(개인 2번째) · 신인상 허인서','허인서'],
+ ['11.19','키움, 알칸타라·데이비슨·히우라 재계약으로 외국인 구성 완료','데이비슨'],
+ ['11.17','FA 시장 개장 · 1호 계약은 양의지(두산 2년 55억 원)','양의지'],
+ ['10.26','롯데, 김태형 감독과 결별 · 이동욱 감독 선임','',"lt"],
+ ['10.13','한화, 김경문 감독 계약 만료 · 류지현 감독 선임','',"hh"]];
+
+const PL=PLR.map((r,i)=>{const x=PX[r[0]+'|'+r[1]]||{};return {id:i,t:x.t||r[0],n:r[1],pos:r[2],tags:x.tg||(r[3]?r[3].split(','):[]),story:x.s||r[4],mv:x.mv||r[5],src:x.u||(typeof r[6]==='string'?r[6]:SRC[r[6]]),role:x.r||(r[2]==='투수'?'투수':''),st:x.st||''}});
+const RORD={'마무리':0,'선발':1,'불펜':2,'투수':3};
+const PAB={'투수':'P','포수':'C','내야수':'IF','외야수':'OF','지명타자':'DH','야수':'UT'};
+const TAGC={'이적':'mv','FA':'fa','외국인':'fg','아시아쿼터':'fg','신인':'rk'};
+const host=u=>{try{return new URL(u).hostname.replace(/^(www|m|v|sports|star)\./,'')}catch(e){return '기사'}};
+
+const pct=t=>t.w/(t.w+t.l);
+function jersey(p){const t=T[p.t],c=t.bc||t.c,ink=t.bc?'#fff':t.t;
+ return `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22 7l-12 6-6 15 9 4 3-6v31h32V26l3 6 9-4-6-15-12-6c-2 4-5 6-10 6s-8-2-10-6z" fill="${c}" stroke="rgba(255,255,255,.3)" stroke-width="1.2"/><path d="M22 7c2 4 5 6 10 6s8-2 10-6" fill="none" stroke="${ink}" stroke-width="2.4"/><text x="32" y="40" text-anchor="middle" font-size="15" font-weight="800" fill="${ink}" font-family="Noto Sans KR,sans-serif">${p.n.slice(0,1)}</text><text x="32" y="53" text-anchor="middle" font-size="8" font-weight="700" fill="${ink}" opacity=".85" font-family="sans-serif">${PAB[p.pos]||''}</text></svg>`}
+const chips=p=>p.tags.length?`<span class="chips">${p.tags.map(g=>`<span class="chip ${TAGC[g]||''}">${g}</span>`).join('')}</span>`:'';
+const ROLEC={'선발':'sp','불펜':'rp','마무리':'cl'};
+const plRow=(p,team)=>`<button class="lrow" data-pl="${p.id}"><span class="av">${jersey(p)}</span><span class="nm">${p.n}<small>${team?T[p.t].k+' · ':''}${p.pos==='투수'&&p.role!=='투수'?`<b class="role ${ROLEC[p.role]||''}">${p.role}</b>`:p.pos}${p.st?` · ${p.st}`:''}</small>${chips(p)}</span><span class="chev">›</span></button>`;
+const pidOf=(n,k)=>{const p=PL.find(p=>p.n===n);return p?p.id:null};
+let ORDER=Object.keys(T).sort((a,b)=>pct(T[b])-pct(T[a]));
+let TOP=T[ORDER[0]];
+const gb=t=>((TOP.w-t.w)+(t.l-TOP.l))/2;
+const f3=x=>x.toFixed(3).replace(/^0/,'');
+const Q=['var(--acc)','#3b82f6','#f59e0b','#14b8a6','#14b8a6'];
+const bd=(k,c='')=>`<span class="bd ${c}" style="--tc:${T[k].c};--tt:${T[k].t}">${T[k].s}</span>`;
+const STAR='<svg viewBox="0 0 24 24"><path class="star" d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
+const CUP='<svg class="cup" viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 5H4a3 3 0 0 0 3.5 4M17 5h3a3 3 0 0 1-3.5 4M12 13v4M8 21h8M9 17h6"/></svg>';
+let fol=[];try{fol=JSON.parse(localStorage.getItem('kbo-fol')||'[]')}catch(e){}
+const saveFol=()=>{try{localStorage.setItem('kbo-fol',JSON.stringify(fol))}catch(e){}};
+const V=document.getElementById('v');
+
+/* ---------- 경기 ---------- */
+function mrow(g){const aw=g.as>g.hs;return `<button class="mrow" data-game="${g.id}">
+ <span class="md">${g.d}<br>${g.no}</span>
+ <span class="tm r ${aw?'win':'los'}">${T[g.a].k}${bd(g.a)}</span>
+ <span class="sc"><span class="${aw?'':'lo'}">${g.as}</span> - <span class="${aw?'lo':''}">${g.hs}</span></span>
+ <span class="tm ${aw?'los':'win'}">${bd(g.h)}${T[g.h].k}</span></button>`}
+function vMatches(){
+ const g=GAMES.ks5;
+ return `${liveCard()}<section class="card"><button class="hero" data-game="ks5" style="width:100%">
+  <div class="hero-top"><span>한국시리즈 · ${g.no}</span><span>${g.d} · 대구</span></div>
+  <div class="hrow"><div class="ht">${bd('kt','lgb')}${T.kt.k}</div>
+   <div><div class="hs"><span class="lo">${g.as}</span><i>:</i><span>${g.hs}</span></div><span class="ft">경기 종료</span></div>
+   <div class="ht">${bd('ss','lgb')}${T.ss.k}</div></div>
+  <p class="hnote">삼성, 1패 뒤 4연승으로 12년 만의 V9</p></button>
+  <div class="facts"><div><b>12,775,551</b><span>정규시즌 관중 · 역대 최다</span></div><div><b>720</b><span>정규시즌 경기</span></div><div><b>10.12</b><span>정규시즌 종료</span></div></div></section>
+ <section class="card"><div class="ch">스토브리그 소식<small>12월 10일까지</small></div>${NEWS.map(([d,m,n,k])=>{const id=n?pidOf(n):null;return `<button class="nrow" ${id!==null?`data-pl="${id}"`:k?`data-team="${k}"`:''}><span class="md">${d}</span><span>${m}</span><span class="chev">›</span></button>`}).join('')}</section>
+ ${SER.map(s=>`<section class="card"><div class="ch">${s.n}<small>${s.f}</small></div>
+  <div class="ser">${bd(s.sh>s.sa?s.h:s.a)}${T[s.sh>s.sa?s.h:s.a].k} 시리즈 승리 <span class="sub" style="margin-left:auto">${T[s.a].k} ${s.sa} - ${s.sh} ${T[s.h].k}</span></div>
+  ${s.g.map(mrow).join('')}${(s.x||[]).map(x=>`<div class="xnote">${x}</div>`).join('')}</section>`).join('')}
+ <p class="disc">점수는 보도로 확인된 경기만 표시했어요. 원정팀이 왼쪽, 홈팀이 오른쪽입니다.</p>`}
+
+/* ---------- 순위 ---------- */
+function vTable(){
+ const max=pct(TOP);
+ return `<section class="card"><div class="ch">${LIVE_ST?`정규시즌 순위<small>${LIVE_ST} 기준</small>`:'정규시즌 최종 순위<small>144경기</small>'}</div>
+ <div class="legend"><span><i style="background:var(--acc)"></i>한국시리즈 직행</span><span><i style="background:#3b82f6"></i>플레이오프</span><span><i style="background:#f59e0b"></i>준플레이오프</span><span><i style="background:#14b8a6"></i>와일드카드</span></div>
+ <table><thead><tr><th>#</th><th>팀</th><th class="hm">경기</th><th>승</th><th>무</th><th>패</th><th>승률</th><th>차</th></tr></thead><tbody>
+ ${ORDER.map((k,i)=>{const t=T[k];return `<tr class="tap" data-team="${k}"><td class="rk" style="--q:${Q[i]||'transparent'}">${i+1}</td>
+  <td><span class="tn">${bd(k)}${t.k}${t.champ&&!LIVE_ST?CUP:''}</span></td><td class="hm">${t.w+t.l+t.d}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td><td><b>${f3(pct(t))}</b></td><td>${i?gb(t).toFixed(1):'-'}</td></tr>`}).join('')}
+ </tbody></table></section>
+ <section class="card"><div class="ch">승률 한눈에 보기</div><div class="bars">
+ ${ORDER.map(k=>`<div class="brow"><span>${T[k].k}</span><div class="btrack"><div style="width:${pct(T[k])/max*100}%;background:${T[k].bc||T[k].c}"></div></div><b>${f3(pct(T[k]))}</b></div>`).join('')}
+ </div></section><p class="disc">팀을 누르면 상세 정보가 열려요. 승률은 무승부를 뺀 승÷(승+패)입니다.</p>`}
+
+/* ---------- 기록 ---------- */
+let statTab='bat',plF='all',plQ='';
+const plFilt=()=>{const q=plQ.trim();return PL.filter(p=>(plF==='all'||(plF==='투수'&&p.pos==='투수')||p.tags.includes(plF)||(plF==='외국인'&&p.tags.includes('아시아쿼터')))&&(!q||p.n.includes(q)||T[p.t].k.includes(q)||T[p.t].n.includes(q)))};
+const plList=l=>l.length?l.map(p=>plRow(p,true)).join(''):'<div class="empty">찾는 선수가 없어요.</div>';
+function lcard(x){return `<section class="card"><div class="ch">${x.k}</div>
+ <button class="lrow" ${pidOf(x.p,x.t)!==null?`data-pl="${pidOf(x.p,x.t)}"`:`data-team="${x.t}"`}>${bd(x.t)}<span class="nm">${x.p}<small>${T[x.t].n}</small></span><span class="v">${x.v}</span></button>
+ ${x.r?`<button class="lrow ru" ${pidOf(x.r.p,x.r.t)!==null?`data-pl="${pidOf(x.r.p,x.r.t)}"`:`data-team="${x.r.t}"`}>${bd(x.r.t)}<span class="nm">${x.r.p}<small>${T[x.r.t].n}</small></span><span class="v">${x.r.v}</span></button>`:''}
+ ${x.tag?`<span class="tag">${x.tag}</span>`:''}</section>`}
+function vStats(){const seg=`<div class="seg" role="group" aria-label="기록 구분"><button data-st="bat" aria-pressed="${statTab==='bat'}">타자</button><button data-st="pit" aria-pressed="${statTab==='pit'}">투수</button><button data-st="aw" aria-pressed="${statTab==='aw'}">수상</button><button data-st="pl" aria-pressed="${statTab==='pl'}">선수 찾기</button></div>`;
+ if(statTab==='aw'){const row=(lab,n,k,ex)=>{const id=pidOf(n);const p=id!==null?PL[id]:null;return `<button class="lrow" ${id!==null?`data-pl="${id}"`:`data-team="${k}"`}>${p?`<span class="av">${jersey(Object.assign({},p,{t:k}))}</span>`:bd(k)}<span class="nm">${n}<small>${lab} · ${T[k].k}${ex?' · '+ex:''}</small></span><span class="chev">›</span></button>`};
+  const big=(h,[n,k,ex])=>{const id=pidOf(n);const p=PL[id];return `<section class="card"><div class="ch">${h}</div><button class="lrow" data-pl="${id}"><span class="av">${jersey(Object.assign({},p,{t:k}))}</span><span class="nm" style="font-size:18px">${n}<small>${T[k].n} · ${ex}</small></span><span class="chev">›</span></button></section>`};
+  return `${seg}<div class="grid">${big('정규시즌 MVP',AW.mvp)}${big('신인상',AW.roy)}</div>
+  <section class="card" style="margin-top:12px"><div class="ch">골든글러브<small>12월 8일 · 수상 당시 소속</small></div>${AW.gg.map(([a,n,k,e])=>row(a,n,k,e)).join('')}</section>
+  <section class="card"><div class="ch">KBO 수비상<small>11월 26일</small></div>${AW.df.map(([a,n,k])=>row(a,n,k,'')).join('')}</section>
+  <section class="card"><div class="ch">특별상</div>${AW.etc.map(([a,n,k,e])=>row(a,n,k,e)).join('')}</section>
+  <p class="disc">MVP·신인상·수비상은 11월 26일 KBO 시상식, 골든글러브는 12월 8일 시상식 결과예요. 선수를 누르면 프로필이 열려요.</p>`}
+ if(statTab==='pl'){const l=plFilt();return `${seg}<input class="srch" id="plq" type="search" placeholder="선수나 팀 이름으로 검색" value="${plQ.replace(/[&"<]/g,c=>({'&':'&amp;','"':'&quot;','<':'&lt;'}[c]))}" autocomplete="off">
+  <div class="fchips" role="group" aria-label="필터">${[['all','전체'],['투수','투수'],['이적','이적생'],['FA','FA'],['외국인','외국인'],['신인','신인']].map(([v,l])=>`<button data-plf="${v}" aria-pressed="${plF===v}">${l}</button>`).join('')}</div>
+  <section class="card"><div class="ch">선수<small id="plc">${l.length}명</small></div><div id="pll">${plList(l)}</div></section>
+  <p class="disc">10개 구단 주요 선수 ${PL.length}명. 2026 시즌과 스토브리그(11월 29일까지) 기사를 요약했어요.</p>`}
+ const pit=statTab==='pit'?`<section class="card"><div class="ch">구단별 마무리<small>2026 시즌</small></div>${ORDER.map(k=>PL.filter(p=>p.t===k&&p.role==='마무리')).flat().map(p=>plRow(p,true)).join('')}</section>
+  <section class="card"><div class="ch">선발 투수 시즌 기록<small>기사로 확인된 기록</small></div>${PL.filter(p=>p.role==='선발'&&p.st).sort((a,b)=>ORDER.indexOf(a.t)-ORDER.indexOf(b.t)).map(p=>plRow(p,true)).join('')}</section>
+  <p class="disc">기록 옆에 날짜가 있으면 시즌 중간 기준이에요. 나머지는 정규시즌 최종 기록이에요.</p>`:'';
+ return `${seg}<div class="grid">${(statTab==='bat'?BAT:PIT).map(lcard).join('')}</div>${pit}<p class="disc">2026 정규시즌 개인 타이틀 수상자예요. 선수를 누르면 프로필이 열려요.</p>`}
+
+/* ---------- 팔로잉 ---------- */
+function vFollow(){
+ const mine=ORDER.filter(k=>fol.includes(k));
+ return `${mine.length?mine.map(k=>{const t=T[k],i=ORDER.indexOf(k);return `<section class="card"><button class="lrow" data-team="${k}">${bd(k,'lgb')}<span class="nm" style="font-size:17px">${t.n}<small>${i+1}위 · ${t.w}승 ${t.d}무 ${t.l}패 · 승률 ${f3(pct(t))}</small></span>${t.champ?CUP:''}</button>
+  <div class="xnote">${t.ps||'가을야구 진출 실패'}</div></section>`}).join(''):`<section class="card"><div class="empty">응원하는 팀에 별을 눌러 팔로우하면<br>여기서 바로 모아볼 수 있어요.</div></section>`}
+ <section class="card"><div class="ch">전체 팀</div><div class="tgrid">${ORDER.map(k=>`<button class="tt ${fol.includes(k)?'on':''}" data-fol="${k}" aria-pressed="${fol.includes(k)}">${bd(k)}${T[k].k}${STAR}</button>`).join('')}</div></section>`}
+
+/* ---------- 시트 (팀 / 경기 상세) ---------- */
+const sheet=document.getElementById('sheet'),scrim=document.getElementById('scrim');
+function open(html){sheet.innerHTML=html;sheet.classList.add('op');scrim.classList.add('op');sheet.scrollTop=0;sheet.querySelector('.x').focus()}
+function close(){sheet.classList.remove('op');scrim.classList.remove('op')}
+function ptags(n,k){const o=[];[...BAT,...PIT].forEach(x=>{if(x.p===n)o.push(`${x.k} ${x.tag==='공동 1위'?'공동 ':''}1위 (${x.v})`);if(x.r&&x.r.p===n)o.push(`${x.k} ${x.r.v===x.v?'공동 1위':'2위'} (${x.r.v})`)});return o}
+function teamSheet(k,tab='info'){
+ const t=T[k],i=ORDER.indexOf(k),on=fol.includes(k);
+ const ti=[...BAT,...PIT].flatMap(x=>[x.t===k?`${x.k} · ${x.p} (${x.v})`:null,x.r&&x.r.t===k&&x.r.v===x.v?`${x.k} · ${x.r.p} (${x.v}, 공동)`:null]).filter(Boolean);
+ const ps=PL.filter(p=>p.t===k),grp=(h,l)=>l.length?`<section class="card"><div class="ch">${h}<small>${l.length}명</small></div>${l.map(p=>plRow(p)).join('')}</section>`:'';
+ const info=`<section class="card"><div class="kv"><div><b>${i+1}위</b><span>최종 순위</span></div><div><b>${t.w}-${t.d}-${t.l}</b><span>승-무-패</span></div><div><b>${f3(pct(t))}</b><span>승률</span></div><div><b>${i?gb(t).toFixed(1):'-'}</b><span>게임차</span></div></div></section>
+  <section class="card"><div class="ch">가을야구${t.champ?CUP:''}</div><div class="ln">${t.ps||'진출 실패'}</div></section>
+  ${ti.length?`<section class="card"><div class="ch">2026 개인 타이틀</div>${ti.map(x=>`<div class="ln">${x}</div>`).join('')}</section>`:''}
+  <section class="card"><div class="ch">시즌 메모</div><div class="ln">${t.note}</div></section>`;
+ const pit=ps.filter(p=>p.pos==='투수').sort((a,b)=>RORD[a.role]-RORD[b.role]);
+ const ros=`${grp('선발 투수',pit.filter(p=>p.role==='선발'))}${grp('불펜 · 마무리',pit.filter(p=>p.role!=='선발'))}${grp('야수',ps.filter(p=>p.pos!=='투수'))}<p class="disc">2026 시즌·스토브리그 기사를 요약한 주요 선수예요(1군 전체 명단 아님). 투수는 보직별로 나눴고, 선수를 누르면 기록·이야기·이적 내용을 볼 수 있어요.</p>`;
+ open(`<div class="shh" style="background:${t.c};color:#fff">${bd(k,'xl')}
+  <button class="fol ${on?'on':''}" data-fol="${k}" aria-pressed="${on}" style="color:#fff">${STAR}${on?'팔로잉':'팔로우'}</button><button class="x" aria-label="닫기" style="color:#fff">×</button>
+  <h2>${t.n}</h2><p>${t.city} · ${t.park}</p></div>
+  <div class="shb"><div class="seg" role="group" aria-label="팀 정보"><button data-ttab="info" data-k="${k}" aria-pressed="${tab==='info'}">개요</button><button data-ttab="ro" data-k="${k}" aria-pressed="${tab==='ro'}">선수단</button></div>
+  ${tab==='ro'?ros:info}</div>`)}
+function playerSheet(id,fromTeam){
+ const p=PL[id],t=T[p.t],ti=ptags(p.n,p.t);
+ open(`<div class="shh" style="background:${t.c};color:#fff"><button class="x" aria-label="닫기" style="color:#fff">×</button>
+  ${fromTeam?`<button class="back" data-team="${p.t}" data-tab="ro">‹ ${t.k} 선수단</button>`:''}
+  <div class="phead"><span class="av xl">${jersey(p)}</span><div><h2>${p.n}</h2><p>${t.n} · ${p.pos}${p.pos==='투수'&&p.role!=='투수'?' · '+p.role:''}</p>${chips(p)}</div></div></div>
+  <div class="shb">${p.st?`<section class="card"><div class="ch">2026 기록</div><div class="stl">${p.st.split(' · ').map(x=>`<span>${x}</span>`).join('')}</div></section>`:''}${ti.length?`<section class="card"><div class="ch">2026 개인 타이틀</div>${ti.map(x=>`<div class="ln">${x}</div>`).join('')}</section>`:''}
+  <section class="card"><div class="ch">선수 이야기</div><div class="ln story">${p.story}</div></section>
+  ${p.mv.length?`<section class="card"><div class="ch">이적·계약</div><ol class="tl">${p.mv.map(m=>`<li>${m}</li>`).join('')}</ol></section>`:''}
+  <section class="card"><div class="ch">출처</div><div class="ln"><a href="${p.src}" target="_blank" rel="noopener">${host(p.src)} 기사 보기 ↗</a><small class="sub" style="display:block;margin-top:4px">기사 내용을 요약했어요. 유니폼 그림은 팀 컬러와 이름 첫 글자, 포지션으로 만든 아바타예요.</small></div></section>
+  <button class="btn pri" style="width:100%" data-team="${p.t}" data-tab="info">${t.n} 팀 정보</button></div>`)}
+function gameSheet(id){
+ const g=GAMES[id],s=g.ser,aw=g.as>g.hs;
+ open(`<div class="shh"><button class="x" aria-label="닫기">×</button><p class="sub">${s.n} · ${g.no} · ${g.d}</p>
+  <div class="hrow"><button class="ht" data-team="${g.a}">${bd(g.a,'lgb')}${T[g.a].k}</button>
+  <div style="text-align:center"><div class="hs"><span class="${aw?'':'lo'}">${g.as}</span><i>:</i><span class="${aw?'lo':''}">${g.hs}</span></div><span class="ft">경기 종료</span></div>
+  <button class="ht" data-team="${g.h}">${bd(g.h,'lgb')}${T[g.h].k}</button></div></div>
+  <div class="shb"><section class="card"><div class="ch">경기 정보</div><div class="ln">구장 · ${g.park}</div><div class="ln">시리즈 · ${s.f}, 최종 ${T[s.a].k} ${s.sa} - ${s.sh} ${T[s.h].k}</div></section>
+  <section class="card"><div class="ch">이 경기 포인트</div>${g.notes.map(n=>`<div class="xnote">${n}</div>`).join('')}</section></div>`)}
+
+/* ---------- 라우팅 & 이벤트 ---------- */
+const VIEWS={matches:vMatches,table:vTable,stats:vStats,following:vFollow};
+let cur='matches';
+function go(v,push=true){if(!VIEWS[v])v='matches';cur=v;V.innerHTML=VIEWS[v]();
+ document.querySelectorAll('nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.go===v)&&b.setAttribute('aria-current','page'));
+ if(push&&location.hash!=='#'+v){try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}}
+ window.scrollTo(0,0)}
+function toggleFol(k){fol=fol.includes(k)?fol.filter(x=>x!==k):[...fol,k];saveFol()}
+document.addEventListener('click',e=>{
+ const q=s=>e.target.closest(s);let el;
+ if(el=q('[data-go]'))return go(el.dataset.go);
+ if(e.target===scrim||q('.x'))return close();
+ if(el=q('[data-ttab]')){const y=sheet.scrollTop;teamSheet(el.dataset.k,el.dataset.ttab);sheet.scrollTop=y;return}
+ if(el=q('[data-fol]')){const k=el.dataset.fol;toggleFol(k);if(sheet.classList.contains('op')&&sheet.contains(el))teamSheet(k,sheet.querySelector('[data-ttab=ro][aria-pressed=true]')?'ro':'info');if(cur==='following'||cur==='table')go(cur,false);return}
+ if(el=q('[data-game]'))return gameSheet(el.dataset.game);
+ if(el=q('[data-pl]')){const ft=sheet.classList.contains('op')&&sheet.contains(el)&&!!sheet.querySelector('[data-ttab]');return playerSheet(+el.dataset.pl,ft)}
+ if(el=q('[data-team]'))return teamSheet(el.dataset.team,el.dataset.tab||'info');
+ if(el=q('[data-plf]')){plF=el.dataset.plf;return go('stats',false)}
+ if(el=q('[data-st]')){statTab=el.dataset.st;return go('stats',false)}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+document.addEventListener('input',e=>{if(e.target.id==='plq'){plQ=e.target.value;const l=plFilt();document.getElementById('pll').innerHTML=plList(l);document.getElementById('plc').textContent=l.length+'명'}});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==cur)go(h,false)});
+/* ---------- 자동 업데이트 (data/live.json, GitHub Actions가 몇 분마다 갱신) ---------- */
+let LIVE=null,LIVE_ST='';
+const hm=iso=>{const d=new Date(iso);if(isNaN(d))return '';const k=new Date(d.getTime()+9*3600e3);const p=n=>String(n).padStart(2,'0');return `${p(k.getUTCMonth()+1)}.${p(k.getUTCDate())} ${p(k.getUTCHours())}:${p(k.getUTCMinutes())}`};
+function liveRow(g){const on=g.state==='진행'||g.state==='종료',a=g.as??0,h=g.hs??0,aw=on&&a>h,hw=on&&h>a;
+ const md=g.state==='진행'?`<b class="lvdot">LIVE</b><br>${g.inning||''}`:g.state==='예정'?(g.time||'예정'):g.state;
+ const sc=on?`<span class="${hw?'lo':''}">${a}</span> - <span class="${aw?'lo':''}">${h}</span>`:`<small>${g.state==='취소'?(g.note||'취소'):'vs'}</small>`;
+ return `<div class="mrow lrw"><span class="md">${md}</span>
+ <span class="tm r ${on?(aw?'win':'los'):''}">${T[g.away].k}${bd(g.away)}</span>
+ <span class="sc">${sc}</span>
+ <span class="tm ${on?(hw?'win':'los'):''}">${bd(g.home)}${T[g.home].k}</span></div>`}
+function liveCard(){if(!LIVE)return '';const gs=(LIVE.games||[]).filter(g=>T[g.away]&&T[g.home]),up=hm(LIVE.updated);
+ if(!gs.length)return `<section class="card"><div class="ch">실시간 경기<small>${up?up+' 업데이트':''}</small></div><div class="lvempty">지금은 열리는 경기가 없어요. 시즌이 시작되면 이 자리에서 점수가 자동으로 바뀌어요.</div></section>`;
+ const d=LIVE.gameDay.slice(5).replace('-','.');
+ return `<section class="card"><div class="ch">${LIVE.isToday?'오늘 경기':'최근 경기 · '+d}<small>${up} 업데이트</small></div>${gs.map(liveRow).join('')}</section>`}
+function applyStandings(){const s=LIVE&&LIVE.standings;if(!s||s.length!==10||!s.every(r=>T[r.team]))return;
+ if(s.every(r=>r.g>=144)&&LIVE.season<=2026)return; /* 2026 최종 순위는 페이지 데이터 그대로 */
+ s.forEach(r=>{const t=T[r.team];t.w=r.w;t.l=r.l;t.d=r.d});ORDER=s.map(r=>r.team);TOP=T[ORDER[0]];LIVE_ST=hm(LIVE.updated).slice(0,5)}
+async function pull(){try{const r=await fetch('data/live.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+ if(LIVE&&j.updated===LIVE.updated)return;LIVE=j;applyStandings();
+ const u=document.getElementById('upd');if(u&&j.updated)u.textContent='업데이트 '+hm(j.updated);
+ if(cur==='matches'||cur==='table')V.innerHTML=VIEWS[cur]()}catch(e){}}
+pull();setInterval(()=>{if(!document.hidden)pull()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+go(location.hash.slice(1)||'matches',false);
+}
+</script>
+</body>
+</html>
