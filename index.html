@@ -257,7 +257,7 @@ nav button[aria-current=page]{color:var(--acc)}
 <div class="app">
   <header class="bar">
     <div class="lg"><img src="icons/logo.svg" alt="KBO" width="44" height="44"></div>
-    <div><h1>KBO 리그</h1><p>2026 시즌 종료 · <span id="upd">데이터 기준 2026.12.21</span></p></div>
+    <div><h1>KBO 리그</h1><p><span id="sea">2026 시즌 종료</span> · <span id="upd">데이터 기준 2026.12.21</span></p></div>
     <span class="pill">2026</span>
   </header>
   <main id="v"></main>
@@ -734,7 +734,9 @@ function vMatches(){
  <p class="disc">KBO 공식 기록 기준이에요. 원정팀이 왼쪽, 홈팀이 오른쪽이고, 경기를 누르면 상세 기록이 열려요.</p>`}
 
 /* ---------- 소식 ---------- */
-function vNews(){return `<section class="card"><div class="ch">스토브리그 소식<small>12월 21일까지</small></div>${NEWS.map(([d,m,u])=>`<a class="nrow" href="${u}" target="_blank" rel="noopener"><span class="md">${d}</span><span>${m}</span></a>`).join('')}</section>
+let KN=null;
+fetch('data/kbo-news.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.items){KN=j.items;if(cur==='news')V.innerHTML=VIEWS[cur]()}}).catch(()=>{});
+function vNews(){return `${KN&&KN.length?`<section class="card"><div class="ch">KBO 공식 소식<small>자동 업데이트</small></div>${KN.slice(0,12).map(n=>`<a class="nrow" href="${n.u}" target="_blank" rel="noopener"><span class="md">${n.d.slice(5).replace('-','.')}</span><span>${n.t}</span></a>`).join('')}</section>`:''}<section class="card"><div class="ch">스토브리그 소식<small>12월 21일까지</small></div>${NEWS.map(([d,m,u])=>`<a class="nrow" href="${u}" target="_blank" rel="noopener"><span class="md">${d}</span><span>${m}</span></a>`).join('')}</section>
  <p class="disc">소식을 누르면 기사가 새 창으로 열려요.</p>`}
 
 /* ---------- 순위 ---------- */
@@ -892,8 +894,11 @@ function gameSheet(id,tab='away'){
 const kst=()=>new Date(Date.now()+9*3600e3);
 const SYEAR=(()=>{const k=kst();return k.getUTCMonth()>=10?k.getUTCFullYear()+1:k.getUTCFullYear()})();
 let SCHED=null;
-fetch(`data/schedule-${SYEAR}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.games){SCHED=j.games.filter(g=>T[g.away]&&T[g.home]);if(cur==='matches')V.innerHTML=VIEWS[cur]()}}).catch(()=>{});
+fetch(`data/schedule-${SYEAR}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.games){SCHED=j.games.filter(g=>T[g.away]&&T[g.home]);seasonHead();if(cur==='matches')V.innerHTML=VIEWS[cur]()}}).catch(()=>{});
 const todayStr=()=>kst().toISOString().slice(0,10);
+function seasonHead(){if(!SCHED||!SCHED.length)return;const t=todayStr(),o=SCHED[0].date,el=document.getElementById('sea'),pill=document.querySelector('.bar .pill');if(!el)return;
+ if(t<o){const dd=Math.round((Date.UTC(+o.slice(0,4),+o.slice(5,7)-1,+o.slice(8,10))-Date.UTC(+t.slice(0,4),+t.slice(5,7)-1,+t.slice(8,10)))/864e5);el.textContent=`${SYEAR} 개막 D-${dd}`}
+ else{el.textContent=`${SYEAR} 시즌 진행 중`;if(pill)pill.textContent=SYEAR}}
 function schedNext(){if(!SCHED)return [];const t=todayStr(),l=SCHED.filter(g=>g.date>=t&&g.state==='예정');const ds=[...new Set(l.map(g=>g.date))].slice(0,1);return l.filter(g=>ds.includes(g.date))}
 function schedSheet(month,team){if(!SCHED)return;
  const months=[...new Set(SCHED.map(g=>+g.date.slice(5,7)))];
