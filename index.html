@@ -716,7 +716,7 @@ function vMatches(){
  ${SER.map(s=>`<section class="card"><div class="ch">${s.n}<small>${s.f}</small></div>
   <div class="ser">${bd(s.sh>s.sa?s.h:s.a)}${T[s.sh>s.sa?s.h:s.a].k} 시리즈 승리 <span class="sub" style="margin-left:auto">${T[s.a].k} ${s.sa} - ${s.sh} ${T[s.h].k}</span></div>
   ${psRows(s)}${(s.x||[]).map(x=>`<div class="xnote">${x}</div>`).join('')}</section>`).join('')}
- <p class="disc">점수는 보도로 확인된 경기만 표시했어요. 원정팀이 왼쪽, 홈팀이 오른쪽입니다.</p>`}
+ <p class="disc">KBO 공식 기록 기준이에요. 원정팀이 왼쪽, 홈팀이 오른쪽이고, 경기를 누르면 상세 기록이 열려요.</p>`}
 
 /* ---------- 소식 ---------- */
 function vNews(){return `<section class="card"><div class="ch">스토브리그 소식<small>12월 21일까지</small></div>${NEWS.map(([d,m,u])=>`<a class="nrow" href="${u}" target="_blank" rel="noopener"><span class="md">${d}</span><span>${m}</span></a>`).join('')}</section>
