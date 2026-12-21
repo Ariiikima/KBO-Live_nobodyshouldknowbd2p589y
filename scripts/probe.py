@@ -30,12 +30,31 @@ elif mode=='box':
     for sr in ['3','4','5','7','0']:
         try:
             r=get("https://www.koreabaseball.com/ws/Schedule.asmx/GetBoxScoreScroll",{"leId":"1","srId":sr,"seasonId":gid[:4],"gameId":gid},{"X-Requested-With":"XMLHttpRequest"})
-            print("== sr",sr,len(r),r[:1500]);
-            if len(r)>500: break
+            if len(r)<500: continue
+            j=json.loads(r)
+            def tab(v):
+                t=json.loads(v) if isinstance(v,str) else v
+                hs=[[txt(c.get('Text') or '') for c in h.get('row',[])] for h in t.get('headers',[])]
+                rs=[[txt(c.get('Text') or '') for c in x.get('row',[])] for x in t.get('rows',[])]
+                return hs,rs
+            def walk(k,v,d=0):
+                if isinstance(v,str) and v.startswith('{') and 'rows' in v:
+                    hs,rs=tab(v);print('  '*d+'TABLE',k,'headers',hs[:2],'nrows',len(rs));[print('  '*d+'   ',r) for r in rs[:4]]
+                elif isinstance(v,list):
+                    print('  '*d+'LIST',k,len(v))
+                    for i,x in enumerate(v[:2]): walk(f'{k}[{i}]',x,d+1)
+                elif isinstance(v,dict):
+                    for kk,vv in v.items(): walk(kk,vv,d+1)
+                else: print('  '*d+'VAL',k,str(v)[:80])
+            walk('root',j)
+            break
         except Exception as e: print("fail",sr,e)
     try:
         r=get("https://www.koreabaseball.com/ws/Schedule.asmx/GetScoreBoardScroll",{"leId":"1","srId":sr,"seasonId":gid[:4],"gameId":gid},{"X-Requested-With":"XMLHttpRequest"})
-        print("== scoreboard",r[:1500])
+        j=json.loads(r);print("== scoreboard keys",[k for k in j]);
+        for k in ['table1','table2','table3']:
+            if k in j:
+                t=json.loads(j[k]);print(k,[[txt(c.get('Text') or '') for c in h.get('row',[])] for h in t.get('headers',[])],[[txt(c.get('Text') or '') for c in x.get('row',[])] for x in t.get('rows',[])][:3])
     except Exception as e: print("sb fail",e)
 elif mode=='day':
     r=get("https://www.koreabaseball.com/ws/Main.asmx/GetKboGameList",{"leId":"1","srId":"0,1,3,4,5,6,7,8,9","date":sys.argv[2]},{"X-Requested-With":"XMLHttpRequest"})
