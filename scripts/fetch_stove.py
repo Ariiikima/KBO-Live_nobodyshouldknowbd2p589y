@@ -115,12 +115,22 @@ def main():
             b_n, b_tm = tags(b_t, names)
         if a["_n"] & b_n:
             return True
+        if a["_n"] and b_n:
+            return False
         if a["_t"] & b_tm:
             stop = {"영입", "계약", "재계약", "완료", "외국인", "투수", "타자", "프로야구", "FA", "공식발표", "오피셜", "선수",
                     "총액", "만달러", "달러", "구성", "아시아", "쿼터", "아시아쿼터"} | set(TEAMS)
-            wa = {w for w in re.findall(r"[가-힣A-Za-z]{2,}", a["t"]) if w not in stop}
-            wb = {w for w in re.findall(r"[가-힣A-Za-z]{2,}", b_t) if w not in stop}
-            return bool(wa & wb) and (not a["_n"] or not b_n)
+            def words(t):
+                out = set()
+                for w in re.findall(r"[가-힣A-Za-z]{2,}", t):
+                    if len(w) > 2 and w[-1] in "와과를을이가는은의로도":
+                        w = w[:-1]
+                    if w not in stop:
+                        out.add(w)
+                return out
+            if "외국인" in a["t"] and "외국인" in b_t and near(a["d"], b_d, 0):
+                return True
+            return bool(words(a["t"]) & words(b_t)) and (not a["_n"] or not b_n)
         return False
     picked = []
     for x in items:
