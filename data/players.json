@@ -1,0 +1,2558 @@
+{
+ "players": {
+  "kt|김현수": {
+   "pid": "76290",
+   "no": "10",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=76290",
+   "kteam": "KT",
+   "birth": "1988-01-12",
+   "h": 188,
+   "w": 105,
+   "career": "쌍문초-신일중-신일고-두산-볼티모어-필라델피아-LG",
+   "draft": "06 두산 육성선수",
+   "joined": "06두산",
+   "school": [
+    "쌍문초",
+    "신일중",
+    "신일고"
+   ],
+   "teams": [
+    "두산",
+    "볼티모어",
+    "필라델피아",
+    "LG"
+   ]
+  },
+  "kt|최원준": {
+   "pid": "66606",
+   "no": "3",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=66606",
+   "kteam": "KT",
+   "birth": "1997-03-23",
+   "h": 178,
+   "w": 85,
+   "career": "연현초-서울경원중-서울고-KIA-상무-KIA-NC",
+   "draft": "16 KIA 2차 1라운드 3순위",
+   "joined": "16KIA",
+   "school": [
+    "연현초",
+    "서울경원중",
+    "서울고"
+   ],
+   "teams": [
+    "KIA",
+    "상무",
+    "KIA",
+    "NC"
+   ]
+  },
+  "kt|힐리어드": {
+   "pid": "56034",
+   "no": "34",
+   "hand": "좌투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=56034",
+   "kteam": "KT",
+   "birth": "1994-02-21",
+   "h": 196,
+   "w": 107,
+   "career": "미국 Mansfield(고)-미국 Wichita State(대)",
+   "draft": "26 KT 자유선발",
+   "joined": "26KT",
+   "school": [
+    "미국 Mansfield(고)",
+    "미국 Wichita State(대)"
+   ],
+   "teams": []
+  },
+  "kt|안현민": {
+   "pid": "52001",
+   "no": "23",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=52001",
+   "kteam": "KT",
+   "birth": "2003-08-22",
+   "h": 183,
+   "w": 90,
+   "career": "임호초(김해리틀)-개성중-마산고",
+   "draft": "22 KT 2차 4라운드 38순위",
+   "joined": "22KT",
+   "school": [
+    "임호초(김해리틀)",
+    "개성중",
+    "마산고"
+   ],
+   "teams": []
+  },
+  "kt|이강민": {
+   "pid": "56006",
+   "no": "6",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=56006",
+   "kteam": "KT",
+   "birth": "2007-01-27",
+   "h": 181,
+   "w": 82,
+   "career": "송호초-안산중앙중-유신고",
+   "draft": "26 KT 2라운드 16순위",
+   "joined": "26KT",
+   "school": [
+    "송호초",
+    "안산중앙중",
+    "유신고"
+   ],
+   "teams": []
+  },
+  "kt|장준원": {
+   "pid": "64115",
+   "no": "56",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=64115",
+   "kteam": "KT",
+   "birth": "1995-11-21",
+   "h": 183,
+   "w": 77,
+   "career": "경운초(김해시리틀)-개성중-경남고-LG",
+   "draft": "14 LG 2차 2라운드 23순위",
+   "joined": "14LG",
+   "school": [
+    "경운초(김해시리틀)",
+    "개성중",
+    "경남고"
+   ],
+   "teams": [
+    "LG"
+   ]
+  },
+  "kt|배정대": {
+   "pid": "64166",
+   "no": "27",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=64166",
+   "kteam": "KT",
+   "birth": "1995-06-12",
+   "h": 185,
+   "w": 80,
+   "career": "도신초-성남중-성남고-(디지털문예대)-LG-KT-경찰",
+   "draft": "14 LG 2차 1라운드 3순위",
+   "joined": "14LG",
+   "school": [
+    "도신초",
+    "성남중",
+    "성남고",
+    "(디지털문예대)"
+   ],
+   "teams": [
+    "LG",
+    "KT",
+    "경찰"
+   ]
+  },
+  "kt|김민혁": {
+   "pid": "64004",
+   "no": "53",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=64004",
+   "kteam": "KT",
+   "birth": "1995-11-21",
+   "h": 181,
+   "w": 71,
+   "career": "광주서석초-배재중-배재고-KT-상무",
+   "draft": "14 KT 2차 6라운드 56순위",
+   "joined": "14KT",
+   "school": [
+    "광주서석초",
+    "배재중",
+    "배재고"
+   ],
+   "teams": [
+    "KT",
+    "상무"
+   ]
+  },
+  "kt|고영표": {
+   "pid": "64001",
+   "no": "1",
+   "hand": "우언우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=64001",
+   "kteam": "KT",
+   "birth": "1991-09-16",
+   "h": 187,
+   "w": 88,
+   "career": "광주대성초-광주동성중-화순고-동국대",
+   "draft": "14 KT 2차 1라운드 10순위",
+   "joined": "14KT",
+   "school": [
+    "광주대성초",
+    "광주동성중",
+    "화순고",
+    "동국대"
+   ],
+   "teams": []
+  },
+  "kt|소형준": {
+   "pid": "50030",
+   "no": "30",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=50030",
+   "kteam": "KT",
+   "birth": "2001-09-16",
+   "h": 189,
+   "w": 92,
+   "career": "호암초(의정부리틀)-구리인창중-유신고",
+   "draft": "20 KT 1차",
+   "joined": "20KT",
+   "school": [
+    "호암초(의정부리틀)",
+    "구리인창중",
+    "유신고"
+   ],
+   "teams": []
+  },
+  "kt|오원석": {
+   "pid": "50859",
+   "no": "47",
+   "hand": "좌투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=50859",
+   "kteam": "KT",
+   "birth": "2001-04-23",
+   "h": 182,
+   "w": 80,
+   "career": "수진초-매송중-야탑고-SK-SSG",
+   "draft": "20 SK 1차",
+   "joined": "20SK",
+   "school": [
+    "수진초",
+    "매송중",
+    "야탑고"
+   ],
+   "teams": [
+    "SK",
+    "SSG"
+   ]
+  },
+  "kt|박영현": {
+   "pid": "52060",
+   "no": "60",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=52060",
+   "kteam": "KT",
+   "birth": "2003-10-11",
+   "h": 183,
+   "w": 91,
+   "career": "부천북초-부천중-유신고",
+   "draft": "22 KT 1차",
+   "joined": "22KT",
+   "school": [
+    "부천북초",
+    "부천중",
+    "유신고"
+   ],
+   "teams": []
+  },
+  "kt|한승혁": {
+   "pid": "61666",
+   "no": "35",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=61666",
+   "kteam": "KT",
+   "birth": "1993-01-03",
+   "h": 185,
+   "w": 100,
+   "career": "도신초-강남중-덕수고-(남부대)-KIA-한화",
+   "draft": "11 KIA 1라운드 8순위",
+   "joined": "11KIA",
+   "school": [
+    "도신초",
+    "강남중",
+    "덕수고",
+    "(남부대)"
+   ],
+   "teams": [
+    "KIA",
+    "한화"
+   ]
+  },
+  "ss|구자욱": {
+   "pid": "62404",
+   "no": "5",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=62404",
+   "kteam": "삼성",
+   "birth": "1993-02-12",
+   "h": 189,
+   "w": 75,
+   "career": "본리초-경복중-대구고-삼성-상무",
+   "draft": "12 삼성 2라운드 12순위",
+   "joined": "12삼성",
+   "school": [
+    "본리초",
+    "경복중",
+    "대구고"
+   ],
+   "teams": [
+    "삼성",
+    "상무"
+   ]
+  },
+  "ss|디아즈": {
+   "pid": "54400",
+   "no": "0",
+   "hand": "좌투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=54400",
+   "kteam": "삼성",
+   "birth": "1996-11-19",
+   "h": 188,
+   "w": 105,
+   "career": "도미니카 Daniel Smith(고)",
+   "draft": "24 삼성 자유선발",
+   "joined": "24삼성",
+   "school": [
+    "도미니카 Daniel Smith(고)"
+   ],
+   "teams": []
+  },
+  "ss|최형우": {
+   "pid": "72443",
+   "no": "34",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=72443",
+   "kteam": "삼성",
+   "birth": "1983-12-16",
+   "h": 180,
+   "w": 106,
+   "career": "진북초-전주동중-전주고-삼성-경찰-삼성-KIA",
+   "draft": "02 삼성 2차 6라운드 48순위",
+   "joined": "02삼성",
+   "school": [
+    "진북초",
+    "전주동중",
+    "전주고"
+   ],
+   "teams": [
+    "삼성",
+    "경찰",
+    "삼성",
+    "KIA"
+   ]
+  },
+  "ss|강민호": {
+   "pid": "74540",
+   "no": "47",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=74540",
+   "kteam": "삼성",
+   "birth": "1985-08-18",
+   "h": 185,
+   "w": 100,
+   "career": "제주신광초-포철중-포철공고-(국제디지털대)-롯데",
+   "draft": "04 롯데 2차 3라운드 17순위",
+   "joined": "04롯데",
+   "school": [
+    "제주신광초",
+    "포철중",
+    "포철공고",
+    "(국제디지털대)"
+   ],
+   "teams": [
+    "롯데"
+   ]
+  },
+  "ss|김영웅": {
+   "pid": "52430",
+   "no": "30",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=52430",
+   "kteam": "삼성",
+   "birth": "2003-08-24",
+   "h": 183,
+   "w": 81,
+   "career": "공주중동초-야로중-물금고",
+   "draft": "22 삼성 2차 1라운드 3순위",
+   "joined": "22삼성",
+   "school": [
+    "공주중동초",
+    "야로중",
+    "물금고"
+   ],
+   "teams": []
+  },
+  "ss|이재현": {
+   "pid": "52415",
+   "no": "7",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=52415",
+   "kteam": "삼성",
+   "birth": "2003-02-04",
+   "h": 180,
+   "w": 82,
+   "career": "서울이수초-선린중-서울고",
+   "draft": "22 삼성 1차",
+   "joined": "22삼성",
+   "school": [
+    "서울이수초",
+    "선린중",
+    "서울고"
+   ],
+   "teams": []
+  },
+  "ss|김지찬": {
+   "pid": "50458",
+   "no": "58",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=50458",
+   "kteam": "삼성",
+   "birth": "2001-03-08",
+   "h": 163,
+   "w": 64,
+   "career": "백사초(이천시리틀)-모가중-라온고",
+   "draft": "20 삼성 2차 2라운드 15순위",
+   "joined": "20삼성",
+   "school": [
+    "백사초(이천시리틀)",
+    "모가중",
+    "라온고"
+   ],
+   "teams": []
+  },
+  "ss|전병우": {
+   "pid": "65586",
+   "no": "61",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=65586",
+   "kteam": "삼성",
+   "birth": "1992-10-24",
+   "h": 182,
+   "w": 93,
+   "career": "동삼초-경남중-개성고-동아대-롯데-키움",
+   "draft": "15 롯데 2차 3라운드 28순위",
+   "joined": "18롯데",
+   "school": [
+    "동삼초",
+    "경남중",
+    "개성고",
+    "동아대"
+   ],
+   "teams": [
+    "롯데",
+    "키움"
+   ]
+  },
+  "ss|원태인": {
+   "pid": "69446",
+   "no": "18",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=69446",
+   "kteam": "삼성",
+   "birth": "2000-04-06",
+   "h": 183,
+   "w": 92,
+   "career": "율하초(중구리틀)-경복중-경북고",
+   "draft": "19 삼성 1차",
+   "joined": "19삼성",
+   "school": [
+    "율하초(중구리틀)",
+    "경복중",
+    "경북고"
+   ],
+   "teams": []
+  },
+  "ss|후라도": {
+   "pid": "53375",
+   "no": "75",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=53375",
+   "kteam": "삼성",
+   "birth": "1996-01-30",
+   "h": 188,
+   "w": 109,
+   "career": "파나마 San Judas Tadeo(고)-키움",
+   "draft": "23 키움 자유선발",
+   "joined": "23키움",
+   "school": [
+    "파나마 San Judas Tadeo(고)"
+   ],
+   "teams": [
+    "키움"
+   ]
+  },
+  "ss|김재윤": {
+   "pid": "65062",
+   "no": "62",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=65062",
+   "kteam": "삼성",
+   "birth": "1990-09-16",
+   "h": 185,
+   "w": 91,
+   "career": "서울도곡초-휘문중-휘문고-KT",
+   "draft": "15 KT 2차 특별 13순위",
+   "joined": "09애리조나",
+   "school": [
+    "서울도곡초",
+    "휘문중",
+    "휘문고"
+   ],
+   "teams": [
+    "KT"
+   ]
+  },
+  "ss|김태훈": {
+   "pid": "62360",
+   "no": "27",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=62360",
+   "kteam": "삼성",
+   "birth": "1992-03-02",
+   "h": 187,
+   "w": 101,
+   "career": "남부민초-대신중-부경고-히어로즈-경찰-히어로즈-키움",
+   "draft": "12 넥센 9라운드 79순위",
+   "joined": "12넥센",
+   "school": [
+    "남부민초",
+    "대신중",
+    "부경고"
+   ],
+   "teams": [
+    "히어로즈",
+    "경찰",
+    "히어로즈",
+    "키움"
+   ]
+  },
+  "ss|배찬승": {
+   "pid": "55455",
+   "no": "55",
+   "hand": "좌투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=55455",
+   "kteam": "삼성",
+   "birth": "2006-01-01",
+   "h": 180,
+   "w": 85,
+   "career": "대구옥산초-협성경복중-대구고",
+   "draft": "25 삼성 1라운드 3순위",
+   "joined": "25삼성",
+   "school": [
+    "대구옥산초",
+    "협성경복중",
+    "대구고"
+   ],
+   "teams": []
+  },
+  "ss|이호성": {
+   "pid": "53455",
+   "no": "1",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=53455",
+   "kteam": "삼성",
+   "birth": "2004-08-14",
+   "h": 184,
+   "w": 87,
+   "career": "도원초(부천소사리틀)-동인천중-인천고",
+   "draft": "23 삼성 1라운드 8순위",
+   "joined": "23삼성",
+   "school": [
+    "도원초(부천소사리틀)",
+    "동인천중",
+    "인천고"
+   ],
+   "teams": []
+  },
+  "kia|김도영": {
+   "pid": "52605",
+   "no": "5",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=52605",
+   "kteam": "KIA",
+   "birth": "2003-10-02",
+   "h": 183,
+   "w": 85,
+   "career": "광주대성초-광주동성중-광주동성고",
+   "draft": "22 KIA 1차",
+   "joined": "22KIA",
+   "school": [
+    "광주대성초",
+    "광주동성중",
+    "광주동성고"
+   ],
+   "teams": []
+  },
+  "kia|나성범": {
+   "pid": "62947",
+   "no": "47",
+   "hand": "좌투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=62947",
+   "kteam": "KIA",
+   "birth": "1989-10-03",
+   "h": 183,
+   "w": 100,
+   "career": "광주대성초-진흥중-진흥고-연세대-NC",
+   "draft": "12 NC 2라운드 10순위",
+   "joined": "12NC",
+   "school": [
+    "광주대성초",
+    "진흥중",
+    "진흥고",
+    "연세대"
+   ],
+   "teams": [
+    "NC"
+   ]
+  },
+  "kia|카스트로": {
+   "pid": "56626",
+   "no": "26",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=56626",
+   "kteam": "KIA",
+   "birth": "1993-11-30",
+   "h": 183,
+   "w": 88,
+   "career": "베네수엘라 U.E.N. Luis Mariano Rivera(고)",
+   "draft": "26 KIA 자유선발",
+   "joined": "26KIA",
+   "school": [
+    "베네수엘라 U.E.N. Luis Mariano Rivera(고)"
+   ],
+   "teams": []
+  },
+  "kia|박재현": {
+   "pid": "55636",
+   "no": "15",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=55636",
+   "kteam": "KIA",
+   "birth": "2006-12-08",
+   "h": 180,
+   "w": 73,
+   "career": "동막초-재능중-인천고",
+   "draft": "25 KIA 3라운드 25순위",
+   "joined": "25KIA",
+   "school": [
+    "동막초",
+    "재능중",
+    "인천고"
+   ],
+   "teams": []
+  },
+  "kia|김선빈": {
+   "pid": "78603",
+   "no": "3",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=78603",
+   "kteam": "KIA",
+   "birth": "1989-12-18",
+   "h": 165,
+   "w": 77,
+   "career": "화순초-화순중-화순고-KIA-상무",
+   "draft": "08 KIA 2차 6라운드 43순위",
+   "joined": "08KIA",
+   "school": [
+    "화순초",
+    "화순중",
+    "화순고"
+   ],
+   "teams": [
+    "KIA",
+    "상무"
+   ]
+  },
+  "kia|하주석": {
+   "pid": "62700",
+   "no": "30",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=62700",
+   "kteam": "KIA",
+   "birth": "1994-02-25",
+   "h": 185,
+   "w": 92,
+   "career": "강남초-덕수중-신일고-한화-상무-한화",
+   "draft": "12 한화 1라운드 1순위",
+   "joined": "12한화",
+   "school": [
+    "강남초",
+    "덕수중",
+    "신일고"
+   ],
+   "teams": [
+    "한화",
+    "상무",
+    "한화"
+   ]
+  },
+  "kia|김태군": {
+   "pid": "78122",
+   "no": "42",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=78122",
+   "kteam": "KIA",
+   "birth": "1989-12-30",
+   "h": 182,
+   "w": 92,
+   "career": "양정초-대동중-부산고-LG-NC-경찰-NC-삼성",
+   "draft": "08 LG 2차 3라운드 17순위",
+   "joined": "08LG",
+   "school": [
+    "양정초",
+    "대동중",
+    "부산고"
+   ],
+   "teams": [
+    "LG",
+    "NC",
+    "경찰",
+    "NC",
+    "삼성"
+   ]
+  },
+  "kia|김호령": {
+   "pid": "65653",
+   "no": "27",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=65653",
+   "kteam": "KIA",
+   "birth": "1992-04-30",
+   "h": 178,
+   "w": 85,
+   "career": "관산초-안산중앙중-군산상고-동국대-KIA-경찰",
+   "draft": "15 KIA 2차 10라운드 102순위",
+   "joined": "15KIA",
+   "school": [
+    "관산초",
+    "안산중앙중",
+    "군산상고",
+    "동국대"
+   ],
+   "teams": [
+    "KIA",
+    "경찰"
+   ]
+  },
+  "kia|네일": {
+   "pid": "54640",
+   "no": "40",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=54640",
+   "kteam": "KIA",
+   "birth": "1993-02-08",
+   "h": 193,
+   "w": 83,
+   "career": "미국 Alabama at Birmingham(대)",
+   "draft": "24 KIA 자유선발",
+   "joined": "24KIA",
+   "school": [
+    "미국 Alabama at Birmingham(대)"
+   ],
+   "teams": []
+  },
+  "kia|올러": {
+   "pid": "55633",
+   "no": "33",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=55633",
+   "kteam": "KIA",
+   "birth": "1994-10-17",
+   "h": 193,
+   "w": 102,
+   "career": "미국 Northwestern State(대)",
+   "draft": "25 KIA 자유선발",
+   "joined": "25KIA",
+   "school": [
+    "미국 Northwestern State(대)"
+   ],
+   "teams": []
+  },
+  "kia|양현종": {
+   "pid": "77637",
+   "no": "54",
+   "hand": "좌투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=77637",
+   "kteam": "KIA",
+   "birth": "1988-03-01",
+   "h": 183,
+   "w": 91,
+   "career": "학강초-광주동성중-광주동성고-KIA-텍사스",
+   "draft": "07 KIA 2차 1라운드 1순위",
+   "joined": "07KIA",
+   "school": [
+    "학강초",
+    "광주동성중",
+    "광주동성고"
+   ],
+   "teams": [
+    "KIA",
+    "텍사스"
+   ]
+  },
+  "kia|이의리": {
+   "pid": "51648",
+   "no": "48",
+   "hand": "좌투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=51648",
+   "kteam": "KIA",
+   "birth": "2002-06-16",
+   "h": 185,
+   "w": 90,
+   "career": "광주수창초-충장중-광주제일고",
+   "draft": "21 KIA 1차",
+   "joined": "21KIA",
+   "school": [
+    "광주수창초",
+    "충장중",
+    "광주제일고"
+   ],
+   "teams": []
+  },
+  "kia|성영탁": {
+   "pid": "54610",
+   "no": "65",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=54610",
+   "kteam": "KIA",
+   "birth": "2004-07-28",
+   "h": 180,
+   "w": 89,
+   "career": "동주초(부산서구리틀)-개성중-부산고",
+   "draft": "24 KIA 10라운드 96순위",
+   "joined": "25KIA",
+   "school": [
+    "동주초(부산서구리틀)",
+    "개성중",
+    "부산고"
+   ],
+   "teams": []
+  },
+  "lg|오스틴": {
+   "pid": "53123",
+   "no": "23",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=53123",
+   "kteam": "LG",
+   "birth": "1993-10-14",
+   "h": 183,
+   "w": 97,
+   "career": "미국 Klein Collins(고)",
+   "draft": "23 LG 자유선발",
+   "joined": "23LG",
+   "school": [
+    "미국 Klein Collins(고)"
+   ],
+   "teams": []
+  },
+  "lg|홍창기": {
+   "pid": "66108",
+   "no": "51",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=66108",
+   "kteam": "LG",
+   "birth": "1993-11-21",
+   "h": 189,
+   "w": 94,
+   "career": "대일초-매송중-안산공고-건국대-LG-경찰",
+   "draft": "16 LG 2차 3라운드 27순위",
+   "joined": "16LG",
+   "school": [
+    "대일초",
+    "매송중",
+    "안산공고",
+    "건국대"
+   ],
+   "teams": [
+    "LG",
+    "경찰"
+   ]
+  },
+  "lg|박해민": {
+   "pid": "62415",
+   "no": "17",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=62415",
+   "kteam": "LG",
+   "birth": "1990-02-24",
+   "h": 180,
+   "w": 75,
+   "career": "영중초-양천중-신일고-한양대-삼성",
+   "draft": "12 삼성 육성선수",
+   "joined": "12삼성",
+   "school": [
+    "영중초",
+    "양천중",
+    "신일고",
+    "한양대"
+   ],
+   "teams": [
+    "삼성"
+   ]
+  },
+  "lg|박동원": {
+   "pid": "79365",
+   "no": "27",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=79365",
+   "kteam": "LG",
+   "birth": "1990-04-07",
+   "h": 178,
+   "w": 92,
+   "career": "양정초-개성중-개성고-히어로즈-상무-히어로즈-키움-KIA",
+   "draft": "09 히어로즈 2차 3라운드 19순위",
+   "joined": "09히어로즈",
+   "school": [
+    "양정초",
+    "개성중",
+    "개성고"
+   ],
+   "teams": [
+    "히어로즈",
+    "상무",
+    "히어로즈",
+    "키움",
+    "KIA"
+   ]
+  },
+  "lg|문보경": {
+   "pid": "69102",
+   "no": "2",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=69102",
+   "kteam": "LG",
+   "birth": "2000-07-19",
+   "h": 182,
+   "w": 88,
+   "career": "송중초(동대문구리틀)-덕수중-신일고",
+   "draft": "19 LG 2차 3라운드 25순위",
+   "joined": "21LG",
+   "school": [
+    "송중초(동대문구리틀)",
+    "덕수중",
+    "신일고"
+   ],
+   "teams": []
+  },
+  "lg|신민재": {
+   "pid": "65207",
+   "no": "4",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=65207",
+   "kteam": "LG",
+   "birth": "1996-01-21",
+   "h": 171,
+   "w": 67,
+   "career": "서흥초-동인천중-인천고",
+   "draft": "15 두산 육성선수",
+   "joined": "19LG",
+   "school": [
+    "서흥초",
+    "동인천중",
+    "인천고"
+   ],
+   "teams": []
+  },
+  "lg|문성주": {
+   "pid": "68119",
+   "no": "8",
+   "hand": "좌투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=68119",
+   "kteam": "LG",
+   "birth": "1997-02-20",
+   "h": 175,
+   "w": 78,
+   "career": "포항서초-포항제철중-경북고-강릉영동대",
+   "draft": "18 LG 2차 10라운드 97순위",
+   "joined": "18LG",
+   "school": [
+    "포항서초",
+    "포항제철중",
+    "경북고",
+    "강릉영동대"
+   ],
+   "teams": []
+  },
+  "lg|구본혁": {
+   "pid": "69100",
+   "no": "6",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=69100",
+   "kteam": "LG",
+   "birth": "1997-01-11",
+   "h": 177,
+   "w": 75,
+   "career": "중대초-잠신중-장충고-동국대-LG-상무",
+   "draft": "19 LG 2차 6라운드 55순위",
+   "joined": "19LG",
+   "school": [
+    "중대초",
+    "잠신중",
+    "장충고",
+    "동국대"
+   ],
+   "teams": [
+    "LG",
+    "상무"
+   ]
+  },
+  "lg|치리노스": {
+   "pid": "55146",
+   "no": "",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=55146",
+   "kteam": "LG",
+   "birth": "1993-12-26",
+   "h": 188,
+   "w": 102,
+   "career": "베네수엘라 U.E.N heroes nigales(고)-LG",
+   "draft": "25 LG 자유선발",
+   "joined": "25LG",
+   "school": [
+    "베네수엘라 U.E.N heroes nigales(고)"
+   ],
+   "teams": [
+    "LG"
+   ]
+  },
+  "lg|톨허스트": {
+   "pid": "55130",
+   "no": "30",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=55130",
+   "kteam": "LG",
+   "birth": "1999-09-13",
+   "h": 193,
+   "w": 86,
+   "career": "미국 Grossmont(대)",
+   "draft": "25 LG 자유선발",
+   "joined": "25LG",
+   "school": [
+    "미국 Grossmont(대)"
+   ],
+   "teams": []
+  },
+  "lg|임찬규": {
+   "pid": "61101",
+   "no": "1",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=61101",
+   "kteam": "LG",
+   "birth": "1992-11-20",
+   "h": 185,
+   "w": 80,
+   "career": "가동초-청원중-휘문고-LG-경찰",
+   "draft": "11 LG 1라운드 2순위",
+   "joined": "11LG",
+   "school": [
+    "가동초",
+    "청원중",
+    "휘문고"
+   ],
+   "teams": [
+    "LG",
+    "경찰"
+   ]
+  },
+  "lg|고우석": {
+   "pid": "67119",
+   "no": "19",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=67119",
+   "kteam": "LG",
+   "birth": "1998-08-06",
+   "h": 182,
+   "w": 90,
+   "career": "갈산초-양천중-충암고-LG-샌디에이고-마이애미-디트로이트-미네소타",
+   "draft": "17 LG 1차",
+   "joined": "17LG",
+   "school": [
+    "갈산초",
+    "양천중",
+    "충암고",
+    "LG",
+    "샌디에이고"
+   ],
+   "teams": [
+    "마이애미",
+    "디트로이트",
+    "미네소타"
+   ]
+  },
+  "lg|우강훈": {
+   "pid": "51526",
+   "no": "20",
+   "hand": "우언우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=51526",
+   "kteam": "LG",
+   "birth": "2002-10-03",
+   "h": 183,
+   "w": 88,
+   "career": "희망대초-매송중-야탑고-롯데",
+   "draft": "21 롯데 2차 5라운드 41순위",
+   "joined": "23롯데",
+   "school": [
+    "희망대초",
+    "매송중",
+    "야탑고"
+   ],
+   "teams": [
+    "롯데"
+   ]
+  },
+  "ds|양의지": {
+   "pid": "76232",
+   "no": "25",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=76232",
+   "kteam": "두산",
+   "birth": "1987-06-05",
+   "h": 180,
+   "w": 95,
+   "career": "송정동초-무등중-진흥고-두산-경찰-두산-NC",
+   "draft": "06 두산 2차 8라운드 59순위",
+   "joined": "06두산",
+   "school": [
+    "송정동초",
+    "무등중",
+    "진흥고"
+   ],
+   "teams": [
+    "두산",
+    "경찰",
+    "두산",
+    "NC"
+   ]
+  },
+  "ds|박찬호": {
+   "pid": "64646",
+   "no": "7",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=64646",
+   "kteam": "두산",
+   "birth": "1995-06-05",
+   "h": 178,
+   "w": 72,
+   "career": "신답초-건대부중-장충고-KIA",
+   "draft": "14 KIA 2차 5라운드 50순위",
+   "joined": "14KIA",
+   "school": [
+    "신답초",
+    "건대부중",
+    "장충고"
+   ],
+   "teams": [
+    "KIA"
+   ]
+  },
+  "ds|정수빈": {
+   "pid": "79231",
+   "no": "31",
+   "hand": "좌투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=79231",
+   "kteam": "두산",
+   "birth": "1990-10-07",
+   "h": 175,
+   "w": 70,
+   "career": "수원신곡초-수원북중-유신고-두산-경찰",
+   "draft": "09 두산 2차 5라운드 39순위",
+   "joined": "09두산",
+   "school": [
+    "수원신곡초",
+    "수원북중",
+    "유신고"
+   ],
+   "teams": [
+    "두산",
+    "경찰"
+   ]
+  },
+  "ds|양석환": {
+   "pid": "64153",
+   "no": "53",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=64153",
+   "kteam": "두산",
+   "birth": "1991-07-15",
+   "h": 185,
+   "w": 90,
+   "career": "백운초-신일중-신일고-동국대-LG-상무-LG",
+   "draft": "14 LG 2차 3라운드 28순위",
+   "joined": "14LG",
+   "school": [
+    "백운초",
+    "신일중",
+    "신일고",
+    "동국대"
+   ],
+   "teams": [
+    "LG",
+    "상무",
+    "LG"
+   ]
+  },
+  "ds|안재석": {
+   "pid": "51203",
+   "no": "62",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=51203",
+   "kteam": "두산",
+   "birth": "2002-02-15",
+   "h": 185,
+   "w": 75,
+   "career": "성내초(강동구리틀)-배재중-서울고",
+   "draft": "21 두산 1차",
+   "joined": "21두산",
+   "school": [
+    "성내초(강동구리틀)",
+    "배재중",
+    "서울고"
+   ],
+   "teams": []
+  },
+  "ds|박준순": {
+   "pid": "55252",
+   "no": "52",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=55252",
+   "kteam": "두산",
+   "birth": "2006-07-13",
+   "h": 180,
+   "w": 80,
+   "career": "배봉초(동대문구리틀)-청량중-덕수고",
+   "draft": "25 두산 1라운드 6순위",
+   "joined": "25두산",
+   "school": [
+    "배봉초(동대문구리틀)",
+    "청량중",
+    "덕수고"
+   ],
+   "teams": []
+  },
+  "ds|세베리노": {
+   "pid": "56236",
+   "no": "36",
+   "hand": "우투양타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=56236",
+   "kteam": "두산",
+   "birth": "1999-10-03",
+   "h": 183,
+   "w": 85,
+   "career": "도미니카 Ivan Guzman Klang(고)",
+   "draft": "26 두산 자유선발",
+   "joined": "26두산",
+   "school": [
+    "도미니카 Ivan Guzman Klang(고)"
+   ],
+   "teams": []
+  },
+  "ds|손아섭": {
+   "pid": "77532",
+   "no": "24",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=77532",
+   "kteam": "두산",
+   "birth": "1988-03-18",
+   "h": 174,
+   "w": 84,
+   "career": "양정초-개성중-부산고-롯데-NC-한화",
+   "draft": "07 롯데 2차 4라운드 29순위",
+   "joined": "07롯데",
+   "school": [
+    "양정초",
+    "개성중",
+    "부산고"
+   ],
+   "teams": [
+    "롯데",
+    "NC",
+    "한화"
+   ]
+  },
+  "ds|곽빈": {
+   "pid": "68220",
+   "no": "47",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=68220",
+   "kteam": "두산",
+   "birth": "1999-05-28",
+   "h": 187,
+   "w": 95,
+   "career": "서울학동초-자양중-배명고",
+   "draft": "18 두산 1차",
+   "joined": "18두산",
+   "school": [
+    "서울학동초",
+    "자양중",
+    "배명고"
+   ],
+   "teams": []
+  },
+  "ds|최민석": {
+   "pid": "55268",
+   "no": "68",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=55268",
+   "kteam": "두산",
+   "birth": "2006-07-02",
+   "h": 188,
+   "w": 84,
+   "career": "중대초-양천중-서울고",
+   "draft": "25 두산 2라운드 16순위",
+   "joined": "25두산",
+   "school": [
+    "중대초",
+    "양천중",
+    "서울고"
+   ],
+   "teams": []
+  },
+  "ds|김택연": {
+   "pid": "54263",
+   "no": "63",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=54263",
+   "kteam": "두산",
+   "birth": "2005-06-03",
+   "h": 181,
+   "w": 88,
+   "career": "동막초-상인천중-인천고",
+   "draft": "24 두산 1라운드 2순위",
+   "joined": "24두산",
+   "school": [
+    "동막초",
+    "상인천중",
+    "인천고"
+   ],
+   "teams": []
+  },
+  "ssg|최정": {
+   "pid": "75847",
+   "no": "14",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=75847",
+   "kteam": "SSG",
+   "birth": "1987-02-28",
+   "h": 180,
+   "w": 90,
+   "career": "대일초-평촌중-유신고-SK",
+   "draft": "05 SK 1차",
+   "joined": "05SK",
+   "school": [
+    "대일초",
+    "평촌중",
+    "유신고"
+   ],
+   "teams": [
+    "SK"
+   ]
+  },
+  "ssg|김재환": {
+   "pid": "78224",
+   "no": "32",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=78224",
+   "kteam": "SSG",
+   "birth": "1988-09-22",
+   "h": 184,
+   "w": 98,
+   "career": "영랑초-상인천중-인천고-두산-상무-두산",
+   "draft": "08 두산 2차 1라운드 4순위",
+   "joined": "08두산",
+   "school": [
+    "영랑초",
+    "상인천중",
+    "인천고"
+   ],
+   "teams": [
+    "두산",
+    "상무",
+    "두산"
+   ]
+  },
+  "ssg|한유섬": {
+   "pid": "62895",
+   "no": "35",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=62895",
+   "kteam": "SSG",
+   "birth": "1989-08-09",
+   "h": 190,
+   "w": 105,
+   "career": "중앙초(해운대리틀)-대천중-경남고-경성대-SK-상무-SK",
+   "draft": "12 SK 9라운드 85순위",
+   "joined": "12SK",
+   "school": [
+    "중앙초(해운대리틀)",
+    "대천중",
+    "경남고",
+    "경성대"
+   ],
+   "teams": [
+    "SK",
+    "상무",
+    "SK"
+   ]
+  },
+  "ssg|고명준": {
+   "pid": "51868",
+   "no": "18",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=51868",
+   "kteam": "SSG",
+   "birth": "2002-07-08",
+   "h": 185,
+   "w": 94,
+   "career": "서원초-세광중-세광고-SK",
+   "draft": "21 SK 2차 2라운드 18순위",
+   "joined": "21SK",
+   "school": [
+    "서원초",
+    "세광중",
+    "세광고"
+   ],
+   "teams": [
+    "SK"
+   ]
+  },
+  "ssg|최지훈": {
+   "pid": "50854",
+   "no": "54",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=50854",
+   "kteam": "SSG",
+   "birth": "1997-07-23",
+   "h": 178,
+   "w": 82,
+   "career": "광주수창초-무등중-광주제일고-동국대-SK",
+   "draft": "20 SK 2차 3라운드 30순위",
+   "joined": "20SK",
+   "school": [
+    "광주수창초",
+    "무등중",
+    "광주제일고",
+    "동국대"
+   ],
+   "teams": [
+    "SK"
+   ]
+  },
+  "ssg|오태곤": {
+   "pid": "60558",
+   "no": "37",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=60558",
+   "kteam": "SSG",
+   "birth": "1991-11-18",
+   "h": 186,
+   "w": 88,
+   "career": "쌍문초-신월중-청원고-롯데-경찰-롯데-KT-SK",
+   "draft": "10 롯데 3라운드 22순위",
+   "joined": "10롯데",
+   "school": [
+    "쌍문초",
+    "신월중",
+    "청원고"
+   ],
+   "teams": [
+    "롯데",
+    "경찰",
+    "롯데",
+    "KT",
+    "SK"
+   ]
+  },
+  "ssg|박성한": {
+   "pid": "67893",
+   "no": "2",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=67893",
+   "kteam": "SSG",
+   "birth": "1998-03-30",
+   "h": 180,
+   "w": 77,
+   "career": "순천북초-여수중-효천고-SK-상무-SK",
+   "draft": "17 SK 2차 2라운드 16순위",
+   "joined": "17SK",
+   "school": [
+    "순천북초",
+    "여수중",
+    "효천고"
+   ],
+   "teams": [
+    "SK",
+    "상무",
+    "SK"
+   ]
+  },
+  "ssg|조형우": {
+   "pid": "51865",
+   "no": "20",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=51865",
+   "kteam": "SSG",
+   "birth": "2002-04-04",
+   "h": 187,
+   "w": 95,
+   "career": "송정동초-무등중-광주제일고-SK",
+   "draft": "21 SK 2차 1라운드 8순위",
+   "joined": "21SK",
+   "school": [
+    "송정동초",
+    "무등중",
+    "광주제일고"
+   ],
+   "teams": [
+    "SK"
+   ]
+  },
+  "ssg|정준재": {
+   "pid": "54812",
+   "no": "3",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=54812",
+   "kteam": "SSG",
+   "birth": "2003-01-03",
+   "h": 165,
+   "w": 68,
+   "career": "상인천초-동인천중-강릉고-동국대(얼리 드래프트)",
+   "draft": "24 SSG 5라운드 50순위",
+   "joined": "24SSG",
+   "school": [
+    "상인천초",
+    "동인천중",
+    "강릉고",
+    "동국대(얼리 드래프트)"
+   ],
+   "teams": []
+  },
+  "ssg|에레디아": {
+   "pid": "53827",
+   "no": "27",
+   "hand": "좌투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=53827",
+   "kteam": "SSG",
+   "birth": "1991-01-31",
+   "h": 178,
+   "w": 88,
+   "career": "쿠바 Eide Luis Agusto Tursios Lima",
+   "draft": "23 SSG 자유선발",
+   "joined": "23SSG",
+   "school": [],
+   "teams": [
+    "쿠바 Eide Luis Agusto Tursios Lima"
+   ]
+  },
+  "ssg|김광현": {
+   "pid": "77829",
+   "no": "29",
+   "hand": "좌투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=77829",
+   "kteam": "SSG",
+   "birth": "1988-07-22",
+   "h": 188,
+   "w": 88,
+   "career": "덕성초(안산리틀)-안산중앙중-안산공고-SK-세인트루이스",
+   "draft": "07 SK 1차",
+   "joined": "07SK",
+   "school": [
+    "덕성초(안산리틀)",
+    "안산중앙중",
+    "안산공고"
+   ],
+   "teams": [
+    "SK",
+    "세인트루이스"
+   ]
+  },
+  "ssg|조병현": {
+   "pid": "51897",
+   "no": "19",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=51897",
+   "kteam": "SSG",
+   "birth": "2002-05-08",
+   "h": 182,
+   "w": 90,
+   "career": "온양온천초-온양중-세광고-SK-SSG-상무",
+   "draft": "21 SK 2차 3라운드 28순위",
+   "joined": "21SK",
+   "school": [
+    "온양온천초",
+    "온양중",
+    "세광고"
+   ],
+   "teams": [
+    "SK",
+    "SSG",
+    "상무"
+   ]
+  },
+  "ssg|노경은": {
+   "pid": "73211",
+   "no": "38",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=73211",
+   "kteam": "SSG",
+   "birth": "1984-03-11",
+   "h": 187,
+   "w": 100,
+   "career": "화곡초-성남중-성남고-두산-롯데",
+   "draft": "03 두산 1차",
+   "joined": "03두산",
+   "school": [
+    "화곡초",
+    "성남중",
+    "성남고"
+   ],
+   "teams": [
+    "두산",
+    "롯데"
+   ]
+  },
+  "ssg|김민준": {
+   "pid": "56840",
+   "no": "40",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=56840",
+   "kteam": "SSG",
+   "birth": "2006-04-08",
+   "h": 183,
+   "w": 100,
+   "career": "봉황초(경주시리틀)-포항중-대구고",
+   "draft": "26 SSG 1라운드 5순위",
+   "joined": "26SSG",
+   "school": [
+    "봉황초(경주시리틀)",
+    "포항중",
+    "대구고"
+   ],
+   "teams": []
+  },
+  "lt|레이예스": {
+   "pid": "54529",
+   "no": "29",
+   "hand": "우투양타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=54529",
+   "kteam": "롯데",
+   "birth": "1994-10-05",
+   "h": 196,
+   "w": 87,
+   "career": "베네수엘라 Dr. Felipe Guevara(고)",
+   "draft": "24 롯데 자유선발",
+   "joined": "24롯데",
+   "school": [
+    "베네수엘라 Dr. Felipe Guevara(고)"
+   ],
+   "teams": []
+  },
+  "lt|한동희": {
+   "pid": "68525",
+   "no": "25",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=68525",
+   "kteam": "롯데",
+   "birth": "1999-06-01",
+   "h": 182,
+   "w": 108,
+   "career": "부산대연초-경남중-경남고-롯데-상무",
+   "draft": "18 롯데 1차",
+   "joined": "18롯데",
+   "school": [
+    "부산대연초",
+    "경남중",
+    "경남고"
+   ],
+   "teams": [
+    "롯데",
+    "상무"
+   ]
+  },
+  "lt|고승민": {
+   "pid": "69517",
+   "no": "2",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=69517",
+   "kteam": "롯데",
+   "birth": "2000-08-11",
+   "h": 189,
+   "w": 92,
+   "career": "군산신풍초-천안북중-북일고",
+   "draft": "19 롯데 2차 1라운드 8순위",
+   "joined": "19롯데",
+   "school": [
+    "군산신풍초",
+    "천안북중",
+    "북일고"
+   ],
+   "teams": []
+  },
+  "lt|나승엽": {
+   "pid": "51551",
+   "no": "51",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=51551",
+   "kteam": "롯데",
+   "birth": "2002-02-15",
+   "h": 190,
+   "w": 82,
+   "career": "남정초-선린중-덕수고-롯데-상무",
+   "draft": "21 롯데 2차 2라운드 11순위",
+   "joined": "21롯데",
+   "school": [
+    "남정초",
+    "선린중",
+    "덕수고"
+   ],
+   "teams": [
+    "롯데",
+    "상무"
+   ]
+  },
+  "lt|황성빈": {
+   "pid": "50500",
+   "no": "0",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=50500",
+   "kteam": "롯데",
+   "birth": "1997-12-19",
+   "h": 172,
+   "w": 76,
+   "career": "관산초-안산중앙중-소래고-경남대",
+   "draft": "20 롯데 2차 5라운드 44순위",
+   "joined": "22롯데",
+   "school": [
+    "관산초",
+    "안산중앙중",
+    "소래고",
+    "경남대"
+   ],
+   "teams": []
+  },
+  "lt|전민재": {
+   "pid": "68205",
+   "no": "13",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=68205",
+   "kteam": "롯데",
+   "birth": "1999-06-30",
+   "h": 181,
+   "w": 73,
+   "career": "천안남산초-천안북중-대전고-두산",
+   "draft": "18 두산 2차 4라운드 40순위",
+   "joined": "18두산",
+   "school": [
+    "천안남산초",
+    "천안북중",
+    "대전고"
+   ],
+   "teams": [
+    "두산"
+   ]
+  },
+  "lt|손성빈": {
+   "pid": "51528",
+   "no": "28",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=51528",
+   "kteam": "롯데",
+   "birth": "2002-01-14",
+   "h": 186,
+   "w": 92,
+   "career": "희망대초-경기신흥중-장안고-롯데-상무",
+   "draft": "21 롯데 1차",
+   "joined": "21롯데",
+   "school": [
+    "희망대초",
+    "경기신흥중",
+    "장안고"
+   ],
+   "teams": [
+    "롯데",
+    "상무"
+   ]
+  },
+  "lt|김진욱": {
+   "pid": "51516",
+   "no": "15",
+   "hand": "좌투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=51516",
+   "kteam": "롯데",
+   "birth": "2002-07-05",
+   "h": 185,
+   "w": 90,
+   "career": "수원신곡초-춘천중-강릉고",
+   "draft": "21 롯데 2차 1라운드 1순위",
+   "joined": "21롯데",
+   "school": [
+    "수원신곡초",
+    "춘천중",
+    "강릉고"
+   ],
+   "teams": []
+  },
+  "lt|박세웅": {
+   "pid": "64021",
+   "no": "21",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=64021",
+   "kteam": "롯데",
+   "birth": "1995-11-30",
+   "h": 182,
+   "w": 85,
+   "career": "대구경운초-경운중-경북고-KT",
+   "draft": "14 KT 1차",
+   "joined": "14KT",
+   "school": [
+    "대구경운초",
+    "경운중",
+    "경북고"
+   ],
+   "teams": [
+    "KT"
+   ]
+  },
+  "lt|김원중": {
+   "pid": "62528",
+   "no": "34",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=62528",
+   "kteam": "롯데",
+   "birth": "1993-06-14",
+   "h": 192,
+   "w": 96,
+   "career": "학강초-광주동성중-광주동성고",
+   "draft": "12 롯데 1라운드 5순위",
+   "joined": "12롯데",
+   "school": [
+    "학강초",
+    "광주동성중",
+    "광주동성고"
+   ],
+   "teams": []
+  },
+  "lt|박정민": {
+   "pid": "56536",
+   "no": "36",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=56536",
+   "kteam": "롯데",
+   "birth": "2003-09-26",
+   "h": 188,
+   "w": 95,
+   "career": "서당초-매송중-장충고-한일장신대",
+   "draft": "26 롯데 2라운드 14순위",
+   "joined": "26롯데",
+   "school": [
+    "서당초",
+    "매송중",
+    "장충고",
+    "한일장신대"
+   ],
+   "teams": []
+  },
+  "lt|로드리게스": {
+   "pid": "56531",
+   "no": "31",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=56531",
+   "kteam": "롯데",
+   "birth": "1998-03-31",
+   "h": 193,
+   "w": 97,
+   "career": "도미니카 Cenapec Online(고)",
+   "draft": "26 롯데 자유선발",
+   "joined": "26롯데",
+   "school": [
+    "도미니카 Cenapec Online(고)"
+   ],
+   "teams": []
+  },
+  "nc|김주원": {
+   "pid": "51907",
+   "no": "7",
+   "hand": "우투양타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=51907",
+   "kteam": "NC",
+   "birth": "2002-07-30",
+   "h": 185,
+   "w": 83,
+   "career": "삼일초(군포시리틀)-안산중앙중-유신고",
+   "draft": "21 NC 2차 1라운드 6순위",
+   "joined": "21NC",
+   "school": [
+    "삼일초(군포시리틀)",
+    "안산중앙중",
+    "유신고"
+   ],
+   "teams": []
+  },
+  "nc|박민우": {
+   "pid": "62907",
+   "no": "2",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=62907",
+   "kteam": "NC",
+   "birth": "1993-02-06",
+   "h": 185,
+   "w": 80,
+   "career": "마포초(용산구리틀)-선린중-휘문고",
+   "draft": "12 NC 1라운드 9순위",
+   "joined": "12NC",
+   "school": [
+    "마포초(용산구리틀)",
+    "선린중",
+    "휘문고"
+   ],
+   "teams": []
+  },
+  "nc|김형준": {
+   "pid": "68912",
+   "no": "25",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=68912",
+   "kteam": "NC",
+   "birth": "1999-11-02",
+   "h": 187,
+   "w": 98,
+   "career": "가동초-세광중-세광고-NC-상무",
+   "draft": "18 NC 2차 1라운드 9순위",
+   "joined": "18NC",
+   "school": [
+    "가동초",
+    "세광중",
+    "세광고"
+   ],
+   "teams": [
+    "NC",
+    "상무"
+   ]
+  },
+  "nc|김휘집": {
+   "pid": "51344",
+   "no": "44",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=51344",
+   "kteam": "NC",
+   "birth": "2002-01-01",
+   "h": 180,
+   "w": 92,
+   "career": "양목초(히어로즈리틀)-대치중-신일고-키움",
+   "draft": "21 키움 2차 1라운드 9순위",
+   "joined": "21키움",
+   "school": [
+    "양목초(히어로즈리틀)",
+    "대치중",
+    "신일고"
+   ],
+   "teams": [
+    "키움"
+   ]
+  },
+  "nc|권희동": {
+   "pid": "63963",
+   "no": "36",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=63963",
+   "kteam": "NC",
+   "birth": "1990-12-30",
+   "h": 177,
+   "w": 85,
+   "career": "동천초-경주중-경주고-경남대-NC-상무",
+   "draft": "13 NC 9라운드 84순위",
+   "joined": "13NC",
+   "school": [
+    "동천초",
+    "경주중",
+    "경주고",
+    "경남대"
+   ],
+   "teams": [
+    "NC",
+    "상무"
+   ]
+  },
+  "nc|구창모": {
+   "pid": "65933",
+   "no": "59",
+   "hand": "좌투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=65933",
+   "kteam": "NC",
+   "birth": "1997-02-17",
+   "h": 183,
+   "w": 85,
+   "career": "천안남산초-덕수중-울산공고-NC-상무",
+   "draft": "15 NC 2차 1라운드 3순위",
+   "joined": "15NC",
+   "school": [
+    "천안남산초",
+    "덕수중",
+    "울산공고"
+   ],
+   "teams": [
+    "NC",
+    "상무"
+   ]
+  },
+  "nc|전사민": {
+   "pid": "69969",
+   "no": "57",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=69969",
+   "kteam": "NC",
+   "birth": "1999-07-06",
+   "h": 194,
+   "w": 85,
+   "career": "연서초(부산동래구리틀)-대신중-부산정보고-NC-상무",
+   "draft": "19 NC 2차 2라운드 17순위",
+   "joined": "19NC",
+   "school": [
+    "연서초(부산동래구리틀)",
+    "대신중",
+    "부산정보고"
+   ],
+   "teams": [
+    "NC",
+    "상무"
+   ]
+  },
+  "nc|김영규": {
+   "pid": "68900",
+   "no": "17",
+   "hand": "좌투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=68900",
+   "kteam": "NC",
+   "birth": "2000-02-10",
+   "h": 188,
+   "w": 86,
+   "career": "광주서석초-무등중-광주제일고",
+   "draft": "18 NC 2차 8라운드 79순위",
+   "joined": "18NC",
+   "school": [
+    "광주서석초",
+    "무등중",
+    "광주제일고"
+   ],
+   "teams": []
+  },
+  "hh|강백호": {
+   "pid": "68050",
+   "no": "50",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=68050",
+   "kteam": "한화",
+   "birth": "1999-07-29",
+   "h": 184,
+   "w": 98,
+   "career": "부천북초-서울이수중-서울고-KT",
+   "draft": "18 KT 2차 1라운드 1순위",
+   "joined": "18KT",
+   "school": [
+    "부천북초",
+    "서울이수중",
+    "서울고"
+   ],
+   "teams": [
+    "KT"
+   ]
+  },
+  "hh|노시환": {
+   "pid": "69737",
+   "no": "8",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=69737",
+   "kteam": "한화",
+   "birth": "2000-12-03",
+   "h": 185,
+   "w": 105,
+   "career": "부산수영초-경남중-경남고",
+   "draft": "19 한화 2차 1라운드 3순위",
+   "joined": "19한화",
+   "school": [
+    "부산수영초",
+    "경남중",
+    "경남고"
+   ],
+   "teams": []
+  },
+  "hh|문현빈": {
+   "pid": "53764",
+   "no": "51",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=53764",
+   "kteam": "한화",
+   "birth": "2004-04-20",
+   "h": 174,
+   "w": 82,
+   "career": "대전유천초-온양중-북일고",
+   "draft": "23 한화 2라운드 11순위",
+   "joined": "23한화",
+   "school": [
+    "대전유천초",
+    "온양중",
+    "북일고"
+   ],
+   "teams": []
+  },
+  "hh|허인서": {
+   "pid": "52764",
+   "no": "59",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=52764",
+   "kteam": "한화",
+   "birth": "2003-07-11",
+   "h": 182,
+   "w": 93,
+   "career": "순천북초-여수중-효천고-한화-상무",
+   "draft": "22 한화 2차 2라운드 11순위",
+   "joined": "22한화",
+   "school": [
+    "순천북초",
+    "여수중",
+    "효천고"
+   ],
+   "teams": [
+    "한화",
+    "상무"
+   ]
+  },
+  "hh|채은성": {
+   "pid": "79192",
+   "no": "22",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=79192",
+   "kteam": "한화",
+   "birth": "1990-02-06",
+   "h": 186,
+   "w": 92,
+   "career": "순천북초-순천이수중-효천고-LG",
+   "draft": "09 LG 육성선수",
+   "joined": "14LG",
+   "school": [
+    "순천북초",
+    "순천이수중",
+    "효천고"
+   ],
+   "teams": [
+    "LG"
+   ]
+  },
+  "hh|페라자": {
+   "pid": "54730",
+   "no": "30",
+   "hand": "우투양타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=54730",
+   "kteam": "한화",
+   "birth": "1998-11-10",
+   "h": 175,
+   "w": 88,
+   "career": "베네수엘라 San Isidro Labrador(고)",
+   "draft": "24 한화 자유선발",
+   "joined": "24한화",
+   "school": [
+    "베네수엘라 San Isidro Labrador(고)"
+   ],
+   "teams": []
+  },
+  "hh|오재원": {
+   "pid": "56754",
+   "no": "54",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=56754",
+   "kteam": "한화",
+   "birth": "2007-01-21",
+   "h": 176,
+   "w": 75,
+   "career": "신도초-부천중-유신고",
+   "draft": "26 한화 1라운드 3순위",
+   "joined": "26한화",
+   "school": [
+    "신도초",
+    "부천중",
+    "유신고"
+   ],
+   "teams": []
+  },
+  "hh|류현진": {
+   "pid": "76715",
+   "no": "99",
+   "hand": "좌투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=76715",
+   "kteam": "한화",
+   "birth": "1987-03-25",
+   "h": 190,
+   "w": 113,
+   "career": "창영초-동산중-동산고-(대전대)-한화-LA다저스-토론토",
+   "draft": "06 한화 2차 1라운드 2순위",
+   "joined": "06한화",
+   "school": [
+    "창영초",
+    "동산중",
+    "동산고",
+    "(대전대)"
+   ],
+   "teams": [
+    "한화",
+    "LA다저스",
+    "토론토"
+   ]
+  },
+  "hh|에르난데스": {
+   "pid": "56712",
+   "no": "",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=56712",
+   "kteam": "한화",
+   "birth": "1999-04-13",
+   "h": 190,
+   "w": 88,
+   "career": "베네수엘라 Pedro Camejo(고)-한화",
+   "draft": "26 한화 자유선발",
+   "joined": "26한화",
+   "school": [
+    "베네수엘라 Pedro Camejo(고)"
+   ],
+   "teams": [
+    "한화"
+   ]
+  },
+  "hh|왕옌청": {
+   "pid": "56719",
+   "no": "19",
+   "hand": "좌투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=56719",
+   "kteam": "한화",
+   "birth": "2001-02-14",
+   "h": 180,
+   "w": 82,
+   "career": "대만 Ku-Pao(고)",
+   "draft": "26 한화 아시아쿼터",
+   "joined": "26한화",
+   "school": [
+    "대만 Ku",
+    "Pao(고)"
+   ],
+   "teams": []
+  },
+  "hh|김서현": {
+   "pid": "53754",
+   "no": "44",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=53754",
+   "kteam": "한화",
+   "birth": "2004-05-31",
+   "h": 188,
+   "w": 86,
+   "career": "효제초-자양중-서울고",
+   "draft": "23 한화 1라운드 1순위",
+   "joined": "23한화",
+   "school": [
+    "효제초",
+    "자양중",
+    "서울고"
+   ],
+   "teams": []
+  },
+  "hh|정우주": {
+   "pid": "55743",
+   "no": "61",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=55743",
+   "kteam": "한화",
+   "birth": "2006-11-07",
+   "h": 184,
+   "w": 88,
+   "career": "구남초(남양주리틀)-건대부중-전주고",
+   "draft": "25 한화 1라운드 2순위",
+   "joined": "25한화",
+   "school": [
+    "구남초(남양주리틀)",
+    "건대부중",
+    "전주고"
+   ],
+   "teams": []
+  },
+  "hh|황준서": {
+   "pid": "54729",
+   "no": "29",
+   "hand": "좌투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=54729",
+   "kteam": "한화",
+   "birth": "2005-08-22",
+   "h": 185,
+   "w": 78,
+   "career": "면일초(중랑구리틀)-상명중-장충고",
+   "draft": "24 한화 1라운드 1순위",
+   "joined": "24한화",
+   "school": [
+    "면일초(중랑구리틀)",
+    "상명중",
+    "장충고"
+   ],
+   "teams": []
+  },
+  "kw|안치홍": {
+   "pid": "79608",
+   "no": "9",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=79608",
+   "kteam": "키움",
+   "birth": "1990-07-02",
+   "h": 178,
+   "w": 97,
+   "career": "구지초(구리리틀)-대치중-서울고-KIA-경찰-KIA-롯데-한화",
+   "draft": "09 KIA 2차 1라운드 1순위",
+   "joined": "09KIA",
+   "school": [
+    "구지초(구리리틀)",
+    "대치중",
+    "서울고"
+   ],
+   "teams": [
+    "KIA",
+    "경찰",
+    "KIA",
+    "롯데",
+    "한화"
+   ]
+  },
+  "kw|서건창": {
+   "pid": "78168",
+   "no": "14",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=78168",
+   "kteam": "키움",
+   "birth": "1989-08-22",
+   "h": 176,
+   "w": 84,
+   "career": "송정동초-충장중-광주제일고-LG-히어로즈-키움-LG-KIA",
+   "draft": "08 LG 육성선수",
+   "joined": "08LG",
+   "school": [
+    "송정동초",
+    "충장중",
+    "광주제일고"
+   ],
+   "teams": [
+    "LG",
+    "히어로즈",
+    "키움",
+    "LG",
+    "KIA"
+   ]
+  },
+  "kw|이주형": {
+   "pid": "51302",
+   "no": "",
+   "hand": "좌투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=51302",
+   "kteam": "키움",
+   "birth": "2002-07-05",
+   "h": 183,
+   "w": 105,
+   "career": "이매초-매송중-야탑고-키움-상무-키움",
+   "draft": "21 키움 2차 4라운드 39순위",
+   "joined": "21키움",
+   "school": [
+    "이매초",
+    "매송중",
+    "야탑고"
+   ],
+   "teams": [
+    "키움",
+    "상무",
+    "키움"
+   ]
+  },
+  "kw|박찬혁": {
+   "pid": "52348",
+   "no": "43",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=52348",
+   "kteam": "키움",
+   "birth": "2003-04-25",
+   "h": 181,
+   "w": 87,
+   "career": "대전유천초(대전서구리틀)-한밭중-북일고-키움-상무",
+   "draft": "22 키움 2차 1라운드 6순위",
+   "joined": "22키움",
+   "school": [
+    "대전유천초(대전서구리틀)",
+    "한밭중",
+    "북일고"
+   ],
+   "teams": [
+    "키움",
+    "상무"
+   ]
+  },
+  "kw|박한결": {
+   "pid": "56304",
+   "no": "4",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=56304",
+   "kteam": "키움",
+   "birth": "2007-12-05",
+   "h": 180,
+   "w": 79,
+   "career": "진북초-전라BC-전주고",
+   "draft": "26 키움 1라운드 10순위",
+   "joined": "26키움",
+   "school": [
+    "진북초",
+    "전라BC",
+    "전주고"
+   ],
+   "teams": []
+  },
+  "kw|히우라": {
+   "pid": "56305",
+   "no": "22",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=56305",
+   "kteam": "키움",
+   "birth": "1996-08-02",
+   "h": 178,
+   "w": 94,
+   "career": "미국 Valencia(고)-미국 California(대)",
+   "draft": "26 키움 자유선발",
+   "joined": "26키움",
+   "school": [
+    "미국 Valencia(고)",
+    "미국 California(대)"
+   ],
+   "teams": []
+  },
+  "kw|데이비슨": {
+   "pid": "54944",
+   "no": "34",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx?playerId=54944",
+   "kteam": "키움",
+   "birth": "1991-03-26",
+   "h": 190,
+   "w": 104,
+   "career": "미국 Yucaipa(고)-NC",
+   "draft": "24 NC 자유선발",
+   "joined": "24NC",
+   "school": [
+    "미국 Yucaipa(고)"
+   ],
+   "teams": [
+    "NC"
+   ]
+  },
+  "kw|안우진": {
+   "pid": "68341",
+   "no": "41",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=68341",
+   "kteam": "키움",
+   "birth": "1999-08-30",
+   "h": 192,
+   "w": 90,
+   "career": "강남초-서울이수중-휘문고-히어로즈",
+   "draft": "18 넥센 1차",
+   "joined": "18넥센",
+   "school": [
+    "강남초",
+    "서울이수중",
+    "휘문고"
+   ],
+   "teams": [
+    "히어로즈"
+   ]
+  },
+  "kw|알칸타라": {
+   "pid": "69045",
+   "no": "54",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=69045",
+   "kteam": "키움",
+   "birth": "1992-12-04",
+   "h": 193,
+   "w": 100,
+   "career": "도미니카 Liceo secundario Emma Balaguer(고)-KT-두산",
+   "draft": "19 KT 자유선발",
+   "joined": "19KT",
+   "school": [
+    "도미니카 Liceo secundario Emma Balaguer(고)"
+   ],
+   "teams": [
+    "KT",
+    "두산"
+   ]
+  },
+  "kw|와일스": {
+   "pid": "56334",
+   "no": "",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=56334",
+   "kteam": "키움",
+   "birth": "1998-07-02",
+   "h": 193,
+   "w": 103,
+   "career": "미국 Oklahoma(대)-키움",
+   "draft": "26 키움 자유선발",
+   "joined": "26키움",
+   "school": [
+    "미국 Oklahoma(대)"
+   ],
+   "teams": [
+    "키움"
+   ]
+  },
+  "kw|박준현": {
+   "pid": "56318",
+   "no": "18",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=56318",
+   "kteam": "키움",
+   "birth": "2007-08-29",
+   "h": 188,
+   "w": 95,
+   "career": "율하초-경상중-북일고",
+   "draft": "26 키움 1라운드 1순위",
+   "joined": "26키움",
+   "school": [
+    "율하초",
+    "경상중",
+    "북일고"
+   ],
+   "teams": []
+  },
+  "kw|김윤하": {
+   "pid": "54319",
+   "no": "19",
+   "hand": "우투우타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=54319",
+   "kteam": "키움",
+   "birth": "2005-03-07",
+   "h": 185,
+   "w": 90,
+   "career": "와부초(남양주리틀)-덕수중-장충고",
+   "draft": "24 키움 1라운드 9순위",
+   "joined": "24키움",
+   "school": [
+    "와부초(남양주리틀)",
+    "덕수중",
+    "장충고"
+   ],
+   "teams": []
+  },
+  "kw|유토": {
+   "pid": "56348",
+   "no": "48",
+   "hand": "우투좌타",
+   "link": "https://www.koreabaseball.com/Record/Player/PitcherDetail/Basic.aspx?playerId=56348",
+   "kteam": "키움",
+   "birth": "1999-11-04",
+   "h": 185,
+   "w": 87,
+   "career": "일본 이치하라 보요고",
+   "draft": "26 키움 아시아쿼터",
+   "joined": "26키움",
+   "school": [
+    "일본 이치하라 보요고"
+   ],
+   "teams": []
+  }
+ },
+ "updated": "2026-12-21"
+}
