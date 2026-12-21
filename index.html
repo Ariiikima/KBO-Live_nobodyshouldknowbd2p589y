@@ -34,7 +34,7 @@ button{cursor:pointer;border:0;background:none}
 button:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .app{max-width:640px;margin:0 auto;min-height:100vh;min-height:100dvh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
-.lg{width:40px;height:40px;border-radius:12px;background:var(--acc);color:var(--accink);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.lg{width:44px;height:44px;flex:none}.lg img{display:block;width:100%;height:100%}
 .bar h1{font-size:19px;margin:0;line-height:1.15}
 .bar p{margin:0;color:var(--sub);font-size:13px}
 .pill{margin-left:auto;background:var(--chip);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;flex:none}
@@ -241,7 +241,7 @@ nav button[aria-current=page]{color:var(--acc)}
 <body>
 <div class="app">
   <header class="bar">
-    <div class="lg">KBO</div>
+    <div class="lg"><img src="icons/logo.svg" alt="KBO" width="44" height="44"></div>
     <div><h1>KBO 리그</h1><p>2026 시즌 종료 · <span id="upd">데이터 기준 2026.12.21</span></p></div>
     <span class="pill">2026</span>
   </header>
