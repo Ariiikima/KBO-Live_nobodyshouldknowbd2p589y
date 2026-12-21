@@ -85,6 +85,8 @@ def kbo_games(day):
             "state": state,
             "inning": f"{inn}회{'초' if tb == 'T' else '말' if tb == 'B' else ''}" if state == "진행" and inn else "",
             "note": g.get("CANCEL_SC_NM") if cancel else "",
+            "spA": (g.get("T_PIT_P_NM") or "").strip(), "spH": (g.get("B_PIT_P_NM") or "").strip(),
+            "tv": g.get("TV_IF") or "", "lineup": bool(g.get("LINEUP_CK")),
             "park": g.get("S_NM") or "",
         })
     return games
@@ -159,6 +161,48 @@ def naver_games(day):
     return games
 
 
+def lineup(gid, sr):
+    """발표된 선발 라인업. KBO 게임센터와 같은 자료."""
+    req = urllib.request.Request(
+        "https://www.koreabaseball.com/ws/Schedule.asmx/GetLineUpAnalysis",
+        data=urllib.parse.urlencode({"leId": "1", "srId": sr, "seasonId": gid[:4], "gameId": gid}).encode(),
+        headers={"User-Agent": UA, "X-Requested-With": "XMLHttpRequest",
+                 "Referer": "https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        j = json.loads(r.read().decode("utf-8", "replace"))
+
+    def rows(v):
+        t = json.loads(v[0]) if isinstance(v, list) and v and isinstance(v[0], str) else {}
+        out = []
+        for x in t.get("rows", []):
+            c = [re.sub(r"<[^>]+>", "", str(y.get("Text") or "")).strip() for y in x.get("row", [])]
+            if len(c) >= 3 and c[2]:
+                out.append([c[0], c[1], c[2]])
+        return out
+    # [1] 홈팀 정보, [2] 원정팀 정보, [3] 홈 라인업, [4] 원정 라인업
+    return {"home": rows(j[3]) if len(j) > 3 else [], "away": rows(j[4]) if len(j) > 4 else []}
+
+
+def upcoming(now, today_games, log):
+    """오늘 남은 경기 + 앞으로 6일 동안의 예정 경기 (선발 예고, 라인업 포함)."""
+    out = [dict(g) for g in today_games if g["state"] == "예정"]
+    for i in range(1, 7):
+        d = now + timedelta(days=i)
+        try:
+            out += [g for g in kbo_games(d) if g["state"] == "예정"]
+        except Exception as e:  # noqa: BLE001
+            log.append(f"예정 {d:%m-%d} 실패: {e!r}"[:200])
+        if len(out) >= 15:
+            break
+    for g in out:
+        if g.pop("lineup", False) and g["date"] == now.strftime("%Y-%m-%d") and g.get("sr") is not None:
+            try:
+                g["lu"] = lineup(g["id"], g["sr"])
+            except Exception as e:  # noqa: BLE001
+                log.append(f"라인업 실패 {g['id']}: {e!r}"[:200])
+    return out[:15]
+
+
 def games_for(day, log):
     for name, fn in (("kbo", kbo_games), ("naver", naver_games)):
         try:
@@ -196,6 +240,13 @@ def main():
                 games, gday = g, d
                 break
     try:
+        nxt = upcoming(now, today or [], log)
+    except Exception as e:  # noqa: BLE001
+        nxt = []
+        log.append(f"예정 경기 실패: {e!r}"[:200])
+    for g in games:
+        g.pop("lineup", None)
+    try:
         standings = kbo_standings()
     except Exception as e:  # noqa: BLE001
         standings = []
@@ -227,6 +278,7 @@ def main():
         "gameDay": gday.strftime("%Y-%m-%d") if games else "",
         "isToday": bool(games) and gday.date() == now.date(),
         "games": games,
+        "upcoming": nxt,
         "standings": standings,
         "source": src or "",
     }

@@ -168,6 +168,16 @@ a.nrow{color:inherit;text-decoration:none;grid-template-columns:44px minmax(0,1f
 .res{font-weight:800}.res.r승{color:var(--acc)}.res.r패{color:#e5484d}.res.r세,.res.r홀{color:#3b82f6}
 .wl{margin:4px 0 0;text-align:center;font-size:13px;opacity:.85}
 html{background:var(--bg)}
+.mrow.up{grid-template-rows:auto auto;row-gap:2px}
+.mrow.up .sp{grid-column:2/5;text-align:center;font-size:12px;color:var(--sub)}.mrow.up .sp b{color:var(--acc)}
+.demo{background:#f59e0b;color:#111;border-radius:6px;padding:1px 7px;font-size:11px}
+.demo-note{padding:10px 14px;font-size:13px;color:var(--sub);background:color-mix(in srgb,#f59e0b 12%,var(--card));border-top:1px solid var(--line)}
+.kv3{grid-template-columns:repeat(3,minmax(0,1fr))}.kv3 b{font-size:15px;white-space:normal}
+.lus{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+.lu{background:var(--card)}.luh{display:flex;align-items:center;gap:6px;justify-content:center;padding:9px 6px;font-weight:800;font-size:14px;border-bottom:1px solid var(--line)}
+.lur{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:6px;align-items:center;width:100%;padding:8px 10px;font-size:14px;text-align:left;border-top:1px solid var(--line)}
+.lur:first-of-type{border-top:0}.lur .o{color:var(--sub);font-weight:700;text-align:center}.lur .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lur .p{font-size:12px;color:var(--sub)}
+button.lur:hover{background:var(--card2)}
 .lvempty{padding:14px;color:var(--sub);font-size:14px;line-height:1.6}
 .disc{font-size:12px;color:var(--sub);padding:0 4px 8px}
 /* nav */
@@ -706,7 +716,7 @@ function mrow(g){const aw=g.as>g.hs;return `<button class="mrow" data-game="${g.
  <span class="tm ${aw?'los':'win'}">${bd(g.h)}${T[g.h].k}</span></button>`}
 function vMatches(){
  const g=GAMES.ks5;
- return `${liveCard()}<section class="card"><button class="hero" data-game="ks5" style="width:100%">
+ return `${liveCard()}${upcomingCard()}<section class="card"><button class="hero" data-game="ks5" style="width:100%">
   <div class="hero-top"><span>한국시리즈 · ${g.no}</span><span>${g.d} · 대구</span></div>
   <div class="hrow"><div class="ht">${bd('kt','lgb')}${T.kt.k}</div>
    <div><div class="hs"><span class="lo">${g.as}</span><i>:</i><span>${g.hs}</span></div><span class="ft">경기 종료</span></div>
@@ -867,6 +877,41 @@ function gameSheet(id,tab='away'){
  open(`${head(null)}<div class="shb">${notes}<section class="card"><div class="lvempty">상세 기록을 불러오는 중…</div></section></div>`);
  fetch('data/games/'+gid+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(b=>{if(b)BOX[gid]=b;show(b)}).catch(()=>show(null))}
 
+/* ---------- 경기 예정 (선발 예고 · 라인업) ---------- */
+const DEMO=/[?&]demo=1/.test(location.search);
+const DEMO_UP=[
+ {id:'demo1',date:'2027-03-27',time:'14:00',away:'kt',home:'ss',park:'대구',tv:'예시 중계',spA:'고영표',spH:'원태인',
+  lu:{away:[['1','지명타자','최원준'],['2','우익수','장진혁'],['3','1루수','김현수'],['4','중견수','힐리어드'],['5','좌익수','김민혁'],['6','2루수','류현인'],['7','3루수','허경민'],['8','포수','한승택'],['9','유격수','권동진']],
+      home:[['1','중견수','김지찬'],['2','우익수','박승규'],['3','지명타자','김현준'],['4','1루수','디아즈'],['5','유격수','이재현'],['6','3루수','김영웅'],['7','포수','강민호'],['8','2루수','류지혁'],['9','좌익수','김헌곤']]}},
+ {id:'demo2',date:'2027-03-27',time:'14:00',away:'ds',home:'lg',park:'잠실',tv:'예시 중계',spA:'곽빈',spH:'임찬규'},
+ {id:'demo3',date:'2027-03-28',time:'14:00',away:'kt',home:'ss',park:'대구',tv:'',spA:'',spH:''}];
+const upList=()=>DEMO?DEMO_UP:((LIVE&&LIVE.upcoming)||[]).filter(g=>T[g.away]&&T[g.home]);
+const WD='일월화수목금토';
+const dLabel=s=>{const y=+s.slice(0,4),m=+s.slice(5,7),d=+s.slice(8,10);return `${m}월 ${d}일 (${WD[new Date(Date.UTC(y,m-1,d)).getUTCDay()]})`};
+function upcomingCard(){const l=upList();if(!l.length)return '';
+ const days=[...new Set(l.map(g=>g.date))];
+ return `<section class="card"><div class="ch">경기 예정<small>${DEMO?'<b class="demo">예시 화면</b>':'선발 예고 · 라인업'}</small></div>
+ ${DEMO?'<div class="demo-note">실제 일정이 아닌 예시예요. 시즌이 시작되면 이 자리에 실제 예정 경기가 자동으로 올라와요.</div>':''}
+ ${days.map(d=>`<div class="ser">${dLabel(d)}</div>${l.filter(g=>g.date===d).map(g=>`<button class="mrow up" data-up="${g.id}">
+  <span class="md">${g.time||''}<br>${g.park||''}</span>
+  <span class="tm r">${T[g.away].k}${bd(g.away)}</span>
+  <span class="sc"><small>vs</small></span>
+  <span class="tm">${bd(g.home)}${T[g.home].k}</span>
+  <span class="sp">${g.spA||g.spH?`선발 ${g.spA||'미정'} vs ${g.spH||'미정'}`:'선발 발표 전'}${g.lu?' · <b>라인업 발표</b>':''}</span></button>`).join('')}`).join('')}</section>`}
+function spRow(team,n){if(!n)return `<div class="ln sub">아직 발표되지 않았어요. 보통 경기 전날 오후에 발표돼요.</div>`;
+ const at=findPlayer(team,n),r=(RO&&RO[team]||[]).find(x=>x.n===n),a=r?ageOf(r.birth):null;
+ return `<button class="lrow" ${at}>${bd(team)}<span class="nm">${n}<small>${T[team].n}${a!==null?` · 만 ${a}세`:''}${r&&r.h?` · ${r.h}cm`:''}</small></span><span class="chev">›</span></button>`}
+function luTable(team,l){return `<div class="lu"><div class="luh">${bd(team)}${T[team].k}</div>${l.map(([o,pos,n])=>{const at=findPlayer(team,n);return `<${at?'button':'div'} class="lur" ${at}><span class="o">${o}</span><span class="n">${n}</span><span class="p">${pos}</span></${at?'button':'div'}>`}).join('')}</div>`}
+function upSheet(id){const g=upList().find(x=>x.id===id);if(!g)return;
+ open(`<div class="shh"><button class="x" aria-label="닫기">×</button><p class="sub">${DEMO?'예시 · ':''}${dLabel(g.date)} ${g.time||''}</p>
+  <div class="hrow"><button class="ht" data-team="${g.away}">${bd(g.away,'lgb')}${T[g.away].k}</button>
+  <div style="text-align:center"><div class="hs"><i>vs</i></div><span class="ft">경기 예정</span></div>
+  <button class="ht" data-team="${g.home}">${bd(g.home,'lgb')}${T[g.home].k}</button></div></div>
+  <div class="shb"><section class="card"><div class="kv kv3"><div><b>${g.park||'-'}</b><span>구장</span></div><div><b>${g.time||'-'}</b><span>시작</span></div><div><b>${g.tv||'-'}</b><span>중계</span></div></div></section>
+  <section class="card"><div class="ch">선발 투수 예고</div>${spRow(g.away,g.spA)}${spRow(g.home,g.spH)}</section>
+  <section class="card"><div class="ch">선발 라인업</div>${g.lu&&(g.lu.away.length||g.lu.home.length)?`<div class="lus">${luTable(g.away,g.lu.away)}${luTable(g.home,g.lu.home)}</div>`:'<div class="lvempty">라인업은 보통 경기 시작 약 1시간 전에 발표돼요. 발표되면 여기에 자동으로 올라와요.</div>'}</section>
+  <p class="disc">${DEMO?'예시 화면이라 실제 일정·선발과 관계없어요. ':''}선수 이름을 누르면 선수 정보가 열려요.</p></div>`)}
+
 /* ---------- 전체 선수단 (KBO 등록 선수) ---------- */
 let RO=null;
 fetch('data/rosters.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.teams)RO=j.teams}).catch(()=>{});
@@ -899,6 +944,7 @@ document.addEventListener('click',e=>{
  if(el=q('[data-btab]'))return gameSheet(el.dataset.gid,el.dataset.btab);
  if(el=q('[data-game]'))return gameSheet(el.dataset.game);
  if(el=q('[data-rp]'))return rosterSheet(el.dataset.rp);
+ if(el=q('[data-up]'))return upSheet(el.dataset.up);
  if(el=q('[data-pl]')){const ft=sheet.classList.contains('op')&&sheet.contains(el)&&!!sheet.querySelector('[data-ttab]');return playerSheet(+el.dataset.pl,ft)}
  if(el=q('[data-team]'))return teamSheet(el.dataset.team,el.dataset.tab||'info');
  if(el=q('[data-plf]')){plF=el.dataset.plf;return go('stats',false)}
