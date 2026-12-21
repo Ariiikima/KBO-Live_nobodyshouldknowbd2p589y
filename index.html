@@ -183,6 +183,10 @@ button.lur:hover{background:var(--card2)}
 .morebtn{display:flex;justify-content:center;align-items:center;gap:6px;width:100%;padding:13px;border-top:1px solid var(--line);font-weight:700;color:var(--acc)}
 .open{background:var(--acc);color:var(--accink);border-radius:6px;padding:1px 7px;font-size:11px}
 .bk2{display:inline-block;margin:0 0 10px;padding:6px 12px;border-radius:16px;background:var(--chip);font-weight:700;font-size:13px}
+.fsh{padding:10px 14px 4px;font-size:12px;font-weight:700;color:var(--sub);border-top:1px solid var(--line)}
+.frow{display:grid;grid-template-columns:64px minmax(0,1fr) 14px;gap:8px;align-items:center;width:100%;padding:9px 14px;text-align:left;border-top:1px solid var(--line)}
+.fsh+.frow{border-top:0}.frow:hover{background:var(--card2)}
+.fo{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--sub)}.fo b{color:var(--ink);font-size:15px}.fo small{margin-left:auto;font-size:12px}
 .lvempty{padding:14px;color:var(--sub);font-size:14px;line-height:1.6}
 .disc{font-size:12px;color:var(--sub);padding:0 4px 8px}
 /* nav */
@@ -784,10 +788,15 @@ function vStats(){const seg=`<div class="seg" role="group" aria-label="기록 �
  return `${seg}<div class="grid">${(statTab==='bat'?BAT:PIT).map(lcard).join('')}</div>${pit}<p class="disc">2026 정규시즌 부문별 1~4위예요(KBO 공식 기록). 선수를 누르면 프로필이 열려요.</p>`}
 
 /* ---------- 팔로잉 ---------- */
+function folSched(k){if(!SCHED)return '';const t=todayStr(),l=SCHED.filter(g=>(g.away===k||g.home===k)&&g.date>=t&&g.state!=='취소').slice(0,4);if(!l.length)return '';
+ const m=+l[0].date.slice(5,7);
+ return `<div class="fsh">다가오는 경기</div>${l.map(g=>{const home=g.home===k,o=home?g.away:g.home,d=g.date,dw=WD[new Date(Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))).getUTCDay()];
+  return `<button class="frow" data-up="${g.id}"><span class="md">${+d.slice(5,7)}.${+d.slice(8,10)} (${dw})<br>${g.time}</span><span class="fo">${home?'vs':'@'} ${bd(o)}<b>${T[o].k}</b><small>${home?'홈':'원정'} · ${g.park}</small></span><span class="chev">›</span></button>`}).join('')}
+ <button class="morebtn" data-sched="${m}|${k}">${T[k].k} 전체 일정 보기 <span class="chev">›</span></button>`}
 function vFollow(){
  const mine=ORDER.filter(k=>fol.includes(k));
  return `${mine.length?mine.map(k=>{const t=T[k],i=ORDER.indexOf(k);return `<section class="card"><button class="lrow" data-team="${k}">${bd(k,'lgb')}<span class="nm" style="font-size:17px">${t.n}<small>${i+1}위 · ${t.w}승 ${t.d}무 ${t.l}패 · 승률 ${f3(pct(t))}</small></span>${t.champ?CUP:''}</button>
-  <div class="xnote">${t.ps||'가을야구 진출 실패'}</div></section>`}).join(''):`<section class="card"><div class="empty">응원하는 팀에 별을 눌러 팔로우하면<br>여기서 바로 모아볼 수 있어요.</div></section>`}
+  <div class="xnote">${t.ps||'가을야구 진출 실패'}</div>${folSched(k)}</section>`}).join(''):`<section class="card"><div class="empty">응원하는 팀에 별을 눌러 팔로우하면<br>여기서 바로 모아볼 수 있어요.</div></section>`}
  <section class="card"><div class="ch">전체 팀</div><div class="tgrid">${ORDER.map(k=>`<button class="tt ${fol.includes(k)?'on':''}" data-fol="${k}" aria-pressed="${fol.includes(k)}">${bd(k)}${T[k].k}${STAR}</button>`).join('')}</div></section>`}
 
 /* ---------- 시트 (팀 / 경기 상세) ---------- */
@@ -894,7 +903,7 @@ function gameSheet(id,tab='away'){
 const kst=()=>new Date(Date.now()+9*3600e3);
 const SYEAR=(()=>{const k=kst();return k.getUTCMonth()>=10?k.getUTCFullYear()+1:k.getUTCFullYear()})();
 let SCHED=null;
-fetch(`data/schedule-${SYEAR}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.games){SCHED=j.games.filter(g=>T[g.away]&&T[g.home]);seasonHead();if(cur==='matches')V.innerHTML=VIEWS[cur]()}}).catch(()=>{});
+fetch(`data/schedule-${SYEAR}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.games){SCHED=j.games.filter(g=>T[g.away]&&T[g.home]);seasonHead();if(cur==='matches'||cur==='following')V.innerHTML=VIEWS[cur]()}}).catch(()=>{});
 const todayStr=()=>kst().toISOString().slice(0,10);
 function seasonHead(){if(!SCHED||!SCHED.length)return;const t=todayStr(),o=SCHED[0].date,el=document.getElementById('sea'),pill=document.querySelector('.bar .pill');if(!el)return;
  if(t<o){const dd=Math.round((Date.UTC(+o.slice(0,4),+o.slice(5,7)-1,+o.slice(8,10))-Date.UTC(+t.slice(0,4),+t.slice(5,7)-1,+t.slice(8,10)))/864e5);el.textContent=`${SYEAR} 개막 D-${dd}`}
