@@ -61,7 +61,8 @@ def rows(s):
         parts = [p for p in r["career"].split("-") if p]
         last = -1
         for i, p in enumerate(parts):
-            if SCHOOL.search(p) and not PRO.search(p):
+            core = p.strip("()")
+            if SCHOOL.search(core) and not PRO.search(core):
                 last = i
         r["school"], r["teams"] = parts[: last + 1], parts[last + 1:]
         out.append(r)
@@ -71,7 +72,8 @@ def rows(s):
 def team(code):
     got = []
     for pos in ("1", "2", "3,4,5,6", "7,8,9"):
-        got += team_pos(code, pos)
+        seen = {r["pid"] for r in got}
+        got += [r for r in team_pos(code, pos) if r["pid"] not in seen]
         time.sleep(0.4)
     print(f"{code}: 총 {len(got)}명")
     return got
