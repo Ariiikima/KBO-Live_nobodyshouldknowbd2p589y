@@ -54,9 +54,8 @@ def rows(s):
         if len(tds) < 7:
             continue
         hw = re.findall(r"\d+", tds[5])
-        link = re.search(r'href="([^"]*playerId=\d+[^"]*)"', t)
         r = {"pid": pid.group(1), "no": tds[0], "n": tds[1], "pos": tds[3], "birth": tds[4],
-             "career": tds[6], "link": "https://www.koreabaseball.com" + html.unescape(link.group(1)) if link else ""}
+             "career": tds[6], "link": "https://www.koreabaseball.com/Record/Player/" + ("PitcherDetail" if tds[3] == "투수" else "HitterDetail") + "/Basic.aspx?playerId=" + pid.group(1)}
         if len(hw) >= 2:
             r["h"], r["w"] = int(hw[0]), int(hw[1])
         parts = [p for p in r["career"].split("-") if p]
@@ -70,11 +69,24 @@ def rows(s):
 
 
 def team(code):
+    got = []
+    for pos in ("1", "2", "3,4,5,6", "7,8,9"):
+        got += team_pos(code, pos)
+        time.sleep(0.4)
+    print(f"{code}: 총 {len(got)}명")
+    return got
+
+
+def team_pos(code, pos):
     c = Client()
     s = c.req()
     d = form(s)
     d.update({"__EVENTTARGET": P + "ddlTeam", "__EVENTARGUMENT": "", P + "ddlTeam": code,
               P + "ddlPosition": "", P + "txtSearchPlayerName": ""})
+    s = c.req(d)
+    d = form(s)
+    d.update({"__EVENTTARGET": P + "ddlPosition", "__EVENTARGUMENT": "", P + "ddlTeam": code,
+              P + "ddlPosition": pos, P + "txtSearchPlayerName": ""})
     s = c.req(d)
     total = re.search(r"검색결과\s*:\s*(\d+)", txt(s))
     total = int(total.group(1)) if total else 0
@@ -84,7 +96,7 @@ def team(code):
         page += 1
         d = form(s)
         d.update({"__EVENTTARGET": P + f"ucPager$btnNo{page}", "__EVENTARGUMENT": "",
-                  P + "ddlTeam": code, P + "ddlPosition": "", P + "txtSearchPlayerName": "",
+                  P + "ddlTeam": code, P + "ddlPosition": pos, P + "txtSearchPlayerName": "",
                   P + "hfPage": str(page)})
         s = c.req(d)
         new = [r for r in rows(s) if r["pid"] not in {x["pid"] for x in got}]
@@ -93,7 +105,7 @@ def team(code):
             break
         got += new
         time.sleep(0.4)
-    print(f"{code}: {len(got)} / {total}명")
+    print(f"  {code} {pos}: {len(got)} / {total}명")
     return got
 
 
