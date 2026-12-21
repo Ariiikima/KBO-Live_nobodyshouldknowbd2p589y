@@ -14,7 +14,7 @@ OUT = os.path.join(os.path.dirname(__file__), "..", "data", "stove-news.json")
 KST = timezone(timedelta(hours=9))
 QUERIES = ["프로야구 FA 계약", "프로야구 트레이드", "프로야구 외국인 선수 영입", "프로야구 재계약", "프로야구 감독 선임"]
 ACTION = re.compile(r"계약|영입|트레이드|잔류|이적|선임|방출|결별|합류|품었|붙잡")
-SKIP = re.compile(r"\?|유력|임박|설\b|왜 |평가|숙제|딜레마|현황|AI그래픽|전망|분석|칼럼|사설|기자수첩|포토|영상|퀴즈|순위|랭킹|하루|심상치|잔혹사|비결|언제쯤|명단|미계약|선호|시장|관심|지켜보|프리미어리그|K리그|NBA|KBL|배구|축구|농구|MLB 구단")
+SKIP = re.compile(r"\?|유력|임박|설\b|왜 |평가|숙제|딜레마|현황|AI그래픽|전망|분석|칼럼|사설|기자수첩|포토|영상|퀴즈|순위|랭킹|하루|심상치|잔혹사|비결|언제쯤|명단|미계약|선호|시장|관심|지켜보|소문|받나|할까|될까|올까|갈까|나설까|시나리오|매체|홀대|프리미어리그|K리그|NBA|KBL|배구|축구|농구|MLB 구단")
 TEAMS = {"KT": "kt", "kt": "kt", "삼성": "ss", "KIA": "kia", "LG": "lg", "두산": "ds", "SSG": "ssg", "롯데": "lt",
          "NC": "nc", "한화": "hh", "키움": "kw"}
 ROOT = os.path.join(os.path.dirname(__file__), "..")
@@ -53,7 +53,7 @@ def tags(t, names):
     return found, teams
 
 
-def near(a, b, days=2):
+def near(a, b, days=4):
     return abs((datetime.fromisoformat(a) - datetime.fromisoformat(b)).days) <= days
 BASEBALL = re.compile(r"프로야구|KBO|야구|투수|타자|포수|외야수|내야수|위즈|라이온즈|타이거즈|트윈스|베어스|랜더스|자이언츠|다이노스|이글스|히어로즈|kt|KT|SSG|NC|KIA|키움|삼성|두산|롯데|한화|LG")
 
@@ -113,11 +113,15 @@ def main():
             return False
         if b_n is None:
             b_n, b_tm = tags(b_t, names)
-        if a["_n"] and b_n:
-            return bool(a["_n"] & b_n)
-        if not a["_n"] and not b_n:
-            return bool(a["_t"] & b_tm)
-        return same(a["t"], b_t)
+        if a["_n"] & b_n:
+            return True
+        if a["_t"] & b_tm:
+            stop = {"영입", "계약", "재계약", "완료", "외국인", "투수", "타자", "프로야구", "FA", "공식발표", "오피셜", "선수",
+                    "총액", "만달러", "달러", "구성", "아시아", "쿼터", "아시아쿼터"} | set(TEAMS)
+            wa = {w for w in re.findall(r"[가-힣A-Za-z]{2,}", a["t"]) if w not in stop}
+            wb = {w for w in re.findall(r"[가-힣A-Za-z]{2,}", b_t) if w not in stop}
+            return bool(wa & wb) and (not a["_n"] or not b_n)
+        return False
     picked = []
     for x in items:
         if any(dup(x, p["t"], p["d"], p["_n"], p["_t"]) for p in picked):
