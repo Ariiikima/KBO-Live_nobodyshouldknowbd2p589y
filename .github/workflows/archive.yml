@@ -1,0 +1,55 @@
+name: 지난 경기 기록 모으기
+
+on:
+  workflow_dispatch:
+    inputs:
+      year:
+        description: '포스트시즌 연도'
+        default: '2026'
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: kbo-update
+  cancel-in-progress: false
+
+jobs:
+  games:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.f.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: f
+        run: |
+          python3 scripts/fetch_games.py post "${{ inputs.year }}"
+          if [ -n "$(git status --porcelain data)" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; else echo "changed=false" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.f.outputs.changed == 'true'
+        run: |
+          git config user.name "kbo-live-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git commit -m "포스트시즌 경기 기록 ${{ inputs.year }}"
+          git pull --rebase --quiet
+          git push
+
+  deploy:
+    needs: games
+    if: needs.games.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deploy
+        uses: actions/deploy-pages@v4

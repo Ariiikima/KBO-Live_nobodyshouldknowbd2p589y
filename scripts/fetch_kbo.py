@@ -77,6 +77,7 @@ def kbo_games(day):
         tb = g.get("GAME_TB_SC")
         games.append({
             "id": g.get("G_ID") or f"{day:%Y%m%d}{a}{h}",
+            "sr": g.get("SR_ID"),
             "date": day.strftime("%Y-%m-%d"),
             "time": (g.get("G_TM") or "")[:5],
             "away": a, "home": h,
@@ -200,6 +201,19 @@ def main():
         standings = []
         log.append(f"순위 실패: {e!r}"[:300])
     print("\n".join(log))
+
+    # 진행 중이거나 끝난 경기는 상세 기록(박스스코어)도 저장
+    try:
+        from fetch_games import save_box
+        for g in games:
+            if g.get("sr") is not None and g["state"] in ("진행", "종료"):
+                try:
+                    if save_box(g["id"], g["sr"]):
+                        print("상세 기록 갱신", g["id"])
+                except Exception as e:  # noqa: BLE001
+                    print("상세 실패", g["id"], repr(e)[:120])
+    except ImportError:
+        pass
 
     try:
         old = json.load(open(OUT, encoding="utf-8"))
