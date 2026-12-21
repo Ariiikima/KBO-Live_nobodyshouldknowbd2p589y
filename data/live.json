@@ -3,6 +3,7 @@
  "gameDay": "",
  "isToday": false,
  "games": [],
+ "upcoming": [],
  "standings": [
   {
    "rank": 1,
@@ -116,5 +117,5 @@
   }
  ],
  "source": "kbo",
- "updated": "2026-12-21T17:35:33+09:00"
+ "updated": "2026-12-21T19:28:12+09:00"
 }
