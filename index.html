@@ -179,6 +179,7 @@ html{background:var(--bg)}
 .lur{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:6px;align-items:center;width:100%;padding:8px 10px;font-size:14px;text-align:left;border-top:1px solid var(--line)}
 .lur:first-of-type{border-top:0}.lur .o{color:var(--sub);font-weight:700;text-align:center}.lur .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lur .p{font-size:12px;color:var(--sub)}
 button.lur:hover{background:var(--card2)}
+.lrk{width:16px;text-align:center;font-weight:800;color:var(--sub);font-size:13px;flex:none;font-variant-numeric:tabular-nums}
 .lvempty{padding:14px;color:var(--sub);font-size:14px;line-height:1.6}
 .disc{font-size:12px;color:var(--sub);padding:0 4px 8px}
 /* nav */
@@ -750,7 +751,13 @@ function vTable(){
 let statTab='bat',plF='all',plQ='';
 const plFilt=()=>{const q=plQ.trim();return PL.filter(p=>(plF==='all'||(plF==='투수'&&p.pos==='투수')||p.tags.includes(plF)||(plF==='외국인'&&p.tags.includes('아시아쿼터')))&&(!q||p.n.includes(q)||T[p.t].k.includes(q)||T[p.t].n.includes(q)))};
 const plList=l=>l.length?l.map(p=>plRow(p,true)).join(''):'<div class="empty">찾는 선수가 없어요.</div>';
-function lcard(x){return `<section class="card"><div class="ch">${x.k}</div>
+let LEAD=null;
+fetch('data/leaders.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.bat){LEAD=j;if(cur==='stats')V.innerHTML=VIEWS[cur]()}}).catch(()=>{});
+const LKEY={'다승':'승리'};
+const lrow=(o,first)=>{const at=findPlayer(o.t,o.n)||`data-team="${o.t}"`;return `<button class="lrow ${first?'':'ru'}" ${at}><span class="lrk">${o.r}</span>${bd(o.t)}<span class="nm">${o.n}<small>${T[o.t].n}</small></span><span class="v">${o.v}</span></button>`};
+function lcard(x){const side=BAT.includes(x)?'bat':'pit',l=LEAD&&LEAD[side]&&LEAD[side][LKEY[x.k]||x.k];
+ if(l&&l.length&&l.every(o=>T[o.t]))return `<section class="card"><div class="ch">${x.k}<small>TOP 4</small></div>${l.slice(0,4).map((o,i)=>lrow(o,i===0)).join('')}${x.tag&&l[0].n===x.p?`<span class="tag">${x.tag}</span>`:''}</section>`;
+ return `<section class="card"><div class="ch">${x.k}</div>
  <button class="lrow" ${pidOf(x.p,x.t)!==null?`data-pl="${pidOf(x.p,x.t)}"`:`data-team="${x.t}"`}>${bd(x.t)}<span class="nm">${x.p}<small>${T[x.t].n}</small></span><span class="v">${x.v}</span></button>
  ${x.r?`<button class="lrow ru" ${pidOf(x.r.p,x.r.t)!==null?`data-pl="${pidOf(x.r.p,x.r.t)}"`:`data-team="${x.r.t}"`}>${bd(x.r.t)}<span class="nm">${x.r.p}<small>${T[x.r.t].n}</small></span><span class="v">${x.r.v}</span></button>`:''}
  ${x.tag?`<span class="tag">${x.tag}</span>`:''}</section>`}
@@ -769,7 +776,7 @@ function vStats(){const seg=`<div class="seg" role="group" aria-label="기록 �
  const pit=statTab==='pit'?`<section class="card"><div class="ch">구단별 마무리<small>2026 시즌</small></div>${ORDER.map(k=>PL.filter(p=>p.t===k&&p.role==='마무리')).flat().map(p=>plRow(p,true)).join('')}</section>
   <section class="card"><div class="ch">선발 투수 시즌 기록<small>기사로 확인된 기록</small></div>${PL.filter(p=>p.role==='선발'&&p.st).sort((a,b)=>ORDER.indexOf(a.t)-ORDER.indexOf(b.t)).map(p=>plRow(p,true)).join('')}</section>
   <p class="disc">기록 옆에 날짜가 있으면 시즌 중간 기준이에요. 나머지는 정규시즌 최종 기록이에요.</p>`:'';
- return `${seg}<div class="grid">${(statTab==='bat'?BAT:PIT).map(lcard).join('')}</div>${pit}<p class="disc">2026 정규시즌 개인 타이틀 수상자예요. 선수를 누르면 프로필이 열려요.</p>`}
+ return `${seg}<div class="grid">${(statTab==='bat'?BAT:PIT).map(lcard).join('')}</div>${pit}<p class="disc">2026 정규시즌 부문별 1~4위예요(KBO 공식 기록). 선수를 누르면 프로필이 열려요.</p>`}
 
 /* ---------- 팔로잉 ---------- */
 function vFollow(){

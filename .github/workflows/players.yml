@@ -26,6 +26,7 @@ jobs:
         run: |
           python3 scripts/fetch_players.py
           python3 scripts/fetch_rosters.py
+          python3 scripts/fetch_leaders.py
           if [ -n "$(git status --porcelain data)" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; else echo "changed=false" >> "$GITHUB_OUTPUT"; fi
       - if: steps.f.outputs.changed == 'true'
         run: |
