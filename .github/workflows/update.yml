@@ -43,6 +43,8 @@ jobs:
           python3 scripts/fetch_kbo.py
           # 기록 TOP5는 하루 한 번(아침 실행)과 경기 시간대 매시 정각 근처에만
           if [ "$(date -u +%M)" -lt 5 ] || [ "${{ github.event_name }}" != "schedule" ] || [ "$(date -u +%H)" = "00" ]; then python3 scripts/fetch_leaders.py || true; fi
+          # 일정은 하루 한 번 (우천 취소·편성 변경 반영)
+          if [ "${{ github.event_name }}" != "schedule" ] || { [ "$(date -u +%H)" = "00" ] && [ "$(date -u +%M)" -lt 30 ]; }; then python3 scripts/fetch_schedule.py || true; fi
           # 비시즌에 자동 실행이 꺼지지 않도록 매달 1일 한 번 기록을 남김
           if [ "$(date -u +%d)" = "01" ] && [ "$(date -u +%H)" = "00" ]; then date -u +%FT%TZ > data/heartbeat.txt; fi
           if [ -n "$(git status --porcelain data)" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; else echo "changed=false" >> "$GITHUB_OUTPUT"; fi
