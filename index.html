@@ -740,7 +740,14 @@ function vMatches(){
 /* ---------- 소식 ---------- */
 let KN=null;
 fetch('data/kbo-news.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.items){KN=j.items;if(cur==='news')V.innerHTML=VIEWS[cur]()}}).catch(()=>{});
-function vNews(){return `${KN&&KN.length?`<section class="card"><div class="ch">KBO 공식 소식<small>자동 업데이트</small></div>${KN.slice(0,12).map(n=>`<a class="nrow" href="${n.u}" target="_blank" rel="noopener"><span class="md">${n.d.slice(5).replace('-','.')}</span><span>${n.t}</span></a>`).join('')}</section>`:''}<section class="card"><div class="ch">스토브리그 소식<small>12월 21일까지</small></div>${NEWS.map(([d,m,u])=>`<a class="nrow" href="${u}" target="_blank" rel="noopener"><span class="md">${d}</span><span>${m}</span></a>`).join('')}</section>
+let SN=null;
+fetch('data/stove-news.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.items){SN=j.items;if(cur==='news')V.innerHTML=VIEWS[cur]()}}).catch(()=>{});
+const nwords=t=>new Set((t.match(/[가-힣A-Za-z0-9]{2,}/g)||[]).filter(w=>!['프로야구','계약','영입','FA','오피셜'].includes(w)));
+const nsame=(a,b)=>{const A=nwords(a),B=nwords(b);if(!A.size||!B.size)return false;let n=0;A.forEach(w=>{if(B.has(w))n++});return n/Math.min(A.size,B.size)>=.5};
+function stoveList(){const cur=NEWS.map(([d,m,u])=>({d:(+d.slice(0,2)>=10&&+d.slice(0,2)<=12?'2026-':'2027-')+d.replace('.','-'),t:m,u}));
+ const auto=(SN||[]).filter(a=>!cur.some(c=>nsame(a.t,c.t)));
+ return [...auto,...cur].sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0).slice(0,30)}
+function vNews(){const st=stoveList(),last=st.length?st[0].d:'';return `${KN&&KN.length?`<section class="card"><div class="ch">KBO 공식 소식<small>자동 업데이트</small></div>${KN.slice(0,12).map(n=>`<a class="nrow" href="${n.u}" target="_blank" rel="noopener"><span class="md">${n.d.slice(5).replace('-','.')}</span><span>${n.t}</span></a>`).join('')}</section>`:''}<section class="card"><div class="ch">스토브리그 소식<small>자동 업데이트</small></div>${st.map(n=>`<a class="nrow" href="${n.u}" target="_blank" rel="noopener"><span class="md">${n.d.slice(5).replace('-','.')}</span><span>${n.t}</span></a>`).join('')}</section>
  <p class="disc">소식을 누르면 기사가 새 창으로 열려요.</p>`}
 
 /* ---------- 순위 ---------- */

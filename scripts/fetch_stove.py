@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""이적·계약(스토브리그) 기사 제목을 모아 data/stove-news.json 으로 저장한다.
+기사 본문은 가져오지 않고 제목·날짜·링크만 저장. 같은 소식을 다룬 여러 기사는 하나로 묶는다."""
+import html
+import json
+import os
+import re
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+
+OUT = os.path.join(os.path.dirname(__file__), "..", "data", "stove-news.json")
+KST = timezone(timedelta(hours=9))
+QUERIES = ["프로야구 FA 계약", "프로야구 트레이드", "프로야구 외국인 선수 영입", "프로야구 재계약", "프로야구 감독 선임"]
+ACTION = re.compile(r"계약|영입|트레이드|잔류|이적|선임|방출|결별|합류|품었|붙잡")
+SKIP = re.compile(r"\?|유력|임박|설\b|왜 |평가|숙제|딜레마|현황|AI그래픽|전망|분석|칼럼|사설|기자수첩|포토|영상|퀴즈|순위|랭킹|프리미어리그|K리그|NBA|KBL|배구|축구|농구|MLB 구단")
+BASEBALL = re.compile(r"프로야구|KBO|야구|투수|타자|포수|외야수|내야수|위즈|라이온즈|타이거즈|트윈스|베어스|랜더스|자이언츠|다이노스|이글스|히어로즈|kt|KT|SSG|NC|KIA|키움|삼성|두산|롯데|한화|LG")
+
+
+def words(t):
+    return {w for w in re.findall(r"[가-힣A-Za-z0-9]{2,}", t) if w not in ("프로야구", "계약", "영입", "FA", "오피셜")}
+
+
+def same(a, b):
+    wa, wb = words(a), words(b)
+    if not wa or not wb:
+        return False
+    return len(wa & wb) / min(len(wa), len(wb)) >= 0.5
+
+
+def fetch(q):
+    u = "https://news.google.com/rss/search?" + urllib.parse.urlencode(
+        {"q": q + " when:14d", "hl": "ko", "gl": "KR", "ceid": "KR:ko"})
+    s = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=25).read().decode("utf-8", "replace")
+    out = []
+    for it in re.findall(r"<item>(.*?)</item>", s, re.S):
+        t = re.search(r"<title>(.*?)</title>", it, re.S)
+        l = re.search(r"<link>(.*?)</link>", it, re.S)
+        d = re.search(r"<pubDate>(.*?)</pubDate>", it, re.S)
+        if not (t and l and d):
+            continue
+        title = html.unescape(re.sub(r"<!\[CDATA\[|\]\]>", "", t.group(1))).strip()
+        title = re.sub(r"\s+-\s+[^-]+$", "", title)  # 끝의 ' - 언론사' 제거
+        try:
+            when = parsedate_to_datetime(d.group(1)).astimezone(KST)
+        except Exception:  # noqa: BLE001
+            continue
+        out.append({"d": when.strftime("%Y-%m-%d"), "ts": when.isoformat(), "t": title, "u": l.group(1).strip()})
+    return out
+
+
+def main():
+    items = []
+    for q in QUERIES:
+        try:
+            items += fetch(q)
+        except Exception as e:  # noqa: BLE001
+            print("실패", q, repr(e)[:120])
+    items = [x for x in items if ACTION.search(x["t"]) and BASEBALL.search(x["t"]) and not SKIP.search(x["t"])]
+    # 대표 제목: '프로야구 …' 형식(사실 위주) → 짧은 제목 순으로 고름
+    items.sort(key=lambda x: (x["d"], x["t"].startswith("프로야구"), "[오피셜]" in x["t"], -len(x["t"])), reverse=True)
+    picked = []
+    for x in items:
+        if any(same(x["t"], p["t"]) for p in picked):
+            continue
+        picked.append(x)
+    picked = sorted(picked, key=lambda x: x["ts"], reverse=True)[:30]
+    for p in picked:
+        p.pop("ts", None)
+    print("이적·계약 소식", len(picked), "건")
+    try:
+        old = json.load(open(OUT, encoding="utf-8")).get("items")
+    except Exception:  # noqa: BLE001
+        old = None
+    if not picked or old == picked:
+        return
+    with open(OUT, "w", encoding="utf-8") as f:
+        json.dump({"items": picked}, f, ensure_ascii=False, separators=(",", ":"))
+
+
+if __name__ == "__main__":
+    main()
