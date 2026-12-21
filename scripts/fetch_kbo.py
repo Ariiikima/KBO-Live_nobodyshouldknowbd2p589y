@@ -128,8 +128,9 @@ def kbo_standings():
         k = team(r[1])
         if not k:
             continue
-        out.append({"team": k, "g": num(r[2]), "w": num(r[3]), "l": num(r[4]), "d": num(r[5]),
+        out.append({"rank": num(r[0]), "team": k, "g": num(r[2]), "w": num(r[3]), "l": num(r[4]), "d": num(r[5]),
                     "gb": r[7], "last10": r[8] if len(r) > 8 else "", "streak": r[9] if len(r) > 9 else ""})
+    out.sort(key=lambda x: (x["rank"] or 99, -(x["w"] or 0) / max(1, (x["w"] or 0) + (x["l"] or 0))))
     return out if len(out) == 10 else []
 
 
