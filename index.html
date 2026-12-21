@@ -150,6 +150,8 @@ body.lock{position:fixed;left:0;right:0;overflow:hidden}
 .pinfo dd{margin:0;padding:9px 0;border-top:1px solid var(--line);font-weight:600;font-size:14px}
 .pinfo dt:first-of-type,.pinfo dd:first-of-type{border-top:0}
 .pinfo .arr{color:var(--sub);font-weight:400;margin:0 4px}
+a.nrow{color:inherit;text-decoration:none}
+.nsrc{display:block;font-size:12px;color:var(--sub);margin-top:2px}
 .lvempty{padding:14px;color:var(--sub);font-size:14px;line-height:1.6}
 .disc{font-size:12px;color:var(--sub);padding:0 4px 8px}
 /* nav */
@@ -224,7 +226,7 @@ nav button[aria-current=page]{color:var(--acc)}
 <div class="app">
   <header class="bar">
     <div class="lg">KBO</div>
-    <div><h1>KBO 리그</h1><p>2026 시즌 종료 · <span id="upd">데이터 기준 2026.12.10</span></p></div>
+    <div><h1>KBO 리그</h1><p>2026 시즌 종료 · <span id="upd">데이터 기준 2026.12.21</span></p></div>
     <span class="pill">2026</span>
   </header>
   <main id="v"></main>
@@ -596,6 +598,10 @@ const PX={
 /* ---------- 2026.12.10 업데이트: 시상식·골든글러브·스토브리그 ---------- */
 PLR.push(['kt','대니엘','투수','외국인','시즌 중 빠르게 적응해 KT 선발진의 에이스 역할을 했어요. 규정이닝은 못 채웠지만 평균자책점 2.13, 9이닝당 탈삼진 11.3개를 기록했고 한국시리즈 5차전 선발로도 나섰어요.',['2027 재계약 (120만 달러)'],'https://isplus.com/article/view/isp202612040036']);
 const PX2={
+'kt|배정대':{t:'ds',tg:['이적','FA'],s:'KT 외야를 지켜 온 중견수예요. 12월 21일 KT와 3년 최대 14억 원에 FA 계약을 맺은 뒤 곧바로 두산으로 가는 사인 앤드 트레이드가 발표됐어요. 두산은 포수 김기연과 외야수 천현재를 KT에 내줬어요.',mv:['2027 FA 승인 (A등급)','2026.12.21 KT와 FA 계약(3년 최대 14억 원) 뒤 두산으로 트레이드'],u:'https://www.starnewskorea.com/sports/2026/12/21/2026122111301942479'},
+'kia|김호령':{t:'kw',tg:['이적','FA'],s:'수비 범위가 넓은 중견수로, 데뷔 12년 차에 처음 FA가 됐어요. KIA의 다년 계약 제안 대신 시장을 택했고, 키움과 4년 55억 원(옵션 20억 원 포함)에 계약했어요. 히어로즈 구단 역대 FA 최고액이에요.',mv:['2015 KIA 2차 10라운드 지명','2027 FA 승인 (C등급)','2026.12.20 키움 이적 (4년 최대 55억 원)'],u:'https://www.starnewskorea.com/sports/2026/12/20/2026122009505235234'},
+'lg|홍창기':{t:'kia',tg:['이적','FA'],s:'LG에서 뛴 외야수예요. FA A등급으로 시장에 나와 KIA와 4년 총액 100억 원(계약금 40억·연봉 40억·인센티브 20억 원)에 계약했어요.',mv:['2027 FA 승인 (A등급)','2026.12.10 KIA 이적 (4년 총액 100억 원)'],u:'https://isplus.com/article/view/isp202612100156'},
+'kia|네일':{mv:['2026.12.11 KIA 재계약 (총액 180만 달러, 4시즌 연속)']},
 'ss|구자욱':{t:'ssg',tg:['이적','FA'],st:'타율 .371 · 출루율 .458 · KS 타율 .500',s:'2026년 삼성 주장으로 타격 2관왕에 한국시리즈 MVP. 시즌 뒤 FA 최대어로 나와 15년 몸담은 삼성을 떠나 SSG와 KBO 역대 최고액에 계약했어요. 12월 8일엔 SSG 소속으로 4년 연속, 통산 5번째 골든글러브를 받았어요.',mv:['2012 신인 드래프트 2라운드 삼성 입단','2026.12.3 삼성 → SSG FA (8년 총액 308억 원, KBO 역대 최고액)'],u:'https://www.topstarnews.net/news/articleView.html?idxno=16292484'},
 'ss|원태인':{mv:['2027 FA 승인 (A등급)','2026.12.6 삼성 잔류 (4년 최대 195억 원, 투수 역대 최고액)'],s:'대구에서 자란 삼성의 토종 에이스. 8월 초엔 6승 5패, 평균자책점 4.14로 고전했지만 가을에 살아나 우승을 이끌었어요. NC·KIA의 200억 원대 제안을 뿌리치고 4년 최대 195억 원에 삼성에 남았고, 연평균 48억7500만 원은 역대 최고예요.',u:'https://www.mt.co.kr/article/2026120615014124524'},
 'kia|김도영':{st:'45홈런 · 장타율 .647 · 3루 실책 10개',s:'2026 정규시즌 MVP(136표 중 80표)로 개인 통산 두 번째 수상. 홈런왕·장타율 1위에 수비상까지 받았고, 골든글러브는 97.0%로 최고 득표했어요. 2025년엔 부상으로 30경기만 뛰었지만, 올해는 3루를 지키며 실책을 10개로 줄였어요.',u:'https://isplus.com/article/view/isp202611260091'},
@@ -611,12 +617,11 @@ const PX2={
 'ssg|에레디아':{s:'좌익수로 4년 연속 수비상을 받은 외야수. 2026년엔 어깨 부상으로 한동안 빠졌고, 시즌 뒤 SSG가 새 외국인 타자 하인즈를 영입하면서 결별했어요.',mv:['2026.12 SSG와 결별 (보류권 해제 요청)'],u:'https://www.topstarnews.net/news/articleView.html?idxno=16291494'},
 'lg|박해민':{s:'와일드카드 결정전 7회 1사 만루에서 큰 타구를 잡아내며 위기를 넘겼어요. 2026 수비상 중견수 부문을 받았어요.',u:'https://isplus.com/article/view/isp202611180081'},
 'lg|구본혁':{s:'주전들이 빠졌을 때 빈자리를 잘 메웠다고 오스틴이 직접 칭찬한 선수. 올해 새로 생긴 수비상 유틸리티 부문의 초대 수상자예요.',u:'https://www.topstarnews.net/news/articleView.html?idxno=16287043'},
-'ds|정수빈':{s:'두산 중견수. 2026 골든글러브 시상식에서 페어플레이상을 받았어요. FA(B등급)로 시장에 나왔어요.',mv:['2027 FA 승인 (B등급)','12월 6일 보도 기준 미계약'],u:'https://namu.wiki/w/2026%20%EC%8B%A0%ED%95%9C%20SOL%20KBO%20%EA%B3%A8%EB%93%A0%EA%B8%80%EB%9F%AC%EB%B8%8C'},
+'ds|정수빈':{s:'두산 중견수. 2026 골든글러브 시상식에서 페어플레이상을 받았어요. 두 번째 FA에서도 두산에 남아 4년 총액 44억 원(계약금 20억·연봉 12억·인센티브 12억 원)에 계약했어요.',mv:['2027 FA 승인 (B등급)','2026.12.18 두산 잔류 (4년 총액 44억 원)'],u:'https://www.xportsnews.com/article/2230093'},
 'ds|양의지':{mv:['2027 FA 1호 계약 · 두산 잔류 (2년 최대 55억 원)']},
 'ssg|오태곤':{s:'SSG 주장. FA(C등급)로 나와 SSG와 3년 총액 11억 원에 재계약했어요.',mv:['2027 FA · SSG 잔류 (3년 11억 원)']},
 'ssg|최지훈':{mv:['2027 FA · SSG 잔류 (67억 원)'],u:'https://www.fnnews.com/news/202611210821492512'},
-'lg|홍창기':{mv:['2027 FA 승인 (A등급)','12월 6일 보도 기준 미계약']},
-'lg|박동원':{mv:['2027 FA 승인 (B등급)','12월 6일 보도 기준 미계약']},
+'lg|박동원':{t:'ds',tg:['이적','FA'],s:'LG의 통합 우승을 두 번 이끈 포수예요. 두 번째 FA에서 잠실 라이벌 두산을 택해 4년 최대 50억 원(계약금 26억·연봉 12억·인센티브 12억 원)에 계약했어요. 양의지와 안방을 나눠 맡을 전망이에요.',mv:['2027 FA 승인 (B등급)','2026.12.21 두산 이적 (4년 최대 50억 원)'],u:'https://www.sidae.com/article/2026122117104385220'},
 'kt|스기모토 코우키':{s:'25홀드로 홀드왕. 아시아쿼터 선수로는 처음 KBO 개인 타이틀을 땄어요. 시즌 뒤 일본 신인 드래프트에서 소프트뱅크 육성 3순위로 지명돼 일본으로 돌아갔어요.',mv:['2026.11 KT 떠나 소프트뱅크 입단 (NPB 육성 지명)'],u:'https://www.topstarnews.net/news/articleView.html?idxno=16286013'},
 'kt|로건 앨런':{mv:['2025 NC → 2026 KT (대체 외국인 → 연장)','2026.11 KT 보류 명단 제외 (재계약 불발)']},
 'ss|페덱':{mv:['2026.7 삼성 입단 (오러클린 대체)','2026.12 일본 무대로 이적']},
@@ -631,18 +636,27 @@ const AW={
  etc:[['올해의 감독상','이강철','kt','재계약 후 수상'],['페어플레이상','정수빈','ds','']]};
 /* 스토브리그 소식 (최신순) */
 const NEWS=[
- ['12.08','골든글러브: 김도영 97.0% 최고 득표, 허인서가 16년 만에 새 포수 수상자','김도영'],
- ['12.06','원태인, 삼성 잔류 4년 최대 195억 원 · 투수 역대 최고액','원태인'],
- ['12.04','KT, 힐리어드(150만 달러)·대니엘(120만 달러) 재계약','힐리어드'],
- ['12.03','구자욱, 삼성 → SSG 8년 총액 308억 원 · KBO 역대 최고액','구자욱'],
- ['12.02','SSG, 외국인 4명 중 3명 교체 · 에레디아와 결별','에레디아'],
- ['11.26','MVP 김도영(개인 2번째) · 신인상 허인서','허인서'],
- ['11.19','키움, 알칸타라·데이비슨·히우라 재계약으로 외국인 구성 완료','데이비슨'],
- ['11.17','FA 시장 개장 · 1호 계약은 양의지(두산 2년 55억 원)','양의지'],
- ['10.26','롯데, 김태형 감독과 결별 · 이동욱 감독 선임','',"lt"],
- ['10.13','한화, 김경문 감독 계약 만료 · 류지현 감독 선임','',"hh"]];
+ ['12.21','박동원, LG → 두산 4년 최대 50억 원 · 잠실 라이벌로 이적','https://www.sidae.com/article/2026122117104385220'],
+ ['12.21','두산·KT 2대1 사인 앤드 트레이드 · 배정대 두산행, 김기연·천현재 KT행','https://www.starnewskorea.com/sports/2026/12/21/2026122111301942479'],
+ ['12.20','김호령, KIA → 키움 4년 55억 원 · 히어로즈 FA 역대 최고액','https://www.starnewskorea.com/sports/2026/12/20/2026122009505235234'],
+ ['12.18','두산, 정수빈과 4년 총액 44억 원 잔류 계약','https://www.xportsnews.com/article/2230093'],
+ ['12.18','NC, 새 외국인 투수 제이슨 알렉산더 총액 90만 달러 영입','https://www.fnnews.com/news/202612181215386530'],
+ ['12.14','KT, 김상수와 2+1년 최대 18억 원 FA 잔류 계약','https://isplus.com/article/view/isp202612140032'],
+ ['12.14','키움, LG 떠난 좌완 함덕주 2년 12억 원 영입','https://www.xportsnews.com/article/2228827'],
+ ['12.11','KIA, 네일·올러·카스트로 외국인 3명 전원 재계약','https://www.joongangenews.com/news/articleView.html?idxno=570642'],
+ ['12.10','KIA, FA 외야수 홍창기 4년 총액 100억 원 영입','https://isplus.com/article/view/isp202612100156'],
+ ['12.08','골든글러브: 김도영 97.0% 최고 득표, 허인서가 16년 만에 새 포수 수상자','https://www.news1.kr/sports/baseball/6380302'],
+ ['12.06','원태인, 삼성 잔류 4년 최대 195억 원 · 투수 역대 최고액','https://www.mt.co.kr/article/2026120615014124524'],
+ ['12.04','KT, 힐리어드(150만 달러)·대니엘(120만 달러) 재계약','https://isplus.com/article/view/isp202612040036'],
+ ['12.03','구자욱, 삼성 → SSG 8년 총액 308억 원 · KBO 역대 최고액','https://www.xportsnews.com/article/2225557'],
+ ['12.02','SSG, 외국인 4명 중 3명 교체 · 에레디아와 결별','https://www.xportsnews.com/article/2225124'],
+ ['11.26','MVP 김도영(개인 2번째) · 신인상 허인서','https://www.heraldk.com/article/2026112610160322668'],
+ ['11.19','키움, 알칸타라·데이비슨·히우라 재계약으로 외국인 구성 완료','https://www.xportsnews.com/article/2220949'],
+ ['11.17','FA 시장 개장 · 1호 계약은 양의지(두산 2년 55억 원)','https://osen.co.kr/article/G1112911232'],
+ ['10.26','롯데, 김태형 감독과 결별 · 이동욱 감독 선임','https://isplus.com/article/view/isp202610260060'],
+ ['10.13','한화, 김경문 감독 계약 만료 · 류지현 감독 선임','https://isplus.com/article/view/isp202610130079']];
 
-const PL=PLR.map((r,i)=>{const x=PX[r[0]+'|'+r[1]]||{};return {id:i,t:x.t||r[0],n:r[1],pos:r[2],tags:x.tg||(r[3]?r[3].split(','):[]),story:x.s||r[4],mv:x.mv||r[5],src:x.u||(typeof r[6]==='string'?r[6]:SRC[r[6]]),role:x.r||(r[2]==='투수'?'투수':''),st:x.st||''}});
+const PL=PLR.map((r,i)=>{const x=PX[r[0]+'|'+r[1]]||{};return {id:i,ot:r[0],t:x.t||r[0],n:r[1],pos:r[2],tags:x.tg||(r[3]?r[3].split(','):[]),story:x.s||r[4],mv:x.mv||r[5],src:x.u||(typeof r[6]==='string'?r[6]:SRC[r[6]]),role:x.r||(r[2]==='투수'?'투수':''),st:x.st||''}});
 const RORD={'마무리':0,'선발':1,'불펜':2,'투수':3};
 const PAB={'투수':'P','포수':'C','내야수':'IF','외야수':'OF','지명타자':'DH','야수':'UT'};
 const TAGC={'이적':'mv','FA':'fa','외국인':'fg','아시아쿼터':'fg','신인':'rk'};
@@ -682,7 +696,7 @@ function vMatches(){
    <div class="ht">${bd('ss','lgb')}${T.ss.k}</div></div>
   <p class="hnote">삼성, 1패 뒤 4연승으로 12년 만의 V9</p></button>
   <div class="facts"><div><b>12,775,551</b><span>정규시즌 관중 · 역대 최다</span></div><div><b>720</b><span>정규시즌 경기</span></div><div><b>10.12</b><span>정규시즌 종료</span></div></div></section>
- <section class="card"><div class="ch">스토브리그 소식<small>12월 10일까지</small></div>${NEWS.map(([d,m,n,k])=>{const id=n?pidOf(n):null;return `<button class="nrow" ${id!==null?`data-pl="${id}"`:k?`data-team="${k}"`:''}><span class="md">${d}</span><span>${m}</span><span class="chev">›</span></button>`}).join('')}</section>
+ <section class="card"><div class="ch">스토브리그 소식<small>12월 21일까지</small></div>${NEWS.map(([d,m,u])=>`<a class="nrow" href="${u}" target="_blank" rel="noopener"><span class="md">${d}</span><span>${m}<small class="nsrc">${host(u)}</small></span><span class="chev">↗</span></a>`).join('')}</section>
  ${SER.map(s=>`<section class="card"><div class="ch">${s.n}<small>${s.f}</small></div>
   <div class="ser">${bd(s.sh>s.sa?s.h:s.a)}${T[s.sh>s.sa?s.h:s.a].k} 시리즈 승리 <span class="sub" style="margin-left:auto">${T[s.a].k} ${s.sa} - ${s.sh} ${T[s.h].k}</span></div>
   ${s.g.map(mrow).join('')}${(s.x||[]).map(x=>`<div class="xnote">${x}</div>`).join('')}</section>`).join('')}
@@ -761,7 +775,7 @@ let PI={};fetch('data/players.json',{cache:'no-cache'}).then(r=>r.ok?r.json():nu
 const ageOf=b=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(b||'');if(!m)return null;const n=new Date(),k=new Date(n.getTime()+(9*60+n.getTimezoneOffset())*6e4);let a=k.getFullYear()-m[1];if(k.getMonth()+1<+m[2]||(k.getMonth()+1==+m[2]&&k.getDate()<+m[3]))a--;return a};
 const yy=s=>(s||'').replace(/^(\d\d)(?=\s|[가-힣A-Z])/,(_,y)=>(+y>50?'19':'20')+y+' ');
 const chain=a=>a.map(x=>`<span>${x}</span>`).join('<span class="arr">→</span>');
-function pinfo(p){const x=PI[p.t+'|'+p.n];if(!x)return '';const a=ageOf(x.birth),rows=[];
+function pinfo(p){const x=PI[(p.ot||p.t)+'|'+p.n];if(!x)return '';const a=ageOf(x.birth),rows=[];
  if(x.birth)rows.push(['생년월일',`${x.birth.replace(/-/g,'.')}${a!==null?` (만 ${a}세)`:''}`]);
  if(x.h)rows.push(['키 · 몸무게',`${x.h}cm · ${x.w}kg`]);
  if(x.hand||x.no)rows.push(['투타 · 등번호',[x.hand,x.no?'No.'+x.no:''].filter(Boolean).join(' · ')]);
