@@ -879,7 +879,7 @@ function pnews(n,t){const seen=new Set(),out=[];const short=n.length<=2,tk=T[t]?
   const i=x.t.indexOf(n);if(i<0)continue;const nx=x.t[i+n.length]||'';if(/[가-힣]/.test(nx)&&!/^[은는이가을를과와의도에,·]/.test(nx))continue;
   if(short&&tk&&!x.t.includes(tk))continue;out.push(x)}
  return out.sort((a,b)=>b.d<a.d?-1:1)}
-const wonFmt=v=>{if(!v)return '';const m=String(v).match(/^([\d,]+)만원$/);if(!m)return v;const n=+m[1].replace(/,/g,''),e=Math.floor(n/10000),r=n%10000;
+const wonFmt=v=>{if(!v)return '';const dm=String(v).match(/^([\d,]+)달러$/);if(dm){const n=+dm[1].replace(/,/g,'');return n%10000===0?(n/10000)+'만 달러':n.toLocaleString()+' 달러'}const m=String(v).match(/^([\d,]+)만원$/);if(!m)return v;const n=+m[1].replace(/,/g,''),e=Math.floor(n/10000),r=n%10000;
  return (e?e+'억':'')+(r?(r%1000===0?(r/1000)+'천만':r.toLocaleString()+'만'):'')+' 원'};
 function newsSalary(l){for(const x of l){const m=x.t.match(/연봉\s*([\d]+억(?:\s*[\d,]+(?:천|만)+)?\s*원?|[\d,]+만\s*원)/)||x.t.match(/([\d]+억(?:\s*[\d,]+(?:천|만)+)?\s*원?)에?\s*(?:연봉\s*)?재계약/);
  if(m)return {v:m[1].replace(/\s+/g,'').replace(/원?$/,' 원'),d:x.d}}return null}
