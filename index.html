@@ -43,6 +43,7 @@ main{padding:12px}
 .ch{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;font-weight:800;font-size:15px;border-bottom:1px solid var(--line)}
 .ch small{font-weight:600;color:var(--sub);font-size:13px}
 .sub{color:var(--sub)}
+.nch{display:flex;align-items:center;gap:10px;padding:11px 16px;border-top:1px solid var(--line)}.nch .nm{flex:1;min-width:0;font-weight:700;font-size:14.5px}.nch .nm small{display:block;font-weight:500;color:var(--sub);font-size:12px;margin-top:2px;word-break:break-all}.nch .nsub{font-weight:500;color:var(--sub);font-size:12px}.cpy{border:0;background:var(--card2);color:var(--ink);font:inherit;font-size:13px;font-weight:700;padding:7px 12px;border-radius:99px;cursor:pointer;flex:none}.ln.sub{color:var(--sub);font-size:13px}
 .ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translate(-50%,0);z-index:60;opacity:0;pointer-events:none;background:var(--card,#222);color:var(--sub,#aaa);font-size:12.5px;font-weight:600;padding:7px 14px;border-radius:99px;box-shadow:0 2px 10px rgba(0,0,0,.25);transition:opacity .15s}
 .bd{--tc:#444;--tt:#fff;width:26px;height:26px;border-radius:50%;background:var(--tc);color:var(--tt);display:inline-grid;place-items:center;font-size:9.5px;font-weight:800;letter-spacing:-.3px;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .bd.lgb{width:54px;height:54px;font-size:15px}.bd.xl{width:64px;height:64px;font-size:17px}
@@ -801,10 +802,18 @@ function folSched(k){if(!SCHED)return '';const t=todayStr(),l=SCHED.filter(g=>(g
  return `<div class="fsh">다가오는 경기</div>${l.map(g=>{const home=g.home===k,o=home?g.away:g.home,d=g.date,dw=WD[new Date(Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))).getUTCDay()];
   return `<button class="frow" data-up="${g.id}"><span class="md">${+d.slice(5,7)}.${+d.slice(8,10)} (${dw})<br>${g.time}</span><span class="fo">${home?'vs':'@'} ${bd(o)}<b>${T[o].k}</b><small>${home?'홈':'원정'} · ${g.park}</small></span><span class="chev">›</span></button>`}).join('')}
  <button class="morebtn" data-sched="${m}|${k}">${T[k].k} 전체 일정 보기 <span class="chev">›</span></button>`}
+const NTFY='kbolive-r59ai8szq6';
+function notiCard(mine){const ks=mine.length?mine:[];const row=(lab,ch,b='')=>`<div class="nch">${b}<span class="nm">${lab}<small>${ch}</small></span><button class="cpy" data-copy="${ch}">복사</button></div>`;
+ return `<section class="card"><div class="ch">휴대폰 알림<small>ntfy 앱</small></div>
+  <div class="ln">ntfy 앱에서 + 를 누르고 아래 채널 이름을 붙여 넣으면 알림이 와요.</div>
+  ${row('새 스토브리그 소식',NTFY+'-news')}
+  ${ks.map(k=>row(`${T[k].k} 경기 <span class="nsub">선발 발표 · 시작 · 종료</span>`,NTFY+'-'+k,bd(k))).join('')}
+  ${ks.length?'':'<div class="ln sub">팀을 팔로우하면 그 팀 경기 알림 채널도 여기 나와요.</div>'}</section>`}
 function vFollow(){
  const mine=ORDER.filter(k=>fol.includes(k));
  return `${mine.length?mine.map(k=>{const t=T[k],i=ORDER.indexOf(k);return `<section class="card"><button class="lrow" data-team="${k}">${bd(k,'lgb')}<span class="nm" style="font-size:17px">${t.n}<small>${i+1}위 · ${t.w}승 ${t.d}무 ${t.l}패 · 승률 ${f3(pct(t))}</small></span>${t.champ?CUP:''}</button>
   <div class="xnote">${t.ps||'가을야구 진출 실패'}</div>${folSched(k)}</section>`}).join(''):`<section class="card"><div class="empty">응원하는 팀에 별을 눌러 팔로우하면<br>여기서 바로 모아볼 수 있어요.</div></section>`}
+ ${notiCard(mine)}
  <section class="card"><div class="ch">전체 팀</div><div class="tgrid">${ORDER.map(k=>`<button class="tt ${fol.includes(k)?'on':''}" data-fol="${k}" aria-pressed="${fol.includes(k)}">${bd(k)}${T[k].k}${STAR}</button>`).join('')}</div></section>`}
 
 /* ---------- 시트 (팀 / 경기 상세) ---------- */
@@ -1006,6 +1015,8 @@ document.addEventListener('click',e=>{
  if(el=q('[data-game]'))return gameSheet(el.dataset.game);
  if(el=q('[data-rp]'))return rosterSheet(el.dataset.rp);
  if(el=q('[data-up]'))return upSheet(el.dataset.up,sheet.classList.contains('op')&&sheet.contains(el)&&!!sheet.querySelector('.fchips [data-sched]'));
+ if(el=q('[data-copy]')){const v=el.dataset.copy,done=()=>{el.textContent='복사됨';setTimeout(()=>el.textContent='복사',1500)};
+  if(navigator.clipboard)navigator.clipboard.writeText(v).then(done,()=>prompt('채널 이름',v));else prompt('채널 이름',v);return}
  if(el=q('[data-sched]')){const [m,t]=(el.dataset.sched||'').split('|');return schedSheet(m?+m:0,t||'')}
  if(el=q('[data-pl]')){const ft=sheet.classList.contains('op')&&sheet.contains(el)&&!!sheet.querySelector('[data-ttab]');return playerSheet(+el.dataset.pl,ft)}
  if(el=q('[data-team]'))return teamSheet(el.dataset.team,el.dataset.tab||'info');

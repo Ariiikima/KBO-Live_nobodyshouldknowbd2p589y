@@ -48,6 +48,8 @@ jobs:
           python3 scripts/fetch_stove.py || true
           # 일정은 하루 한 번 (우천 취소·편성 변경 반영)
           if [ "${{ github.event_name }}" != "schedule" ] || { [ "$(date -u +%H)" = "00" ] && [ "$(date -u +%M)" -lt 30 ]; }; then python3 scripts/fetch_schedule.py || true; fi
+          # 휴대폰 알림 (ntfy) — 새 소식·경기 소식만
+          python3 scripts/notify.py || true
           # 비시즌에 자동 실행이 꺼지지 않도록 매달 1일 한 번 기록을 남김
           if [ "$(date -u +%d)" = "01" ] && [ "$(date -u +%H)" = "00" ]; then date -u +%FT%TZ > data/heartbeat.txt; fi
           # 새 소식이 없어도 '마지막 확인 시각'은 남김 (화면 위 업데이트 시각)
