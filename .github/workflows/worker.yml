@@ -46,6 +46,19 @@ jobs:
           fi
           echo "KV: $ID"
           sed "s/__KV_ID__/$ID/" wrangler.template.toml > wrangler.toml
+          # workers.dev 주소 이름이 없으면 하나 등록
+          API=https://api.cloudflare.com/client/v4; AUTH="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          ACC=$(curl -s -H "$AUTH" "$API/accounts" | jq -r '.result[0].id')
+          SUB=$(curl -s -H "$AUTH" "$API/accounts/$ACC/workers/subdomain" | jq -r '.result.subdomain // empty')
+          if [ -z "$SUB" ]; then
+            for name in kbolive-r59ai8 kbolive-r59ai8szq6 kbolive-push-r59ai8; do
+              R=$(curl -s -X PUT -H "$AUTH" -H "Content-Type: application/json" -d "{\"subdomain\":\"$name\"}" "$API/accounts/$ACC/workers/subdomain")
+              echo "$R" | jq -c '{success, errors}'
+              if [ "$(echo "$R" | jq -r .success)" = "true" ]; then SUB=$name; break; fi
+            done
+            sleep 5
+          fi
+          echo "subdomain: $SUB"
           $W deploy | tee /tmp/deploy.txt
           URL=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' /tmp/deploy.txt | head -1)
           echo "URL: $URL"
