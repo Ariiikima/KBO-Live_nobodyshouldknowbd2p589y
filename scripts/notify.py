@@ -47,6 +47,27 @@ def send(topic, title, message, click=SITE, tags=None):
         return False
 
 
+EVENTS = []  # 앱 알림(Cloudflare 알림 서버)이 가져가는 목록
+
+
+def emit(topics, title, message, click, eid):
+    """ntfy로 보내고, 앱 알림용 목록에도 남김."""
+    ok = all(send(t, title, message, click=click, tags=["baseball"]) for t in topics)
+    from datetime import datetime, timezone, timedelta
+    EVENTS.append({"id": eid, "topics": topics, "title": title, "body": message, "url": click,
+                   "t": datetime.now(timezone(timedelta(hours=9))).isoformat(timespec="seconds")})
+    return ok
+
+
+def save_events():
+    if not EVENTS:
+        return
+    path = os.path.join(ROOT, "data", "push-events.json")
+    old = load("push-events.json", {}).get("events", [])
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump({"events": (old + EVENTS)[-40:]}, f, ensure_ascii=False, indent=0)
+
+
 def main():
     first = not os.path.exists(STATE)
     st = load("notified.json", {})
@@ -61,7 +82,7 @@ def main():
         out_news = [x["u"] for x in items]  # 처음 켤 때 이미 있던 소식은 보내지 않음
     else:
         for x in reversed(fresh[:MAX_NEWS]):  # 최신 몇 건만, 오래된 것부터
-            send("news", "스토브리그 소식", x["t"], click=x["u"], tags=["baseball"])
+            emit(["news"], "스토브리그 소식", x["t"], x["u"], "n:" + x["u"][-40:])
         out_news = [x["u"] for x in fresh]
 
     # 2) 경기: 선발 발표 · 경기 시작 · 경기 종료
@@ -94,16 +115,17 @@ def main():
             if key in sent_game:
                 continue
             # 시작 알림을 놓쳤는데 이미 끝났으면 종료 알림만
-            if kind == "start" and g.get("state") == "종료":
+            if (kind == "start" and g.get("state") == "종료") or (kind == "sp" and g.get("state") in ("진행", "종료", "취소")):
                 out_game.append(key)
                 continue
             if first:
                 out_game.append(key)
                 continue
-            ok = all(send(t, title, msg, tags=["baseball"]) for t in (a, h))
+            ok = emit([a, h], title, msg, SITE, key)
             if ok:
                 out_game.append(key)
 
+    save_events()
     if not first and not out_news and not out_game:
         print("새 알림 없음")
         return

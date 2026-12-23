@@ -1,0 +1,67 @@
+name: 알림 서버 배포 (Cloudflare)
+
+on:
+  push:
+    branches: [main]
+    paths: ['worker/**', '.github/workflows/worker.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: kbo-worker
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 토큰 확인
+        id: tok
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::GitHub 설정에 CLOUDFLARE_API_TOKEN이 아직 없어요. 넣은 뒤 이 작업을 다시 실행해 주세요."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.tok.outputs.ok == 'true'
+        with:
+          node-version: 20
+      - name: 저장 공간(KV) 준비 · 배포
+        if: steps.tok.outputs.ok == 'true'
+        working-directory: worker
+        run: |
+          W="npx --yes wrangler@3"
+          ID=$($W kv namespace list 2>/dev/null | sed -n '/^\[/,$p' | jq -r '.[] | select(.title=="kbo-push-SUBS") | .id' | head -1)
+          if [ -z "$ID" ]; then
+            $W kv namespace create SUBS | tee /tmp/kv.txt
+            ID=$(grep -oE '[0-9a-f]{32}' /tmp/kv.txt | head -1)
+          fi
+          echo "KV: $ID"
+          sed "s/__KV_ID__/$ID/" wrangler.template.toml > wrangler.toml
+          $W deploy | tee /tmp/deploy.txt
+          URL=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' /tmp/deploy.txt | head -1)
+          echo "URL: $URL"
+          test -n "$URL"
+          echo "{\"url\":\"$URL\"}" > ../data/push.json
+      - name: 앱에 서버 주소 알려주기
+        if: steps.tok.outputs.ok == 'true'
+        run: |
+          if [ -n "$(git status --porcelain data/push.json)" ]; then
+            git config user.name "kbo-live-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/push.json
+            git commit -m "알림 서버 주소 저장"
+            git pull --rebase --quiet
+            git push
+            gh workflow run update.yml --ref main   # 사이트에 바로 반영
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
