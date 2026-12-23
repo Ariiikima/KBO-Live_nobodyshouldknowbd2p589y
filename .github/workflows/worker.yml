@@ -39,16 +39,18 @@ jobs:
         working-directory: worker
         run: |
           W="npx --yes wrangler@3"
-          ID=$($W kv namespace list 2>/dev/null | sed -n '/^\[/,$p' | jq -r '.[] | select(.title=="kbo-push-SUBS") | .id' | head -1)
-          if [ -z "$ID" ]; then
-            $W kv namespace create SUBS | tee /tmp/kv.txt
-            ID=$(grep -oE '[0-9a-f]{32}' /tmp/kv.txt | head -1)
-          fi
-          echo "KV: $ID"
-          sed "s/__KV_ID__/$ID/" wrangler.template.toml > wrangler.toml
-          # workers.dev 주소 이름이 없으면 하나 등록
           API=https://api.cloudflare.com/client/v4; AUTH="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
           ACC=$(curl -s -H "$AUTH" "$API/accounts" | jq -r '.result[0].id')
+          kvid() { curl -s -H "$AUTH" "$API/accounts/$ACC/storage/kv/namespaces?per_page=100" | jq -r '.result[] | select(.title=="kbo-push-SUBS") | .id' | head -1; }
+          ID=$(kvid)
+          if [ -z "$ID" ]; then
+            curl -s -X POST -H "$AUTH" -H "Content-Type: application/json" -d '{"title":"kbo-push-SUBS"}' "$API/accounts/$ACC/storage/kv/namespaces" | jq -c '{success, errors}'
+            ID=$(kvid)
+          fi
+          echo "KV: $ID"
+          test -n "$ID"
+          sed "s/__KV_ID__/$ID/" wrangler.template.toml > wrangler.toml
+          # workers.dev 주소 이름이 없으면 하나 등록
           SUB=$(curl -s -H "$AUTH" "$API/accounts/$ACC/workers/subdomain" | jq -r '.result.subdomain // empty')
           if [ -z "$SUB" ]; then
             for name in kbolive-r59ai8 kbolive-r59ai8szq6 kbolive-push-r59ai8; do
