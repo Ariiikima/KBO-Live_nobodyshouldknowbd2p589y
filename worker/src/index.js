@@ -136,12 +136,8 @@ async function tick(env) {
   const r = await fetch(SITE + "data/push-events.json?t=" + Date.now(), { cf: { cacheTtl: 0 } });
   if (!r.ok) return;
   const events = ((await r.json()) || {}).events || [];
-  const seen = (await env.SUBS.get("seen", "json")) || null;
+  const seen = (await env.SUBS.get("seen", "json")) || []; // 오래된 알림은 MAX_AGE_H로 걸러짐
   const now = Date.now();
-  if (!seen) { // 처음 실행: 이미 있던 알림은 보내지 않음
-    await env.SUBS.put("seen", JSON.stringify(events.map((e) => e.id)));
-    return;
-  }
   const fresh = events.filter((e) => !seen.includes(e.id) && now - Date.parse(e.t) < MAX_AGE_H * 3600e3);
   if (!fresh.length) return;
   await env.SUBS.put("seen", JSON.stringify([...seen, ...fresh.map((e) => e.id)].slice(-400)));
