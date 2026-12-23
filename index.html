@@ -828,20 +828,20 @@ function pushBlock(mine){if(!PUSH)return '';const teams=mine.length?mine.map(k=>
  else if(Notification.permission==='denied')act=`<div class="ln sub">알림이 막혀 있어요. 아이폰 설정 › 알림 › KBO 라이브에서 허용해 주세요.</div>`;
  else act='';
  const btn=pushOK()&&Notification.permission!=='denied'?`<button class="pbtn ${pushOn?'on':''}" data-push="${pushOn?'off':'on'}">${pushBusy?'잠시만요…':pushOn?'알림 끄기':'알림 켜기'}</button>`:'';
- return `<div class="nch"><span class="nm">KBO 라이브 앱 알림<small>새 스토브리그 소식 · ${teams} (선발 발표·시작·종료)</small></span>${btn}</div>${act}`}
+ return `<div class="nch"><span class="nm">KBO 라이브 앱 알림<small>새 스토브리그 소식 · KBO 공식 소식 · ${teams} (선발 발표·시작·종료)</small></span>${btn}</div>${act}`}
 function notiCard(mine){const ks=mine.length?mine:[];const row=(lab,ch,b='')=>`<div class="nch">${b}<span class="nm">${lab}<small>${ch}</small></span><button class="cpy" data-copy="${ch}">복사</button></div>`;
  return `<section class="card"><div class="ch">휴대폰 알림</div>
   ${pushBlock(mine)}
   <div class="ln${PUSH?' sub':''}">${PUSH?'또는 ':''}ntfy 앱에서 + 를 누르고 아래 채널 이름을 붙여 넣으면 알림이 와요.</div>
-  ${row('새 스토브리그 소식',NTFY+'-news')}
+  ${row('새 소식 <span class="nsub">스토브리그 · KBO 공식</span>',NTFY+'-news')}
   ${ks.map(k=>row(`${T[k].k} 경기 <span class="nsub">선발 발표 · 시작 · 종료</span>`,NTFY+'-'+k,bd(k))).join('')}
   ${ks.length?'':'<div class="ln sub">팀을 팔로우하면 그 팀 경기 알림 채널도 여기 나와요.</div>'}</section>`}
 function vFollow(){
  const mine=ORDER.filter(k=>fol.includes(k));
  return `${mine.length?mine.map(k=>{const t=T[k],i=ORDER.indexOf(k);return `<section class="card"><button class="lrow" data-team="${k}">${bd(k,'lgb')}<span class="nm" style="font-size:17px">${t.n}<small>${i+1}위 · ${t.w}승 ${t.d}무 ${t.l}패 · 승률 ${f3(pct(t))}</small></span>${t.champ?CUP:''}</button>
   <div class="xnote">${t.ps||'가을야구 진출 실패'}</div>${folSched(k)}</section>`}).join(''):`<section class="card"><div class="empty">응원하는 팀에 별을 눌러 팔로우하면<br>여기서 바로 모아볼 수 있어요.</div></section>`}
- ${notiCard(mine)}
- <section class="card"><div class="ch">전체 팀</div><div class="tgrid">${ORDER.map(k=>`<button class="tt ${fol.includes(k)?'on':''}" data-fol="${k}" aria-pressed="${fol.includes(k)}">${bd(k)}${T[k].k}${STAR}</button>`).join('')}</div></section>`}
+ <section class="card"><div class="ch">전체 팀</div><div class="tgrid">${ORDER.map(k=>`<button class="tt ${fol.includes(k)?'on':''}" data-fol="${k}" aria-pressed="${fol.includes(k)}">${bd(k)}${T[k].k}${STAR}</button>`).join('')}</div></section>
+ ${notiCard(mine)}`}
 
 /* ---------- 시트 (팀 / 경기 상세) ---------- */
 const sheet=document.getElementById('sheet'),scrim=document.getElementById('scrim');

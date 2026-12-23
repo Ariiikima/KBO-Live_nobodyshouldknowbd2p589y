@@ -1,7 +1,7 @@
 """휴대폰 알림 (ntfy 앱).
 
 업데이트 때마다 실행되어, 지난번에 보낸 것과 비교해 새로 생긴 것만 알림으로 보냄.
-- 소식 채널  : 새 스토브리그(이적·계약) 소식
+- 소식 채널  : 새 스토브리그(이적·계약) 소식, 새 KBO 공식 소식(공지·보도자료)
 - 팀별 채널  : 그 팀 경기의 선발 발표 · 경기 시작 · 경기 종료(점수)
 
 ntfy 앱에서 아래 채널 이름을 구독하면 알림을 받을 수 있음.
@@ -85,6 +85,16 @@ def main():
             emit(["news"], "스토브리그 소식", x["t"], x["u"], "n:" + x["u"][-40:])
         out_news = [x["u"] for x in fresh]
 
+    # 1-2) 새 KBO 공식 소식 (공지·보도자료)
+    kitems = (load("kbo-news.json", {}) or {}).get("items") or []
+    seeded = "kbo" in st
+    sent_kbo = set(st.get("kbo", []))
+    kfresh = [x for x in kitems if x.get("u") and x["u"] not in sent_kbo]
+    if seeded and not first:
+        for x in reversed(kfresh[:MAX_NEWS]):
+            emit(["news"], "KBO 공식 소식", x["t"], x["u"], "k:" + x["u"][-40:])
+    out_kbo = [x["u"] for x in kfresh]
+
     # 2) 경기: 선발 발표 · 경기 시작 · 경기 종료
     live = load("live.json", {}) or {}
     games = {}
@@ -126,13 +136,13 @@ def main():
                 out_game.append(key)
 
     save_events()
-    if not first and not out_news and not out_game:
+    if not first and seeded and not out_news and not out_game and not out_kbo:
         print("새 알림 없음")
         return
     keep_news = (list(sent_news) + out_news)[-300:]
     keep_game = (list(sent_game) + out_game)[-600:]
     with open(STATE, "w", encoding="utf-8") as f:
-        json.dump({"news": keep_news, "games": keep_game}, f, ensure_ascii=False, indent=0)
+        json.dump({"news": keep_news, "games": keep_game, "kbo": (list(sent_kbo) + out_kbo)[-300:]}, f, ensure_ascii=False, indent=0)
     print("보낸 기록 저장", len(out_news), len(out_game))
 
 
