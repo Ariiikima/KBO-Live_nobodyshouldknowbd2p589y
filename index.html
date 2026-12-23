@@ -43,7 +43,8 @@ main{padding:12px}
 .ch{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;font-weight:800;font-size:15px;border-bottom:1px solid var(--line)}
 .ch small{font-weight:600;color:var(--sub);font-size:13px}
 .sub{color:var(--sub)}
-.nch{display:flex;align-items:center;gap:10px;padding:11px 16px;border-top:1px solid var(--line)}.nch .nm{flex:1;min-width:0;font-weight:700;font-size:14.5px}.nch .nm small{display:block;font-weight:500;color:var(--sub);font-size:12px;margin-top:2px;word-break:break-all}.nch .nsub{font-weight:500;color:var(--sub);font-size:12px}.pbtn{border:0;background:#16a34a;color:#fff;font:inherit;font-size:13.5px;font-weight:800;padding:8px 14px;border-radius:99px;cursor:pointer;flex:none}.pbtn.on{background:var(--card2);color:var(--ink)}
+.nch{display:flex;align-items:center;gap:10px;padding:11px 16px;border-top:1px solid var(--line)}.nch .nm{flex:1;min-width:0;font-weight:700;font-size:14.5px}.nch .nm small{display:block;font-weight:500;color:var(--sub);font-size:12px;margin-top:2px;word-break:break-all}.nch .nsub{font-weight:500;color:var(--sub);font-size:12px}.chb{width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;font-weight:800;font-size:15px;text-align:left;cursor:pointer}.card>.chb:last-child{border-bottom:0}.chb small{display:flex;align-items:center;gap:8px}.chb .tw{font-size:20px;line-height:1;transition:transform .15s;display:inline-block}.chb .tw.op{transform:rotate(90deg)}.onb{background:#16a34a;color:#fff;font-size:11.5px;padding:2px 8px;border-radius:99px}
+.pbtn{border:0;background:#16a34a;color:#fff;font:inherit;font-size:13.5px;font-weight:800;padding:8px 14px;border-radius:99px;cursor:pointer;flex:none}.pbtn.on{background:var(--card2);color:var(--ink)}
 .cpy{border:0;background:var(--card2);color:var(--ink);font:inherit;font-size:13px;font-weight:700;padding:7px 12px;border-radius:99px;cursor:pointer;flex:none}.ln.sub{color:var(--sub);font-size:13px}
 .ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translate(-50%,0);z-index:60;opacity:0;pointer-events:none;background:var(--card,#222);color:var(--sub,#aaa);font-size:12.5px;font-weight:600;padding:7px 14px;border-radius:99px;box-shadow:0 2px 10px rgba(0,0,0,.25);transition:opacity .15s}
 .bd{--tc:#444;--tt:#fff;width:26px;height:26px;border-radius:50%;background:var(--tc);color:var(--tt);display:inline-grid;place-items:center;font-size:9.5px;font-weight:800;letter-spacing:-.3px;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
@@ -829,8 +830,11 @@ function pushBlock(mine){if(!PUSH)return '';const teams=mine.length?mine.map(k=>
  else act='';
  const btn=pushOK()&&Notification.permission!=='denied'?`<button class="pbtn ${pushOn?'on':''}" data-push="${pushOn?'off':'on'}">${pushBusy?'잠시만요…':pushOn?'알림 끄기':'알림 켜기'}</button>`:'';
  return `<div class="nch"><span class="nm">KBO 라이브 앱 알림<small>새 스토브리그 소식 · KBO 공식 소식 · ${teams} (선발 발표·시작·종료)</small></span>${btn}</div>${act}`}
-function notiCard(mine){const ks=mine.length?mine:[];const row=(lab,ch,b='')=>`<div class="nch">${b}<span class="nm">${lab}<small>${ch}</small></span><button class="cpy" data-copy="${ch}">복사</button></div>`;
- return `<section class="card"><div class="ch">휴대폰 알림</div>
+let notiOpen=false;try{notiOpen=localStorage.getItem('kbo-noti-open')==='1'}catch(e){}
+function notiCard(mine){const ks=mine.length?mine:[];
+ const head=`<button class="ch chb" data-noti aria-expanded="${notiOpen}">휴대폰 알림<small>${pushOn?'<b class="onb">켜짐</b>':''}<span class="tw ${notiOpen?'op':''}">›</span></small></button>`;
+ if(!notiOpen)return `<section class="card">${head}</section>`;const row=(lab,ch,b='')=>`<div class="nch">${b}<span class="nm">${lab}<small>${ch}</small></span><button class="cpy" data-copy="${ch}">복사</button></div>`;
+ return `<section class="card">${head}
   ${pushBlock(mine)}
   <div class="ln${PUSH?' sub':''}">${PUSH?'또는 ':''}ntfy 앱에서 + 를 누르고 아래 채널 이름을 붙여 넣으면 알림이 와요.</div>
   ${row('새 소식 <span class="nsub">스토브리그 · KBO 공식</span>',NTFY+'-news')}
@@ -1042,6 +1046,7 @@ document.addEventListener('click',e=>{
  if(el=q('[data-game]'))return gameSheet(el.dataset.game);
  if(el=q('[data-rp]'))return rosterSheet(el.dataset.rp);
  if(el=q('[data-up]'))return upSheet(el.dataset.up,sheet.classList.contains('op')&&sheet.contains(el)&&!!sheet.querySelector('.fchips [data-sched]'));
+ if(el=q('[data-noti]')){notiOpen=!notiOpen;try{localStorage.setItem('kbo-noti-open',notiOpen?'1':'0')}catch(e){}V.innerHTML=VIEWS[cur]();if(notiOpen){const c=V.querySelector('[data-noti]');c&&c.scrollIntoView({block:'start',behavior:'smooth'})}return}
  if(el=q('[data-push]')){if(el.dataset.push==='on')pushEnable();else pushDisable();return}
  if(el=q('[data-copy]')){const v=el.dataset.copy,done=()=>{el.textContent='복사됨';setTimeout(()=>el.textContent='복사',1500)};
   if(navigator.clipboard)navigator.clipboard.writeText(v).then(done,()=>prompt('채널 이름',v));else prompt('채널 이름',v);return}

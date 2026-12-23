@@ -63,7 +63,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
           git commit -m "경기 데이터 업데이트 $(TZ=Asia/Seoul date '+%m-%d %H:%M')"
-          git pull --rebase --quiet
+          git pull --rebase -X theirs --quiet || { git rebase --abort; git pull --no-rebase -X ours --quiet --no-edit; }
           git push
 
   deploy:
