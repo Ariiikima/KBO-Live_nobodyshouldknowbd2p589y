@@ -805,8 +805,8 @@ function folSched(k){if(!SCHED)return '';const t=todayStr(),l=SCHED.filter(g=>(g
  <button class="morebtn" data-sched="${m}|${k}">${T[k].k} 전체 일정 보기 <span class="chev">›</span></button>`}
 const NTFY='kbolive-r59ai8szq6';
 /* 앱 알림 (아이폰 홈 화면 앱 · Cloudflare 알림 서버) */
-let PUSH=null,pushOn=false,pushBusy=false;try{pushOn=localStorage.getItem('kbo-push')==='1'}catch(e){}
-fetch('data/push.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.url){PUSH=j.url.replace(/\/$/,'');if(cur==='following')V.innerHTML=VIEWS[cur]();pushSync()}}).catch(()=>{});
+let PUSH='https://kbo-push.kbolive-r59ai8.workers.dev',pushOn=false,pushBusy=false;try{pushOn=localStorage.getItem('kbo-push')==='1'}catch(e){}
+fetch('data/push.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.url&&j.url.replace(/\/$/,'')!==PUSH){PUSH=j.url.replace(/\/$/,'');if(cur==='following')V.innerHTML=VIEWS[cur]()}pushSync()}).catch(()=>{});
 const pushOK=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window&&location.protocol==='https:';
 const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
