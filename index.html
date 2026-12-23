@@ -44,6 +44,7 @@ main{padding:12px}
 .ch small{font-weight:600;color:var(--sub);font-size:13px}
 .sub{color:var(--sub)}
 .nch{display:flex;align-items:center;gap:10px;padding:11px 16px;border-top:1px solid var(--line)}.nch .nm{flex:1;min-width:0;font-weight:700;font-size:14.5px}.nch .nm small{display:block;font-weight:500;color:var(--sub);font-size:12px;margin-top:2px;word-break:break-all}.nch .nsub{font-weight:500;color:var(--sub);font-size:12px}.chb{width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;font-weight:800;font-size:15px;text-align:left;cursor:pointer}.card>.chb:last-child{border-bottom:0}.chb small{display:flex;align-items:center;gap:8px}.chb .tw{font-size:20px;line-height:1;transition:transform .15s;display:inline-block}.chb .tw.op{transform:rotate(90deg)}.onb{background:#16a34a;color:#fff;font-size:11.5px;padding:2px 8px;border-radius:99px}
+.sub2{color:var(--sub);font-size:12px;font-weight:500}
 .pbtn{border:0;background:#16a34a;color:#fff;font:inherit;font-size:13.5px;font-weight:800;padding:8px 14px;border-radius:99px;cursor:pointer;flex:none}.pbtn.on{background:var(--card2);color:var(--ink)}
 .cpy{border:0;background:var(--card2);color:var(--ink);font:inherit;font-size:13px;font-weight:700;padding:7px 12px;border-radius:99px;cursor:pointer;flex:none}.ln.sub{color:var(--sub);font-size:13px}
 .ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translate(-50%,0);z-index:60;opacity:0;pointer-events:none;background:var(--card,#222);color:var(--sub,#aaa);font-size:12.5px;font-weight:600;padding:7px 14px;border-radius:99px;box-shadow:0 2px 10px rgba(0,0,0,.25);transition:opacity .15s}
@@ -451,7 +452,7 @@ const PLR=[
 ['ss','미야지 유라','투수','아시아쿼터','최고 157km 직구와 포크볼이 무기인 아시아쿼터 투수. 셋업맨 역할을 기대받고 합류했어요.',['2026 시즌 삼성 합류'],13],
 ['ss','배찬승','투수','','삼성이 키우는 젊은 파워 투수로, 아시안게임 대표에 뽑혔어요.',[],13],
 ['ss','이호성','투수','','2025년 막판 마무리로 활약해 2026년 삼성 뒷문의 핵심 변수로 꼽혔어요.',[],76],
-['kia','김도영','내야수','','45홈런·장타율 .647로 생애 첫 홈런왕. 2025년엔 햄스트링 부상으로 30경기만 뛰었지만, 올해는 WBC·아시안게임까지 치르고도 시즌을 완주했어요. 준플레이오프 3차전 만루홈런의 주인공이에요.',['2026 연봉 5억 → 2억5천만 원 (전년 부상 여파)'],19],
+['kia','김도영','내야수','','45홈런·장타율 .647로 생애 첫 홈런왕. 2025년엔 햄스트링 부상으로 30경기만 뛰었지만, 올해는 WBC·아시안게임까지 치르고도 시즌을 완주했어요. 준플레이오프 3차전 만루홈런의 주인공이에요.',['2026 연봉 5억 → 2억5천만 원 (전년 부상 여파)','2026.12.13 2027 연봉 8억 원 재계약 (220% 인상 · 역대 6년 차 최고)'],19],
 ['kia','나성범','외야수','','최형우·박찬호가 떠난 KIA 타선에서 김도영과 함께 분전한 베테랑이에요.',[],15],
 ['kia','카스트로','야수','외국인','김도영이 옆에서 배우는 게 많다고 할 만큼 좋은 타자. KIA 3위 돌풍을 이끈 외국인 선수 중 한 명이에요.',[],69],
 ['kia','박재현','외야수','','2026년 KIA 최고의 히트상품으로 꼽힌 2년 차 리드오프. 아시안게임 대표로 금메달을 땄어요.',[],77],
@@ -871,18 +872,31 @@ function teamSheet(k,tab='info'){
   <h2>${t.n}</h2><p>${t.city} · ${t.park}</p></div>
   <div class="shb"><div class="seg" role="group" aria-label="팀 정보"><button data-ttab="info" data-k="${k}" aria-pressed="${tab==='info'}">개요</button><button data-ttab="ro" data-k="${k}" aria-pressed="${tab==='ro'}">선수단</button></div>
   ${tab==='ro'?ros:info}</div>`)}
+let SA=[];fetch('data/stove-archive.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.items)SA=j.items}).catch(()=>{});
+/* 선수 이름이 들어간 기사 (스토브리그 보관함 + 최근 소식 + KBO 공식) */
+function pnews(n,t){const seen=new Set(),out=[];const short=n.length<=2,tk=T[t]?T[t].k:'';
+ for(const x of [...(SN||[]),...SA,...(KN||[])]){if(!x||!x.t||!x.u||seen.has(x.u))continue;seen.add(x.u);
+  const i=x.t.indexOf(n);if(i<0)continue;const nx=x.t[i+n.length]||'';if(/[가-힣]/.test(nx)&&!/^[은는이가을를과와의도에,·]/.test(nx))continue;
+  if(short&&tk&&!x.t.includes(tk))continue;out.push(x)}
+ return out.sort((a,b)=>b.d<a.d?-1:1)}
+const wonFmt=v=>{if(!v)return '';const m=String(v).match(/^([\d,]+)만원$/);if(!m)return v;const n=+m[1].replace(/,/g,''),e=Math.floor(n/10000),r=n%10000;
+ return (e?e+'억':'')+(r?(r%1000===0?(r/1000)+'천만':r.toLocaleString()+'만'):'')+' 원'};
+function newsSalary(l){for(const x of l){const m=x.t.match(/연봉\s*([\d]+억(?:\s*[\d,]+(?:천|만)+)?\s*원?|[\d,]+만\s*원)/)||x.t.match(/([\d]+억(?:\s*[\d,]+(?:천|만)+)?\s*원?)에?\s*(?:연봉\s*)?재계약/);
+ if(m)return {v:m[1].replace(/\s+/g,'').replace(/원?$/,' 원'),d:x.d}}return null}
 let PI={};fetch('data/players.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.players)PI=j.players}).catch(()=>{});
 const ageOf=b=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(b||'');if(!m)return null;const n=new Date(),k=new Date(n.getTime()+(9*60+n.getTimezoneOffset())*6e4);let a=k.getFullYear()-m[1];if(k.getMonth()+1<+m[2]||(k.getMonth()+1==+m[2]&&k.getDate()<+m[3]))a--;return a};
 const yy=s=>(s||'').replace(/^(\d\d)(?=\s|[가-힣A-Z])/,(_,y)=>(+y>50?'19':'20')+y+' ');
 const chain=a=>a.map(x=>`<span>${x}</span>`).join('<span class="arr">→</span>');
-function pinfo(p){let x=PI[(p.ot||p.t)+'|'+p.n];if(!x&&RO){for(const k of [p.t,p.ot]){const r=(RO[k]||[]).find(r=>r.n===p.n);if(r){x=r;break}}}return pinfoX(x)}
-function pinfoX(x){if(!x)return '';const a=ageOf(x.birth),rows=[];
+function pinfo(p){let x=PI[(p.ot||p.t)+'|'+p.n];if(!x&&RO){for(const k of [p.t,p.ot]){const r=(RO[k]||[]).find(r=>r.n===p.n);if(r){x=r;break}}}return pinfoX(x,newsSalary(pnews(p.n,p.t)))}
+function pinfoX(x,ns){if(!x)return '';const a=ageOf(x.birth),rows=[];
  if(x.birth)rows.push(['생년월일',`${x.birth.replace(/-/g,'.')}${a!==null?` (만 ${a}세)`:''}`]);
  if(x.h)rows.push(['키 · 몸무게',`${x.h}cm · ${x.w}kg`]);
  if(x.hand||x.no)rows.push([x.hand?'투타 · 등번호':'등번호',[x.hand,x.no?'No.'+x.no:''].filter(Boolean).join(' · ')]);
  if(x.school&&x.school.length)rows.push(['학교',chain(x.school)]);
  rows.push(['거친 팀',x.teams&&x.teams.length?chain(x.teams):'없음 (입단 팀 그대로)']);
  if(x.draft)rows.push(['지명',yy(x.draft).replace(/\s+/g,' ')]);
+ if(ns)rows.push(['연봉',`<b>${ns.v}</b> <span class="sub2">${+ns.d.slice(5,7)}.${+ns.d.slice(8,10)} 계약 기사 기준${x.salary?` · KBO 등록 ${wonFmt(x.salary)}`:''}</span>`]);
+ else if(x.salary)rows.push(['연봉',`${wonFmt(x.salary)} <span class="sub2">KBO 등록 기준</span>`]);
  return `<section class="card"><div class="ch">선수 정보<small>KBO 공식 기록</small></div><dl class="pinfo">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
  <div class="ln"><a href="${x.link}" target="_blank" rel="noopener">KBO 공식 프로필 보기 ↗</a></div></section>`}
 function playerSheet(id,fromTeam){
@@ -893,6 +907,7 @@ function playerSheet(id,fromTeam){
   <div class="shb">${pinfo(p)}${p.st?`<section class="card"><div class="ch">2026 기록</div><div class="stl">${p.st.split(' · ').map(x=>`<span>${x}</span>`).join('')}</div></section>`:''}${ti.length?`<section class="card"><div class="ch">2026 개인 타이틀</div>${ti.map(x=>`<div class="ln">${x}</div>`).join('')}</section>`:''}
   <section class="card"><div class="ch">선수 이야기</div><div class="ln story">${p.story}</div></section>
   ${p.mv.length?`<section class="card"><div class="ch">이적·계약</div><ol class="tl">${p.mv.map(m=>`<li>${m}</li>`).join('')}</ol></section>`:''}
+  ${(()=>{const l=pnews(p.n,p.t).slice(0,6);return l.length?`<section class="card"><div class="ch">최근 소식<small>자동 업데이트</small></div>${l.map(n=>`<a class="nrow" href="${n.u}" target="_blank" rel="noopener"><span class="md">${n.d.slice(5).replace('-','.')}</span><span>${n.t}</span></a>`).join('')}</section>`:''})()}
   <section class="card"><div class="ch">출처</div><div class="ln"><a href="${p.src}" target="_blank" rel="noopener">${host(p.src)} 기사 보기 ↗</a><small class="sub" style="display:block;margin-top:4px">기사 내용을 요약했어요. 유니폼 그림은 팀 컬러와 이름 첫 글자, 포지션으로 만든 아바타예요.</small></div></section>
   <button class="btn pri" style="width:100%" data-team="${p.t}" data-tab="info">${t.n} 팀 정보</button></div>`)}
 /* ---------- 경기 상세 (박스스코어) ---------- */

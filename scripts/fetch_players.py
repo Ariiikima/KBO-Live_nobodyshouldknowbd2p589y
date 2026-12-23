@@ -99,6 +99,9 @@ def info(name, team):
         m = re.search(r"지명순위:\s*(.*?)\s*입단년도:\s*(\S+)", b)
         if m:
             out["draft"], out["joined"] = m.group(1).strip(), m.group(2).strip()
+        m = re.search(r"연봉:\s*([\d,]+\s*(?:만원|달러|원))", b)
+        if m:
+            out["salary"] = m.group(1).replace(" ", "")
         m = re.search(r"경력:\s*(.*?)\s*입단 계약금", b)
         if m and not out.get("career"):
             out["career"] = m.group(1).strip()

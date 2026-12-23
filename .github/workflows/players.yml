@@ -2,8 +2,8 @@ name: 선수 정보·선수단 업데이트
 
 on:
   schedule:
-    # 매주 월요일 새벽 4시 17분(한국)
-    - cron: '17 19 * * 0'
+    # 매일 새벽 4시 17분(한국) — 연봉·등번호·소속 변경 반영
+    - cron: '17 19 * * *'
   workflow_dispatch:
 
 permissions:

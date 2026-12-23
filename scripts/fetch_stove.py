@@ -148,6 +148,18 @@ def main():
         old = json.load(open(OUT, encoding="utf-8")).get("items")
     except Exception:  # noqa: BLE001
         old = None
+    # 선수 프로필용 보관함 (14일이 지나도 남김)
+    arc_path = os.path.join(ROOT, "data", "stove-archive.json")
+    try:
+        arc = json.load(open(arc_path, encoding="utf-8")).get("items", [])
+    except Exception:  # noqa: BLE001
+        arc = []
+    have = {a["u"] for a in arc}
+    add = [x for x in picked if x["u"] not in have]
+    if add:
+        arc = sorted(arc + add, key=lambda x: x["d"], reverse=True)[:800]
+        with open(arc_path, "w", encoding="utf-8") as f:
+            json.dump({"items": arc}, f, ensure_ascii=False, separators=(",", ":"))
     if not picked or old == picked:
         return
     with open(OUT, "w", encoding="utf-8") as f:
