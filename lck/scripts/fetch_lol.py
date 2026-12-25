@@ -261,7 +261,7 @@ def side(meta, fr, cn):
     pl = []
     st = {p["participantId"]: p for p in fr.get("participants") or []}
     for p in meta.get("participantMetadata") or []:
-        s, n = st.get(p["participantId"], {}), p.get("summonerName") or ""
+        s, n = st.get(p["participantId"], {}), (p.get("summonerName") or "").strip()
         pl.append({"role": ROLE.get(p.get("role"), ""), "n": n.split(" ", 1)[1] if " " in n else n,
                    "ch": cn.get(p.get("championId"), p.get("championId") or ""), "k": s.get("kills", 0), "d": s.get("deaths", 0),
                    "a": s.get("assists", 0), "cs": s.get("creepScore", 0), "g": s.get("totalGold", 0)})
@@ -366,7 +366,7 @@ def rosters():
         k = team(t)
         if not k or (t.get("homeLeague") or {}).get("name") != "LCK" or t.get("status") == "archived" or k in out:
             continue
-        pl = [{"pid": p["id"], "n": p.get("summonerName") or "", "pos": ROLE.get(p.get("role"), ""),
+        pl = [{"pid": p["id"], "n": (p.get("summonerName") or "").strip(), "pos": ROLE.get(p.get("role"), ""),
                "rn": " ".join(x for x in (p.get("lastName"), p.get("firstName")) if x)} for p in t.get("players") or []]
         if pl:
             out[k] = pl
@@ -379,6 +379,7 @@ def rosters():
 def main():
     now = datetime.now(KST)
     year = now.year + 1 if (now.month, now.day) >= (11, 20) else now.year  # 롤드컵이 끝난 뒤 다음 해로
+    year = int(os.environ.get("LOL_YEAR") or year)  # 시험용
     today = now.strftime("%Y-%m-%d")
     games = all_games(year)
     print(year, "경기", len(games))
