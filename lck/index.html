@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f1f1f1">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e0e0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LCK 라이브">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>LCK 라이브</title>
+<meta name="claude:search" content="League of Legends LCK esports fan app in Korean, laid out like a FotMob-style sports app. A menu at the top right and a year picker (this season and the two before it) switch between LCK, LCK Cup, First Stand, MSI, EWC, KeSPA Cup, Asian Games and Worlds. Shows match results by set, regular season standings, All-LCK picks and awards, player search, transfer news and followed teams in cards with a bottom tab bar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 스포츠 앱 — 빠르고 단정하게, 숫자가 주인공
+   IDEA: FotMob 같은 e스포츠 리그 앱 — 경기 카드, 순위표, 기록 카드, 선수 프로필
+   PICTURE: LCK 결승 스코어 카드 + 팀 컬러 유니폼 선수 카드
+   COLOUR and TYPE: 차콜 바탕, 카드, 초록 액센트, 팀 컬러 배지 / Noto Sans KR 400·600·800
+   LAYOUT: 상단 앱바, 본문 한 컬럼(최대 640px), 하단 탭바 5개, 팀·경기 상세는 아래에서 올라오는 시트 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f1f1f1,#0e0e0e);--card:light-dark(#fff,#1b1b1b);--card2:light-dark(#f6f6f6,#232323);
+--line:light-dark(#e7e7e7,#2b2b2b);--ink:light-dark(#121212,#f2f2f2);--sub:light-dark(#6a6a6a,#9c9c9c);
+--acc:light-dark(#00985f,#2ccb83);--accink:light-dark(#fff,#04170e);--chip:light-dark(#ebebeb,#282828)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app{max-width:640px;margin:0 auto;min-height:100vh;min-height:100dvh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top) + min(env(safe-area-inset-top),14px)) 16px 10px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+.lg{width:44px;height:44px;flex:none}.lg img{display:block;width:100%;height:100%}
+.bar h1{font-size:19px;margin:0;line-height:1.15}
+.bar p{margin:0;color:var(--sub);font-size:13px}
+.pill{margin-left:auto;background:var(--chip);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;flex:none}
+main{padding:12px}
+.card{background:var(--card);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;font-weight:800;font-size:15px;border-bottom:1px solid var(--line)}
+.ch small{font-weight:600;color:var(--sub);font-size:13px}
+.sub{color:var(--sub)}
+.nch{display:flex;align-items:center;gap:10px;padding:11px 16px;border-top:1px solid var(--line)}.nch .nm{flex:1;min-width:0;font-weight:700;font-size:14.5px}.nch .nm small{display:block;font-weight:500;color:var(--sub);font-size:12px;margin-top:2px;word-break:break-all}.nch .nsub{font-weight:500;color:var(--sub);font-size:12px}.chb{width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;font-weight:800;font-size:15px;text-align:left;cursor:pointer}.card>.chb:last-child{border-bottom:0}.chb small{display:flex;align-items:center;gap:8px}.chb .tw{font-size:20px;line-height:1;transition:transform .15s;display:inline-block}.chb .tw.op{transform:rotate(90deg)}.onb{background:#16a34a;color:#fff;font-size:11.5px;padding:2px 8px;border-radius:99px}
+.sub2{color:var(--sub);font-size:12px;font-weight:500}
+.pbtn{border:0;background:#16a34a;color:#fff;font:inherit;font-size:13.5px;font-weight:800;padding:8px 14px;border-radius:99px;cursor:pointer;flex:none}.pbtn.on{background:var(--card2);color:var(--ink)}
+.cpy{border:0;background:var(--card2);color:var(--ink);font:inherit;font-size:13px;font-weight:700;padding:7px 12px;border-radius:99px;cursor:pointer;flex:none}.ln.sub{color:var(--sub);font-size:13px}
+.ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translate(-50%,0);z-index:60;opacity:0;pointer-events:none;background:var(--card,#222);color:var(--sub,#aaa);font-size:12.5px;font-weight:600;padding:7px 14px;border-radius:99px;box-shadow:0 2px 10px rgba(0,0,0,.25);transition:opacity .15s}
+.bd{--tc:#444;--tt:#fff;width:26px;height:26px;border-radius:50%;background:var(--tc);color:var(--tt);display:inline-grid;place-items:center;font-size:9.5px;font-weight:800;letter-spacing:-.3px;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.bd.lgb{width:54px;height:54px;font-size:15px}.bd.xl{width:64px;height:64px;font-size:17px}
+/* hero */
+.hero{padding:16px 14px 14px;text-align:center;background:linear-gradient(160deg,color-mix(in srgb,#b8923a 30%,var(--card)),var(--card) 62%)}
+.hero-top{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);font-weight:600}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;margin:14px 0 8px}
+.ht{display:grid;justify-items:center;gap:6px;font-weight:800;font-size:15px}
+.hs{font-size:clamp(38px,11vw,52px);font-weight:800;line-height:1;display:flex;gap:10px;align-items:baseline;font-variant-numeric:tabular-nums}
+.hs .lo{color:var(--sub)}
+.hs i{font-style:normal;color:var(--sub);font-size:.6em}
+.ft{display:inline-block;margin-top:4px;font-size:12px;font-weight:600;background:var(--chip);border-radius:99px;padding:2px 10px}
+.hnote{margin:8px 0 0;font-weight:600}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line)}
+.facts div{background:var(--card);padding:10px 8px;text-align:center}
+.facts b{display:block;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.facts span{font-size:12px;color:var(--sub)}
+/* match rows */
+.mrow{display:grid;grid-template-columns:52px minmax(0,1fr) 64px minmax(0,1fr);align-items:center;gap:6px;width:100%;padding:12px 14px;text-align:left;border-top:1px solid var(--line)}
+.mrow:first-of-type{border-top:0}
+.mrow:hover{background:var(--card2)}
+.md{font-size:12px;color:var(--sub);line-height:1.3}
+.tm{display:flex;align-items:center;gap:8px;font-weight:600}
+.tm.r{justify-content:flex-end;text-align:right}
+.sc{text-align:center;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sc .lo{color:var(--sub);font-weight:600}
+.win{font-weight:800}.los{color:var(--sub)}
+.xnote{padding:10px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--sub);display:flex;gap:8px}
+.xnote:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc);margin-top:7px;flex:none}
+.ser{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--card2);font-size:13px;font-weight:600}
+/* table */
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 14px;font-size:12px;color:var(--sub)}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:12px;color:var(--sub);font-weight:600;padding:8px 4px;text-align:right}
+td{padding:10px 4px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+th:nth-child(2),td:nth-child(2){text-align:left}
+th:first-child,td:first-child{width:34px;text-align:center;padding-left:8px}
+td:last-child,th:last-child{padding-right:14px}
+tr.tap{cursor:pointer}tr.tap:hover td{background:var(--card2)}
+.rk{position:relative;font-weight:600}
+.rk:before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--q,transparent)}
+.tn{display:flex;align-items:center;gap:8px;font-weight:600}
+.cup{width:15px;height:15px;stroke:#e0a800;fill:none;stroke-width:2}
+.bars{padding:6px 14px 14px}
+.brow{display:grid;grid-template-columns:44px minmax(0,1fr) 48px;align-items:center;gap:8px;font-size:13px;padding:4px 0}
+.btrack{height:10px;border-radius:5px;background:var(--chip);overflow:hidden}
+.btrack div{height:100%;border-radius:5px}
+.brow b{text-align:right;font-variant-numeric:tabular-nums}
+/* segmented */
+.seg{display:flex;background:var(--chip);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;padding:9px;border-radius:9px;font-weight:600;color:var(--sub);min-height:40px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.grid .card{margin:0}
+.lrow{display:flex;align-items:center;gap:10px;padding:12px 14px;width:100%;text-align:left}
+.lrow .nm{flex:1;font-weight:600}
+.lrow .nm small{display:block;color:var(--sub);font-weight:400;font-size:12px}
+.lrow .v{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.lrow.ru{border-top:1px solid var(--line);padding-block:9px}
+.lrow.ru .v{font-size:16px;color:var(--sub)}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:6px;padding:1px 7px;margin:0 14px 12px}
+/* follow */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;padding:12px}
+.tt{display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;background:var(--card2);min-height:48px;text-align:left;font-weight:600}
+.tt svg{margin-left:auto;width:18px;height:18px;flex:none}
+.star{fill:none;stroke:var(--sub);stroke-width:1.8}
+.on .star,.star.on{fill:#f5b400;stroke:#f5b400}
+.empty{padding:22px 16px;text-align:center;color:var(--sub)}
+/* sim */
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:8px;align-items:center;padding:12px 14px}
+.ctl label{font-size:12px;color:var(--sub);display:block;margin-bottom:4px}
+select{width:100%;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card2);padding:0 10px}
+.vs{text-align:center;color:var(--sub);font-weight:800;padding-top:18px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 14px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;background:var(--chip);font-weight:600}
+.btn.pri{background:var(--acc);color:var(--accink)}
+.btn[aria-pressed=true]{outline:2px solid var(--acc)}
+.sb{display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,1fr);align-items:center;padding:16px 10px 12px}
+.sb .ht b{font-size:clamp(34px,10vw,46px);line-height:1;font-variant-numeric:tabular-nums}
+.mid{display:grid;justify-items:center;gap:4px;font-size:13px;font-weight:600}
+.live{color:#ff4d4d;display:flex;align-items:center;gap:5px}
+.live:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;animation:p 1.2s infinite}
+@keyframes p{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.live:before{animation:none}.sheet{transition:none!important}}
+.dia{width:64px;height:46px}
+.outs{display:flex;gap:4px}.outs i{width:8px;height:8px;border-radius:50%;background:var(--chip)}.outs i.o{background:#ff4d4d}
+.last{text-align:center;font-size:13px;color:var(--sub);padding:0 14px 12px;min-height:32px}
+.scroll{overflow-x:auto}
+.ls{font-size:13px}.ls td,.ls th{text-align:center;padding:7px 6px;min-width:26px}
+.ls td:first-child,.ls th:first-child{text-align:left;width:auto;padding-left:14px}
+.ls .tot{font-weight:800}
+.fig{position:relative;height:150px;margin:4px 14px 6px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.wpk{display:flex;justify-content:space-between;padding:0 14px 12px;font-size:13px;font-weight:600}
+.feed{list-style:none;margin:0;padding:0;max-height:320px;overflow-y:auto}
+.feed li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;padding:9px 14px;border-top:1px solid var(--line);font-size:14px}
+.feed li span{color:var(--sub);font-size:12px;padding-top:2px}
+.feed li.big{font-weight:600}
+/* live */
+.lvdot{display:inline-block;background:#e5484d;color:#fff;font-size:10px;font-weight:800;border-radius:5px;padding:0 5px;letter-spacing:.3px;animation:lvp 1.6s ease-in-out infinite}
+@keyframes lvp{50%{opacity:.55}}@media(prefers-reduced-motion:reduce){.lvdot{animation:none}}
+.mrow.lrw{cursor:default}.mrow.lrw:hover{background:none}
+.sc small{font-size:13px;font-weight:600;color:var(--sub)}
+body.lock{position:fixed;left:0;right:0;overflow:hidden}
+.pinfo{display:grid;grid-template-columns:84px minmax(0,1fr);gap:0 10px;padding:4px 14px 10px}
+.pinfo dt{color:var(--sub);font-size:13px;padding:9px 0;border-top:1px solid var(--line)}
+.pinfo dd{margin:0;padding:9px 0;border-top:1px solid var(--line);font-weight:600;font-size:14px}
+.pinfo dt:first-of-type,.pinfo dd:first-of-type{border-top:0}
+.pinfo .arr{color:var(--sub);font-weight:400;margin:0 4px}
+a.nrow{color:inherit;text-decoration:none;grid-template-columns:44px minmax(0,1fr)}
+.nsrc{display:block;font-size:12px;color:var(--sub);margin-top:2px}
+.sech{font-size:15px;margin:18px 4px 10px}.sech small{color:var(--sub);font-weight:600;font-size:12px;margin-left:4px}
+.rrow .no{width:34px;text-align:center;font-weight:800;color:var(--sub);font-variant-numeric:tabular-nums;flex:none}
+.bx{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.bx th,.bx td{padding:7px 6px;text-align:center;white-space:nowrap;border-top:1px solid var(--line)}
+.bx thead th{border-top:0;color:var(--sub);font-weight:600;font-size:12px}
+.bx .bt{text-align:left;font-weight:700}.bx .bt>span{display:flex;align-items:center;gap:6px;padding-right:6px}.bx .rr{font-weight:800;color:var(--acc)}
+.ls2 td:first-child,.ls2 th:first-child{position:sticky;left:0;background:var(--card);padding-left:12px}
+.bx .pn{text-align:left;font-weight:700;position:sticky;left:0;background:var(--card)}
+.bx .pn button{font-weight:700;padding:0;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.bx .pn small{display:block;font-weight:500;color:var(--sub);font-size:11px}.bx .pn.sub{padding-left:16px}
+.bt2 td:first-child{color:var(--sub);width:22px}.bt2 .pn{left:0}
+.bx .mu{text-align:left;color:var(--sub);font-size:12px}
+.res{font-weight:800}.res.r승{color:var(--acc)}.res.r패{color:#e5484d}.res.r세,.res.r홀{color:#3b82f6}
+.wl{margin:4px 0 0;text-align:center;font-size:13px;opacity:.85}
+html{background:var(--bg)}
+.mrow.up{grid-template-rows:auto auto;row-gap:2px}
+.mrow.up .sp{grid-column:2/5;text-align:center;font-size:12px;color:var(--sub)}.mrow.up .sp b{color:var(--acc)}
+.demo{background:#f59e0b;color:#111;border-radius:6px;padding:1px 7px;font-size:11px}
+.demo-note{padding:10px 14px;font-size:13px;color:var(--sub);background:color-mix(in srgb,#f59e0b 12%,var(--card));border-top:1px solid var(--line)}
+.kv.kv3{grid-template-columns:repeat(3,minmax(0,1fr))}.kv.kv3 b{font-size:15px;white-space:normal}
+.hrow .hs{justify-content:center}
+.lus{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+.lu{background:var(--card)}.luh{display:flex;align-items:center;gap:6px;justify-content:center;padding:9px 6px;font-weight:800;font-size:14px;border-bottom:1px solid var(--line)}
+.lur{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:6px;align-items:center;width:100%;padding:8px 10px;font-size:14px;text-align:left;border-top:1px solid var(--line)}
+.lur:first-of-type{border-top:0}.lur .o{color:var(--sub);font-weight:700;text-align:center}.lur .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lur .p{font-size:12px;color:var(--sub)}
+button.lur:hover{background:var(--card2)}
+.lrk{width:16px;text-align:center;font-weight:800;color:var(--sub);font-size:13px;flex:none;font-variant-numeric:tabular-nums}
+.morebtn{display:flex;justify-content:center;align-items:center;gap:6px;width:100%;padding:13px;border-top:1px solid var(--line);font-weight:700;color:var(--acc)}
+.open{background:var(--acc);color:var(--accink);border-radius:6px;padding:1px 7px;font-size:11px}
+.bk2{display:inline-block;margin:0 0 10px;padding:6px 12px;border-radius:16px;background:var(--chip);font-weight:700;font-size:13px}
+.fsh{padding:10px 14px 4px;font-size:12px;font-weight:700;color:var(--sub);border-top:1px solid var(--line)}
+.frow{display:grid;grid-template-columns:64px minmax(0,1fr) 14px;gap:8px;align-items:center;width:100%;padding:9px 14px;text-align:left;border-top:1px solid var(--line)}
+.fsh+.frow{border-top:0}.frow:hover{background:var(--card2)}
+.fo{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--sub)}.fo b{color:var(--ink);font-size:15px}.fo small{margin-left:auto;font-size:12px}
+.lvempty{padding:14px;color:var(--sub);font-size:14px;line-height:1.6}
+.disc{font-size:12px;color:var(--sub);padding:0 4px 8px}
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav div{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav button{display:grid;justify-items:center;gap:2px;padding:9px 0 8px;font-size:11.5px;font-weight:600;color:var(--sub);min-height:56px}
+nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=page]{color:var(--acc)}
+/* sheet */
+.scrim{position:fixed;inset:0;touch-action:none;overscroll-behavior:contain;background:rgba(0,0,0,.5);z-index:9;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.op{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:10;max-width:640px;margin:0 auto;max-height:88vh;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:var(--bg);border-radius:20px 20px 0 0;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.sheet:not(.op){visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}
+.sheet.op{transform:none}
+.shh{padding:18px 16px 16px;position:relative}
+.shh .bd.xl{box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.shh h2{margin:10px 0 2px;font-size:24px;line-height:1.15}
+.shh p{margin:0;opacity:.85;font-size:14px}
+.x{position:absolute;z-index:3;right:10px;top:10px;width:44px;height:44px;border-radius:50%;font-size:22px;line-height:1}
+.fol{position:absolute;z-index:3;right:58px;top:10px;height:44px;padding:0 14px;border-radius:22px;background:rgba(255,255,255,.18);font-weight:600;display:flex;align-items:center;gap:6px}
+.fol svg{width:18px;height:18px}
+.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center}
+.kv div{padding:12px 4px;border-left:1px solid var(--line)}.kv div:first-child{border:0}
+.kv b{display:block;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}.kv span{font-size:12px;color:var(--sub)}
+.shb{padding:12px}
+.pav{width:36px;height:36px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-weight:800;flex:none}
+.pcs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.pc{background:var(--card);padding:10px 12px;display:grid;gap:8px;align-content:start}
+.pch{display:flex;gap:8px;align-items:center}
+.pch .nm{font-weight:600;font-size:14px;line-height:1.3}.pch small{display:block;color:var(--sub);font-weight:400;font-size:12px}
+.btn.sm{min-height:40px;padding:0 12px;font-size:14px}
+.ai{font-size:12px;min-height:40px;display:flex;align-items:center}
+.pen{border-top:1px solid var(--line);background:var(--card2)}
+.pen .lrow{border-top:1px solid var(--line)}
+.lrow:disabled{opacity:.45;cursor:default}
+.mseg{margin:0 14px 12px}
+.av{width:44px;height:44px;border-radius:12px;background:var(--chip);display:grid;place-items:center;flex:none;overflow:hidden}
+.av svg{width:40px;height:40px}
+.av.xl{width:92px;height:92px;border-radius:22px;background:rgba(255,255,255,.16)}.av.xl svg{width:84px;height:84px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.chip{font-size:11px;font-weight:600;padding:1px 7px;border-radius:6px;background:var(--chip);color:var(--sub);line-height:1.6}
+.chip.mv{background:color-mix(in srgb,#f59e0b 20%,transparent);color:light-dark(#b45309,#fbbf24)}
+.chip.fa{background:color-mix(in srgb,#3b82f6 20%,transparent);color:light-dark(#1d4ed8,#93c5fd)}
+.chip.fg{background:color-mix(in srgb,#14b8a6 20%,transparent);color:light-dark(#0f766e,#5eead4)}
+.chip.rk{background:color-mix(in srgb,var(--acc) 20%,transparent);color:var(--acc)}
+.shh .chip{background:rgba(255,255,255,.2);color:#fff}
+.chev{color:var(--sub);font-size:22px;line-height:1}
+.nrow{display:grid;grid-template-columns:44px minmax(0,1fr) 14px;gap:8px;align-items:center;width:100%;padding:11px 14px;text-align:left;border-top:1px solid var(--line);font-size:14px;line-height:1.45}
+.nrow:first-of-type{border-top:0}.nrow:hover{background:var(--card2)}
+.role{font-weight:700;font-size:12px}.role.sp{color:light-dark(#1d4ed8,#93c5fd)}.role.rp{color:light-dark(#0f766e,#5eead4)}.role.cl{color:light-dark(#b91c1c,#fca5a5)}
+.stl{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px 14px}
+.stl span{background:var(--card2);border-radius:10px;padding:8px 12px;font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
+.phead{display:flex;gap:14px;align-items:center;margin-top:42px}
+.phead h2{margin:0 0 2px}
+.back{position:absolute;z-index:3;left:10px;top:10px;height:40px;padding:0 14px;border-radius:20px;background:rgba(255,255,255,.18);font-weight:600;color:#fff}
+.story{line-height:1.7}
+.tl{list-style:none;margin:0;padding:6px 14px 12px}
+.tl li{position:relative;padding:6px 0 6px 20px}
+.tl li:before{content:"";position:absolute;left:3px;top:13px;width:9px;height:9px;border-radius:50%;background:#f59e0b}
+.tl li+li:after{content:"";position:absolute;left:7px;top:-6px;height:18px;border-left:1px dashed var(--sub)}
+.ln a{color:var(--acc);font-weight:600;text-decoration:none}
+.srch{width:100%;font-size:16px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;color:var(--ink);margin-bottom:10px}
+.fchips{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
+.fchips button{flex:none;min-height:38px;padding:0 14px;border-radius:19px;background:var(--chip);font-weight:600;font-size:14px;color:var(--sub)}
+.fchips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ln{padding:12px 14px;border-top:1px solid var(--line)}.ln:first-of-type{border:0}
+@media(max-width:420px){.ls .bd{display:none}.ls td,.ls th{padding:7px 3px;min-width:22px}.ls td:first-child,.ls th:first-child{padding-left:12px}}
+@media(max-width:400px){.mrow{grid-template-columns:44px minmax(0,1fr) 58px minmax(0,1fr);padding-inline:10px}.tm .bd{width:22px;height:22px;font-size:8.5px}th.hm,td.hm{display:none}.sb{grid-template-columns:minmax(0,1fr) 100px minmax(0,1fr)}}
+.lrow.cal .md{width:92px;flex:none}.lrow.cal{border-top:1px solid var(--line);padding-block:9px}.lrow .v.apv{font-size:13px;color:var(--acc);font-weight:700}.lrow.ru .v.apv{color:var(--sub)}
+.bd{font-size:9px}
+.brow{grid-template-columns:62px minmax(0,1fr) 48px}
+.bar p span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}.bar h1{white-space:nowrap}
+.bar{gap:8px}.bar>div:nth-child(2){flex:1}.pill.yr{margin-left:0}
+.cbtn{display:flex;align-items:center;gap:6px;min-height:38px;background:var(--acc);color:var(--accink);font-weight:800;white-space:nowrap}.cbtn svg{width:11px;height:8px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}.cbtn[aria-expanded=true] svg{transform:rotate(180deg)}
+.pill.yr{min-height:38px;display:flex;align-items:center;gap:5px;padding-inline:11px}.pill.yr svg{width:10px;height:7px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}.pill.yr[aria-expanded=true] svg{transform:rotate(180deg)}.cmenu.ym{width:176px}.cbtn{padding-inline:11px}.lg{width:38px;height:38px}
+.cmenu{position:absolute;right:12px;top:calc(100% + 6px);width:min(240px,calc(100vw - 24px));max-height:70vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.35);padding:6px}
+.cmenu button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:7px 12px;border-radius:11px;text-align:left;font-weight:700}.cmenu button:hover{background:var(--card2)}.cmenu small{display:block;font-weight:500;font-size:12px;color:var(--sub)}.cmenu [aria-current=true]{color:var(--acc);background:var(--card2)}.cmenu i{font-style:normal;font-weight:800}
+.md{word-break:keep-all}.lgn{display:block;line-height:1.2}.plc .rs{white-space:normal;color:var(--sub);font-size:13px}.plc td:first-child{width:42px}
+.kv.kv3 b{padding-inline:4px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <div class="lg"><img src="icons/logo.svg" alt="LCK 라이브" width="44" height="44"></div>
+    <div><h1 id="ttl">LCK 리그</h1><p><span id="sea">2027 시즌 4월 개막 예정</span><span id="upd">데이터 기준 2026.12.25</span></p></div>
+    <button class="pill cbtn" id="cbtn" aria-haspopup="true" aria-expanded="false" aria-controls="cmenu"><span id="cname">LCK</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.5 6 6l4.5-4.5"/></svg></button><button class="pill yr" id="ybtn" aria-haspopup="true" aria-expanded="false" aria-controls="ymenu" aria-label="연도 선택"><span id="yname">2026</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.5 6 6l4.5-4.5"/></svg></button>
+    <div class="cmenu" id="cmenu" aria-label="대회 선택" hidden></div>
+    <div class="cmenu ym" id="ymenu" aria-label="연도 선택" hidden></div>
+  </header>
+  <main id="v"></main>
+</div>
+<nav aria-label="메뉴"><div>
+  <button data-go="matches"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>경기</button>
+  <button data-go="table"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>순위</button>
+  <button data-go="stats"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>기록</button>
+  <button data-go="news"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>소식</button>
+  <button data-go="following"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>팔로잉</button>
+</div></nav>
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="상세"></section>
+
+<script>
+{
+/* ---------- 2026 시즌 데이터 (언론 보도·위키백과 기준, 2026.12.25 정리) ---------- */
+const T={
+ gen:{n:'젠지',k:'젠지',s:'GEN',c:'#15130c',t:'#e3bd4f',bc:'#b8923a',coach:'류',w:19,l:7,r12:[14,4],ps:'LCK · LCK컵 우승 · 롤드컵 준우승',champ:1,note:'한화생명을 3-1로 꺾고 LCK 2연패, 전신 삼성 갤럭시 시절까지 통산 7번째 우승. LCK컵도 들어 올렸지만 롤드컵 결승에서 BLG에 1-3으로 졌어요. 스토브리그에선 쵸비·룰러만 남기고 탑·정글·서포터를 모두 바꿨어요.'},
+ hle:{n:'한화생명e스포츠',k:'한화생명',s:'HLE',c:'#c9520c',t:'#fff',coach:'모글리',w:19,l:7,r12:[15,3],ps:'LCK 준우승 · MSI 우승',note:'1~2라운드를 15승 3패 1위로 마쳤고 대전에서 열린 MSI에서 우승했어요. LCK 결승에선 젠지에 1-3, 롤드컵은 스위스 스테이지에서 마감. 시즌 뒤 젠지의 기인·캐니언을 함께 영입했어요.'},
+ t1:{n:'T1',k:'T1',s:'T1',c:'#c8102e',t:'#fff',coach:'로치',w:17,l:9,r12:[14,4],ps:'LCK 결승 진출전 · 롤드컵 4강',note:'LCK 결승 진출전에서 한화생명에, 롤드컵 4강에서 BLG에 각각 1-3으로 졌어요. 시즌 뒤 꼬마·톰 감독과 결별하고 로치 감독을 선임했고, 제우스가 2년 만에 돌아왔어요.'},
+ dk:{n:'디플러스 기아',k:'디플러스',s:'DK',c:'#0b2b2a',t:'#4fe0cf',bc:'#12a594',coach:'씨맥',w:17,l:9,r12:[11,7],ps:'EWC 우승 · 플레이오프 진출 · 롤드컵 8강',note:'3~4라운드에서 6승 2패로 가장 좋은 성적을 냈고 EWC에서 우승했어요. 롤드컵은 8강에서 BLG에 0-3. 쇼메이커·스매쉬·씨맥 감독이 재계약했고 도란·카나비·딜라이트가 새로 왔어요.'},
+ kt:{n:'kt 롤스터',k:'kt',s:'KT',c:'#111',t:'#ff4545',bc:'#ff4545',coach:'스코어',w:15,l:11,r12:[13,5],ps:'플레이-인 통과 · 플레이오프 진출',note:'1~2라운드 13승 5패로 출발했지만 3~4라운드에서 2승 6패. 플레이-인에서 한진 브리온을 3-0으로 꺾고 플레이오프에 올랐어요. 비디디·퍼펙트가 남고 랩터·태윤·켈린이 합류했어요.'},
+ bro:{n:'한진 브리온',k:'브리온',s:'BRO',c:'#0a4d33',t:'#fff',bc:'#15835a',coach:'쏭',w:10,l:16,r12:[6,12],ps:'플레이-인 진출',note:'라이즈 그룹 1위(전체 6위). 플레이-인에서 kt와 BNK에 차례로 0-3으로 졌어요. 주전 5명이 모두 재계약했고 미드 세탭이 추가로 들어왔어요.'},
+ ns:{n:'농심 레드포스',k:'농심',s:'NS',c:'#b3121d',t:'#fff',coach:'댄디',w:10,l:16,r12:[5,13],ps:'플레이-인 진출 · KeSPA컵 준우승',note:'3~4라운드 5승 3패로 반등해 7위. 스토브리그에서 데프트·표식·안딜을 영입했어요.'},
+ bfx:{n:'BNK 피어엑스',k:'피어엑스',s:'BFX',c:'#e9b400',t:'#1a1400',coach:'래더',ink:'#1a1400',w:10,l:16,r12:[6,12],ps:'플레이오프 진출 · LCK컵 준우승',note:'LCK컵 결승에 올라 창단 첫 국제대회(퍼스트 스탠드)에 나갔어요. 정규시즌 8위에서 플레이-인을 뚫고 플레이오프까지 진출. 빅라를 뺀 네 자리가 바뀌었어요.'},
+ krx:{n:'키움 DRX',k:'DRX',s:'KRX',c:'#1f3fae',t:'#fff',coach:'헬퍼',w:7,l:19,r12:[5,13],ps:'',note:'정규시즌 9위. 12월 4일 10개 팀 중 가장 늦게 새 로스터를 공개했고, 주전 5명을 모두 바꿨어요. 2026 롤드컵 우승자 바이퍼가 합류했어요.'},
+ dns:{n:'DN 수퍼스',k:'DN',s:'DNS',c:'#12306b',t:'#8fd0ff',bc:'#2f7de1',coach:'꿍',w:6,l:20,r12:[1,17],ps:'KeSPA컵 우승 · 정규시즌 10위',note:'8월 KeSPA컵에서 농심을 3-0으로 꺾고 우승했어요. 1~2라운드는 1승 17패에 그쳤지만 3~4라운드에서는 5승 3패를 거뒀어요. 두두가 2028년까지 남고 커즈·유칼·블러핑이 합류했어요.'}
+};
+/* 올-LCK 팀: 포지션별 퍼스트·세컨드·써드 [이름, 당시 소속] */
+const AP26=[
+ ['탑',[['제우스','hle'],['기인','gen'],['시우','dk']]],
+ ['정글',[['카나비','hle'],['루시드','dk'],['캐니언','gen']]],
+ ['미드',[['쵸비','gen'],['제카','hle'],['쇼메이커','dk']]],
+ ['원딜',[['페이즈','t1'],['룰러','gen'],['구마유시','hle']]],
+ ['서포터',[['케리아','t1'],['딜라이트','hle'],['커리어','dk']]]];
+const APN=['퍼스트 팀','세컨드 팀','써드 팀'];
+const AW26={big:[['정규시즌 MVP','쵸비','gen','젠지의 정규시즌 1위'],['결승전 MVP','룰러','gen','결승 한화생명전 3-1']],
+ etc:[['LCK컵 MVP','캐니언','gen',''],['MSI 결승 MVP','제우스','hle','한화생명 MSI 우승'],['EWC 대회 MVP','스매쉬','dk','디플러스 기아 EWC 우승'],['KeSPA컵 결승 MVP','두두','dns','DN 수퍼스 우승'],['올해의 신인','스매쉬','dk',''],['올해의 감독','씨맥','dk','']]};
+const SER=[
+ {id:'fin',n:'LCK 결승',f:'5전 3선승',a:'gen',h:'hle',sa:3,sh:1,win:'우승',g:[{id:'fin1',d:'09.13',no:'결승',a:'gen',h:'hle',as:3,hs:1,park:'서울 KSPO돔',notes:['1세트를 내준 뒤 2~4세트를 내리 이겨 역전 우승','결승 MVP 룰러, 3세트 제리로 26분 승리','젠지 LCK 2연패, 통산 7번째 우승']}],x:['젠지는 8회 연속 LCK 결승에 올랐어요']},
+ {id:'semi',n:'결승 진출전',f:'5전 3선승',a:'hle',h:'t1',sa:3,sh:1,win:'결승 진출',g:[{id:'semi1',d:'09.12',no:'진출전',a:'hle',h:'t1',as:3,hs:1,park:'서울 KSPO돔',notes:['한화생명이 T1의 후반 캐리 조합을 억제하며 승리']}]},
+ {id:'pi',n:'플레이-인',f:'5전 3선승',g:[{id:'pi2',d:'08.27',no:'최종전',a:'bfx',h:'bro',as:3,hs:0,notes:['BNK 피어엑스가 마지막 플레이오프 자리를 차지']},{id:'pi1',d:'08.26',no:'승자전',a:'kt',h:'bro',as:3,hs:0,notes:['kt 롤스터 플레이오프 진출 확정']}]}];
+/* ---------- 대회별 데이터 (2026) ---------- */
+const g_=(id,d,no,a,as,hs,h,park,notes)=>({id,d,no,a,h,as,hs,park,notes});
+const C26=[
+ {id:'lck',n:'LCK',d:'4~9월',sub:'2027 시즌 4월 개막 예정',re:/LCK/},
+ {id:'cup',n:'LCK컵',d:'1.14 ~ 3.1',sub:'2027년 1월 개막 예정',next:'2027 LCK컵은 1월에 시작해 3월 초까지 열릴 예정이에요. 대진이 발표되면 여기에 자동으로 올라와요.',re:/LCK\s?컵/,
+  hero:['cup_f','젠지, 결승 3-0 완승으로 LCK컵 우승'],facts:[['젠지','우승'],['캐니언','대회 MVP'],['홍콩','첫 해외 결승']],mvp:['대회 MVP','캐니언','gen','정글 · 젠지'],
+  ros:['gen',['기인','캐니언','쵸비','룰러','듀로']],
+  place:[[1,'gen','우승 · 퍼스트 스탠드 진출'],[2,'bfx','준우승 · 퍼스트 스탠드 진출'],[3,'dk','결승 진출전'],[4,'t1','플레이오프 3라운드']],
+  extra:['그룹 배틀 · 바론 그룹',[['gen','5승 0패'],['t1','5승 0패'],['ns','2승 3패'],['dns','1승 4패'],['bro','0승 5패']]],
+  ser:[{n:'결승',f:'5전 3선승',g:[g_('cup_f','03.01','결승','gen',3,0,'bfx','홍콩 카이탁',['LCK컵 MVP 캐니언','두 팀 모두 퍼스트 스탠드 진출'])]},
+   {n:'결승 진출전',f:'5전 3선승',g:[g_('cup_s','02.28','','bfx',3,0,'dk','홍콩 카이탁',['피어엑스, 창단 첫 LCK 공식 대회 결승 진출'])]},
+   {n:'플레이오프',f:'5전 3선승',g:[g_('cup_4','02.22','패자조','dk',3,2,'t1','서울',['디플러스 기아, 0-2에서 세 세트를 내리 이긴 역전승']),g_('cup_3','02.21','승자조','gen',3,1,'bfx','서울'),g_('cup_2','','승자조','bfx',3,1,'t1'),g_('cup_1','','승자조','gen',3,1,'dk')]}],
+  news:[['02.28','피어엑스, 디플러스 기아 3-0으로 꺾고 LCK컵 결승 진출','https://v.daum.net/v/20260228195305482'],['02.22','디플러스 기아, T1에 0-2 뒤 3연승 역전','https://youthdaily.co.kr/mobile/article.html?no=213782']]},
+ {id:'fst',n:'퍼스트 스탠드',d:'3.16 ~ 3.22',sub:'2027년 3.16 ~ 3.22 · 중국',next:'2027 퍼스트 스탠드는 3월 16일부터 22일까지 중국에서 열릴 예정이에요(잠정).',re:/퍼스트\s?스탠드|FST/,full:1,
+  hero:['fst_f','BLG, G2를 꺾고 퍼스트 스탠드 첫 우승'],facts:[['BLG','우승'],['빈','결승 MVP'],['상파울루','개최지']],mvp:['결승 MVP','빈','blg','천쩌빈 · 탑 · BLG'],
+  place:[[1,'blg','우승'],[2,'g2','준우승'],['3-4','gen','4강'],['3-4','jdg','4강'],['5-6','lyon','그룹 스테이지'],['5-6','bfx','그룹 스테이지'],['7-8','loud','그룹 스테이지'],['7-8','tsw','그룹 스테이지']],
+  ser:[{n:'결승',f:'5전 3선승',g:[g_('fst_f','03.22','결승','blg',3,1,'g2','상파울루')]},
+   {n:'4강',f:'5전 3선승',g:[g_('fst_s2','03.21','','blg',3,0,'jdg'),g_('fst_s1','03.21','','g2',3,0,'gen')]},
+   {n:'A조',f:'5전 3선승',g:[g_('fst_a5','03.20','최종전','g2',3,0,'bfx'),g_('fst_a4','03.18','패자전','bfx',3,0,'tsw'),g_('fst_a3','03.18','승자전','blg',3,0,'g2'),g_('fst_a2','03.16','','g2',3,0,'tsw'),g_('fst_a1','03.16','','blg',3,2,'bfx')]},
+   {n:'B조',f:'5전 3선승',g:[g_('fst_b5','03.20','최종전','jdg',3,1,'lyon'),g_('fst_b4','03.19','패자전','jdg',3,0,'loud'),g_('fst_b3','03.19','승자전','gen',3,0,'lyon'),g_('fst_b2','03.17','','lyon',3,2,'loud'),g_('fst_b1','03.17','','gen',3,0,'jdg')]}],news:[]},
+ {id:'msi',n:'MSI',d:'6.28 ~ 7.12',sub:'2027년 6.28 ~ 7.12 · 발렌시아',next:'2027 MSI는 6월 28일부터 7월 12일까지 스페인 발렌시아에서 열릴 예정이에요(잠정).',re:/MSI|미드\s?시즌/,full:1,
+  hero:['msi_f','한화생명, 풀세트 끝에 창단 첫 MSI 우승'],facts:[['한화생명','우승'],['제우스','결승 MVP'],['대전','개최지']],mvp:['결승 MVP','제우스','hle','탑 · 한화생명'],
+  ros:['hle',['제우스','카나비','제카','구마유시','딜라이트']],
+  place:[[1,'hle','우승'],[2,'blg','준우승'],[3,'lyon','패자조 결승'],[4,'g2','패자조 3라운드'],['5-6','t1','패자조 2라운드'],['5-6','tsw','패자조 2라운드'],['7-8','fur','패자조 1라운드'],['7-8','tes','패자조 1라운드'],[9,'tl','플레이-인'],[10,'kc','플레이-인'],[11,'dcg','플레이-인']],
+  ser:[{n:'결승',f:'5전 3선승',g:[g_('msi_f','07.12','결승','hle',3,2,'blg','대전컨벤션센터',['1-2로 몰린 뒤 4·5세트를 이겨 역전 우승','결승 직행전 1-3 패배를 갚았어요','결승 MVP 제우스'])]},
+   {n:'승자조',f:'5전 3선승',g:[g_('msi_u7','07.09','결승행','blg',3,1,'hle'),g_('msi_u6','07.06','2라운드','blg',3,0,'lyon'),g_('msi_u5','07.05','2라운드','hle',3,0,'g2'),g_('msi_u4','07.04','1라운드','blg',3,2,'t1'),g_('msi_u3','07.04','1라운드','lyon',3,0,'fur'),g_('msi_u2','07.03','1라운드','g2',3,2,'tes'),g_('msi_u1','07.03','1라운드','hle',3,0,'tsw')]},
+   {n:'패자조',f:'5전 3선승',g:[g_('msi_l6','07.11','결승행','hle',3,2,'lyon'),g_('msi_l5','07.10','3라운드','lyon',3,0,'g2'),g_('msi_l4','07.08','2라운드','g2',3,1,'t1'),g_('msi_l3','07.08','2라운드','lyon',3,0,'tsw'),g_('msi_l2','07.06','1라운드','t1',3,0,'fur'),g_('msi_l1','07.05','1라운드','tsw',3,1,'tes')]},
+   {n:'플레이-인',f:'5전 3선승',g:[g_('msi_p6','07.01','최종전','t1',3,0,'tl'),g_('msi_p5','06.30','','tl',3,0,'kc'),g_('msi_p4','06.29','','tl',3,0,'dcg'),g_('msi_p3','06.29','','t1',3,0,'kc'),g_('msi_p2','06.28','','kc',3,0,'dcg'),g_('msi_p1','06.28','','t1',3,0,'tl')]}],
+  news:[['07.12','한화생명, BLG 꺾고 창단 첫 MSI 우승','https://sports.khan.co.kr/article/202607122106003/'],['07.12','한 번 지고 두 번 뒤집은 한화생명, MSI 제패','https://www.xportsnews.com/article/2171639'],['07.09','BLG, 한화생명 3-1로 꺾고 결승 직행','https://www.sportsseoul.com/news/read/1621627']]},
+ {id:'ewc',n:'EWC',d:'7월 · 파리',sub:'e스포츠 월드컵 · 2027년 7~8월',next:'2027 e스포츠 월드컵은 7~8월에 열릴 예정이에요(잠정). 이 대회는 자동 업데이트가 안 돼서 끝난 뒤 따로 정리해야 해요.',re:/EWC|e스포츠 월드컵/i,
+  hero:['ewc_f','디플러스 기아, 6년 만의 메이저 국제대회 우승'],facts:[['디플러스','우승'],['스매쉬','대회 MVP'],['8.1','스매쉬 KDA']],mvp:['대회 MVP','스매쉬','dk','원딜 · 대회 KDA 8.1'],
+  place:[[1,'dk','우승'],[2,'kc','준우승'],[3,'gen','3·4위전 승리'],[4,'t1','4강'],['5-8','hle','8강'],['5-8','blg','8강'],['5-8','jdg','8강'],['5-8','al','8강']],
+  ser:[{n:'결승',f:'5전 3선승',g:[g_('ewc_f','07.19','결승','dk',3,0,'kc','파리 포르트 드 베르사유',['그룹 패자조까지 내려갔다가 올라온 우승','LCK 팀의 EWC 3년 연속 우승'])]},
+   {n:'3·4위전',f:'3전 2선승',g:[g_('ewc_3','07.19','','gen',2,1,'t1')]},
+   {n:'4강',f:'3전 2선승',g:[g_('ewc_s2','07.18','','dk',2,1,'gen'),g_('ewc_s1','07.18','','kc',2,1,'t1',null,['T1이 1세트를 이겼지만 KC가 역전'])]},
+   {n:'8강',f:'3전 2선승',x:['젠지는 JDG를, KC는 AL을 꺾고 4강에 올랐어요'],g:[g_('ewc_q2','07.17','','dk',2,1,'blg'),g_('ewc_q1','07.17','','t1',2,0,'hle')]}],
+  news:[['07.20','디플러스 기아, EWC 우승…6년 만에 국제대회 정상','https://www.khgames.co.kr/news/articleView.html?idxno=306506'],['07.19','디플러스 기아, 젠지 꺾고 EWC 결승 진출','https://www.dailian.co.kr/news/view/1668365'],['07.18','T1, KC에 역전패','https://www.topstarnews.net/news/articleView.html?idxno=16138777']]},
+ {id:'kespa',n:'KeSPA컵',d:'7.20 ~ 8.18',sub:'2026 대회 종료',next:'다음 KeSPA컵 일정은 아직 확인하지 못했어요. 이 대회는 자동 업데이트가 안 돼요.',re:/케스파|KeSPA/i,
+  hero:['ksp_f','DN 수퍼스, 농심을 3-0으로 꺾고 우승'],facts:[['DN','우승'],['두두','결승 MVP'],['대전','결승 장소']],mvp:['결승 MVP','두두','dns','탑 · DN 수퍼스'],
+  place:[[1,'dns','우승'],[2,'ns','준우승'],[3,'t1','4강'],['-','hle','8강']],
+  ser:[{n:'결승',f:'5전 3선승',g:[g_('ksp_f','08.18','결승','dns',3,0,'ns','대전이스포츠경기장',['2세트는 약 5,600골드 차이를 뒤집은 역전승'])]},{n:'결선',f:'5전 3선승',g:[g_('ksp_s','','4강','dns',3,1,'t1'),g_('ksp_q','','8강','dns',3,0,'hle')]}],
+  news:[['08.18','DN 수퍼스, 2026 KeSPA컵 우승','https://www.inven.co.kr/webzine/news/?news=319652']]},
+ {id:'ag',n:'아시안게임',d:'9.30 ~ 10.2',sub:'아이치·나고야 2026 종료',next:'아시안게임은 4년마다 열리는 대회라 2027년에는 없어요.',re:/아시안게임|국가대표/,
+  hero:['ag_f','대한민국, 한 세트도 내주지 않고 2회 연속 금메달'],facts:[['금메달','대한민국'],['무실세트','전승 우승'],['2연패','항저우에 이어']],
+  ros:['kor',['제우스','캐니언','제카','구마유시','케리아','페이커']],
+  place:[[1,'kor','금메달'],[2,'tpe','은메달'],['3-4','vie','동메달'],['3-4','ksa','동메달']],
+  ser:[{n:'결승',f:'5전 3선승',g:[g_('ag_f','10.02','결승','kor',3,0,'tpe','아이치 스카이 엑스포',['1·2세트 모두 역전승','제우스·캐니언·제카·구마유시·케리아 선발 출전'])]},{n:'준결승',f:'3전 2선승',x:['한국은 조별리그에서 대만·인도·홍콩을 모두 꺾고 B조 1위로 올라왔어요'],g:[g_('ag_s2','10.01','','kor',2,0,'ksa'),g_('ag_s1','10.01','','tpe',2,0,'vie')]}],
+  news:[['10.02','대한민국 LoL, 결승도 3-0 무패 금메달','https://www.inven.co.kr/webzine/news/?news=321744'],['10.01','한국, 준결승서 사우디 완파','https://www.newspim.com/news/view/20261001001169']]},
+ {id:'wor',n:'롤드컵',d:'10.16 ~ 11.15',sub:'2026 월드 챔피언십 종료',next:'2027 롤드컵 일정은 아직 확인하지 못했어요. 대진이 나오면 여기에 자동으로 올라와요.',re:/롤드컵|월즈|월드 챔피언십|Worlds/i,
+  hero:['wf','BLG, LCK 네 팀을 모두 꺾고 창단 첫 우승'],facts:[['BLG','우승'],['나이트','결승 MVP'],['젠지','준우승']],mvp:['결승 MVP','나이트','blg','줘딩 · 미드 · BLG'],
+  place:[[1,'blg','우승'],[2,'gen','준우승'],['3-4','t1','4강'],['3-4','ig','4강'],['5-8','dk','8강'],['5-8','kc','8강'],['5-8','lyon','8강'],['5-8','tes','8강'],['-','hle','스위스 스테이지 2승 3패']],
+  ser:[{n:'결승',f:'5전 3선승',g:[g_('wf','11.15','결승','blg',3,1,'gen','뉴욕 바클레이스 센터',['젠지가 1세트를 이겼지만 BLG가 세 세트를 연달아 가져갔어요','결승 MVP 나이트'])]},
+   {n:'4강',f:'5전 3선승',g:[g_('wo_s2','11.09','','blg',3,1,'t1','미국 앨런'),g_('wo_s1','11.08','','gen',3,0,'ig','미국 앨런')]},
+   {n:'8강',f:'5전 3선승',g:[g_('wo_q4','11.07','','t1',3,1,'kc','미국 앨런',['T1, 6년 연속 4강 진출']),g_('wo_q3','11.06','','blg',3,0,'dk','미국 앨런'),g_('wo_q2','11.05','','gen',3,0,'lyon','미국 앨런',['젠지, 3년 연속 4강 진출']),g_('wo_q1','11.04','','ig',3,1,'tes','미국 앨런')]},
+   {n:'스위스 스테이지',f:'주요 경기',x:['젠지·디플러스 기아는 3승 0패, T1은 3승 1패로 8강에 올랐어요'],g:[g_('wo_w2','','5라운드','blg',2,0,'hle'),g_('wo_w1','','3라운드','gen',2,1,'lyon')]}],
+  news:[['11.15','BLG, 젠지 3-1로 꺾고 롤드컵 우승','https://www.inven.co.kr/webzine/news/?news=323389'],['11.09','T1 4강 탈락…BLG가 결승행','https://news.jkn.co.kr/post/1102772'],['11.07','T1, KC 꺾고 4강…모두 한중전','https://www.jnilbo.com/news/articleView.html?idxno=90000080437'],['11.05','젠지, 라이언 3-0 꺾고 3년 연속 4강','https://www.kukinews.com/article/view/kuk202611050010']]}];
+/* ---------- 2025 시즌 데이터 (위키백과·언론 보도 기준) ---------- */
+const C25=[
+ {id:'lck',n:'LCK',d:'4.2 ~ 9.28',hero:['l25_f','젠지, 정규시즌 29승 1패에 이어 LCK 우승'],facts:[['29승 1패','젠지 정규시즌'],['룰러','결승 MVP'],['인천','결승 장소']],
+  ser:[{n:'결승',f:'5전 3선승',g:[g_('l25_f','09.28','결승','gen',3,1,'hle','인천 인스파이어 아레나',['단일 시즌제로 바뀐 첫해의 우승팀'])]},
+   {n:'결승 진출전',f:'5전 3선승',g:[g_('l25_s','09.27','','gen',3,0,'kt','인천 인스파이어 아레나',['2라운드에서 졌던 kt에 설욕'])]},
+   {n:'플레이오프',f:'5전 3선승',g:[g_('l25_6','09.21','패자조','gen',3,2,'t1','서울 LCK 아레나',['5세트 쵸비의 벡스가 승부를 갈랐어요']),g_('l25_5','09.20','승자조','hle',3,0,'kt','서울 LCK 아레나',['한화생명 결승 직행']),g_('l25_4','09.14','2라운드','hle',3,0,'t1','서울 LCK 아레나'),g_('l25_3','09.13','2라운드','kt',3,2,'gen','서울 LCK 아레나',['kt, 29승 1패의 젠지를 꺾은 이변']),g_('l25_1','09.10','1라운드','t1',3,2,'dk','서울 LCK 아레나')]}],
+  news:[['12.19','비디디, 2025 LCK 어워드 올해의 선수','http://www.osen.co.kr/article/G1112715872'],['09.27','젠지, kt 3-0 완파하고 LCK 결승 진출','https://v.daum.net/v/3lMBkuUloo'],['09.21','젠지, T1과 풀세트 끝에 결승 진출전으로','https://www.inven.co.kr/webzine/news/?news=309764&site=lol_main'],['09.15','kt·한화생명, 젠지·T1 잡고 승자전 진출','https://www.ddaily.co.kr/page/view/2025091518300649325'],['09.04','젠지 주전 5명 전원 올 LCK 퍼스트 팀, 쵸비 MVP','https://www.dailian.co.kr/news/view/1544613']]},
+ {id:'cup',n:'LCK컵',d:'1.15 ~ 2.23',re:/LCK\s?컵/,hero:['c25_f','한화생명, 풀세트 끝에 첫 LCK컵 우승'],facts:[['한화생명','우승'],['제우스','대회 MVP'],['첫 대회','2025년 신설']],mvp:['대회 MVP','제우스','hle','탑 · 한화생명'],ros:['hle',['제우스','피넛','제카','바이퍼','딜라이트']],
+  place:[[1,'hle','우승 · 퍼스트 스탠드 진출'],[2,'gen','준우승'],[3,'dk','결승 진출전'],[4,'ns','플레이오프 3라운드']],
+  extra:['그룹 배틀 성적',[['dk','장로 5승 0패'],['t1','바론 4승 1패'],['hle','바론 3승 2패'],['gen','장로 3승 2패'],['kt','장로 3승 2패'],['krx','장로 3승 2패'],['ns','장로 2승 3패'],['bro','바론 1승 4패'],['dns','바론 1승 4패'],['bfx','바론 0승 5패']]],
+  ser:[{n:'결승',f:'5전 3선승',g:[g_('c25_f','02.23','결승','hle',3,2,'gen',null,['LCK컵 MVP 제우스'])]},{n:'플레이오프',f:'5전 3선승',x:['디플러스 기아는 그룹 배틀을 전승으로 마쳤어요','젠지는 패자조를 뚫고 결승에 올랐어요'],g:[g_('c25_3','02.19','승자조','hle',3,2,'dk','서울 LCK 아레나',['한화생명 결승 직행'])]}],
+  news:[['02.19','한화생명, 디플러스 기아 3-2로 꺾고 LCK컵 결승','https://v.daum.net/v/20250219224404310'],['02.17','디플러스 기아·한화생명 결승 직행전 진출','https://sports.khan.co.kr/article/202502171129003']]},
+ {id:'fst',n:'퍼스트 스탠드',d:'3.10 ~ 3.16',re:/퍼스트\s?스탠드|FST/,full:1,hero:['f25_f','한화생명, 전승으로 초대 퍼스트 스탠드 우승'],facts:[['한화생명','우승'],['제카','결승 MVP'],['서울','개최지']],mvp:['결승 MVP','제카','hle','미드 · 한화생명'],ros:['hle',['제우스','피넛','제카','바이퍼','딜라이트']],
+  place:[[1,'hle','우승'],[2,'kc','준우승'],['3-4','cfo','4강'],['3-4','tes','4강'],[5,'tl','라운드 로빈']],
+  ser:[{n:'결승',f:'5전 3선승',g:[g_('f25_f','03.16','결승','hle',3,1,'kc','서울 롤파크',['이 대회를 한 경기도 지지 않고 마쳤어요'])]},{n:'4강',f:'5전 3선승',g:[g_('f25_s2','03.15','','hle',3,0,'tes'),g_('f25_s1','03.15','','kc',3,2,'cfo')]},
+   {n:'라운드 로빈',f:'3전 2선승',g:[g_('f25_10','03.14','','hle',2,1,'tl'),g_('f25_9','03.14','','cfo',2,0,'tes'),g_('f25_8','03.13','','hle',2,1,'kc'),g_('f25_7','03.13','','cfo',2,0,'tl'),g_('f25_6','03.12','','kc',2,0,'tes'),g_('f25_5','03.12','','hle',2,0,'cfo'),g_('f25_4','03.11','','tes',2,0,'tl'),g_('f25_3','03.11','','cfo',2,0,'kc'),g_('f25_2','03.10','','hle',2,0,'tes'),g_('f25_1','03.10','','tl',2,1,'kc')]}],news:[]},
+ {id:'msi',n:'MSI',d:'6.28 ~ 7.13',re:/MSI|미드\s?시즌/,full:1,hero:['m25_f','젠지, T1과의 풀세트 끝에 MSI 2연패'],facts:[['젠지','우승'],['쵸비','결승 MVP'],['밴쿠버','개최지']],mvp:['결승 MVP','쵸비','gen','미드 · 젠지'],ros:['gen',['기인','캐니언','쵸비','룰러','듀로']],
+  place:[[1,'gen','우승'],[2,'t1','준우승'],[3,'al','패자조 결승'],[4,'blg','패자조 3라운드'],['5-6','fly','패자조 2라운드'],['5-6','cfo','패자조 2라운드'],['7-8','mkoi','패자조'],['7-8','g2','패자조'],[9,'gam','플레이-인'],[10,'fur','플레이-인']],
+  ser:[{n:'결승',f:'5전 3선승',g:[g_('m25_f','07.13','결승','gen',3,2,'t1','밴쿠버 퍼시픽 콜리세움',['LCK 팀끼리 만난 결승','결승 MVP 쵸비'])]},
+   {n:'승자조',f:'5전 3선승',g:[g_('m25_u7','07.10','결승행','gen',3,2,'t1'),g_('m25_u6','07.06','2라운드','t1',3,0,'blg'),g_('m25_u5','07.05','2라운드','gen',3,2,'al'),g_('m25_u4','07.04','1라운드','t1',3,2,'cfo'),g_('m25_u3','07.04','1라운드','blg',3,1,'mkoi'),g_('m25_u2','07.03','1라운드','al',3,1,'fly'),g_('m25_u1','07.02','1라운드','gen',3,1,'g2')]},
+   {n:'패자조',f:'5전 3선승',g:[g_('m25_l6','07.12','결승행','t1',3,2,'al'),g_('m25_l5','07.11','3라운드','al',3,0,'blg'),g_('m25_l4','07.09','2라운드','blg',3,2,'fly'),g_('m25_l3','07.08','2라운드','al',3,1,'cfo'),g_('m25_l2','07.06','1라운드','cfo',3,1,'mkoi'),g_('m25_l1','07.05','1라운드','fly',3,0,'g2')]},
+   {n:'플레이-인',f:'5전 3선승',g:[g_('m25_p5','06.30','최종전','g2',3,2,'gam'),g_('m25_p4','06.29','','blg',3,0,'g2'),g_('m25_p3','06.29','','gam',3,2,'fur'),g_('m25_p2','06.28','','blg',3,0,'gam'),g_('m25_p1','06.28','','g2',3,2,'fur')]}],news:[]},
+ {id:'ewc',n:'EWC',d:'7.16 ~ 7.20 · 리야드',re:/EWC|e스포츠 월드컵/i,hero:['e25_f','젠지, MSI에 이어 EWC까지 우승'],facts:[['젠지','우승'],['기인','대회 MVP'],['리야드','개최지']],mvp:['대회 MVP','기인','gen','탑 · 젠지'],ros:['gen',['기인','캐니언','쵸비','룰러','듀로']],
+  place:[[1,'gen','우승'],[2,'al','준우승'],[3,'t1','3·4위전 승리'],[4,'g2','4강'],['5-8','hle','8강'],['5-8','blg','8강'],['5-8','mkoi','8강'],['5-8','fly','8강']],
+  ser:[{n:'결승',f:'5전 3선승',g:[g_('e25_f','07.20','결승','gen',3,2,'al','리야드')]},{n:'3·4위전',f:'3전 2선승',g:[g_('e25_3','07.20','','t1',2,0,'g2')]},{n:'4강',f:'3전 2선승',g:[g_('e25_s2','07.19','','gen',2,1,'g2'),g_('e25_s1','07.19','','al',2,0,'t1')]},
+   {n:'8강',f:'3전 2선승',x:['T1은 모비스타 KOI를, G2는 BLG를 꺾고 4강에 올랐어요'],g:[g_('e25_q2','07.18','','gen',2,0,'fly'),g_('e25_q1','07.17','','al',2,1,'hle')]}],
+  news:[['07.19','젠지, G2 무너뜨리고 EWC 결승 진출','https://www.gamevu.co.kr/news/articleView.html?idxno=50215'],['07.19','T1, AL에 0-2로 패배하며 4강 탈락','https://www.inven.co.kr/webzine/news/?news=307663&site=lol']]},
+ {id:'wor',n:'롤드컵',d:'10.14 ~ 11.9',re:/롤드컵|월즈|월드 챔피언십/i,hero:['w25_f','T1, 사상 첫 롤드컵 3연속 우승'],facts:[['T1','우승'],['구마유시','결승 MVP'],['kt','준우승']],mvp:['결승 MVP','구마유시','t1','원딜 · T1'],ros:['t1',['도란','오너','페이커','구마유시','케리아']],
+  place:[[1,'t1','우승'],[2,'kt','준우승'],['3-4','gen','4강'],['3-4','tes','4강'],['5-8','hle','8강'],['5-8','al','8강'],['5-8','g2','8강'],['5-8','cfo','8강'],['9-11','blg','스위스'],['9-11','fly','스위스'],['9-11','mkoi','스위스'],['12-14','tsw','스위스'],['12-14','100t','스위스'],['12-14','vks','스위스'],['15-16','fnc','스위스'],['15-16','psg','스위스'],[17,'ig','플레이-인']],
+  ser:[{n:'결승',f:'5전 3선승',g:[g_('w25_f','11.09','결승','t1',3,2,'kt','중국 청두',['1-2로 몰린 뒤 두 세트를 내리 이겨 역전','LCK 팀끼리 만난 결승','결승 MVP 구마유시'])]},
+   {n:'4강',f:'5전 3선승',g:[g_('w25_s2','11.02','','t1',3,0,'tes','중국 상하이'),g_('w25_s1','11.01','','kt',3,1,'gen','중국 상하이')]},
+   {n:'8강',f:'5전 3선승',g:[g_('w25_q4','10.31','','t1',3,2,'al','중국 상하이'),g_('w25_q3','10.30','','tes',3,1,'g2','중국 상하이'),g_('w25_q2','10.29','','kt',3,0,'cfo','중국 상하이'),g_('w25_q1','10.28','','gen',3,1,'hle','중국 상하이')]},
+   {n:'스위스 · LCK 팀 경기',f:'단판 · 3전 2선승',x:['kt 3승 0패, 젠지·한화생명 3승 1패, T1 3승 2패로 모두 8강에 올랐어요'],g:[g_('w25_16','10.25','5라운드','t1',2,0,'mkoi'),g_('w25_15','10.24','4라운드','t1',2,0,'100t'),g_('w25_14','10.23','4라운드','gen',2,0,'tes'),g_('w25_13','10.22','4라운드','hle',2,0,'cfo'),g_('w25_12','10.18','3라운드','gen',1,0,'t1'),g_('w25_11','10.18','3라운드','hle',1,0,'100t'),g_('w25_10','10.17','3라운드','kt',2,0,'tes'),g_('w25_9','10.16','2라운드','cfo',1,0,'t1'),g_('w25_8','10.16','2라운드','kt',1,0,'tsw'),g_('w25_7','10.16','2라운드','hle',1,0,'psg'),g_('w25_6','10.16','2라운드','al',1,0,'gen'),g_('w25_5','10.15','1라운드','t1',1,0,'fly'),g_('w25_4','10.15','1라운드','kt',1,0,'mkoi'),g_('w25_3','10.15','1라운드','al',1,0,'hle'),g_('w25_2','10.15','1라운드','gen',1,0,'psg')]},
+   {n:'플레이-인',f:'5전 3선승',g:[g_('w25_1','10.14','','t1',3,1,'ig','중국 베이징')]}],news:[]},
+ {id:'kespa',n:'KeSPA컵',d:'12.6 ~ 12.14',re:/케스파|KeSPA/i,hero:['k25_f','T1, 창단 첫 KeSPA컵 우승'],facts:[['T1','우승'],['페이즈','결승 MVP'],['서울','결승 장소']],mvp:['결승 MVP','페이즈','t1','원딜 · T1'],ros:['t1',['도란','오너','페이커','페이즈','케리아']],
+  place:[[1,'t1','우승'],[2,'hle','준우승'],[3,'dk','패자조 결승'],[4,'ns','4강']],
+  ser:[{n:'결승',f:'5전 3선승',g:[g_('k25_f','12.14','결승','t1',3,2,'hle','서울 상암 SOOP 콜로세움',['2-0에서 동점을 허용한 뒤 5세트 완승','페이즈가 이적하고 처음 치른 대회에서 MVP'])]},{n:'결선',f:'패자조 결승',x:['한화생명은 디플러스 기아를 꺾고 결승에 직행했어요'],g:[g_('k25_s','','패자조','t1',3,2,'dk',null,['0-2에서 세 세트를 내리 이긴 역전승'])]}],
+  news:[['12.15','T1, 창단 첫 KeSPA컵 우승…한화생명 3-2 제압','https://zdnet.co.kr/view/?no=20251215150227'],['12.14','페이즈 합류 후 첫 우승, T1 KeSPA컵 정상','https://www.kmib.co.kr/article/view.asp?arcid=0029112962']]}];
+const S25={gen:[29,1,18,0,'LCK · MSI · EWC 우승 · 롤드컵 4강','정규시즌 30경기에서 단 한 번만 졌어요. 1~2라운드는 18전 전승. 주전 5명이 모두 올-LCK 퍼스트 팀에 뽑혔고 MSI와 EWC까지 우승했어요.'],
+ hle:[20,10,14,4,'LCK컵 · 퍼스트 스탠드 우승 · LCK 준우승','시즌 첫 두 대회인 LCK컵과 퍼스트 스탠드를 연달아 우승했어요. LCK 결승에선 젠지에 1-3, 롤드컵은 8강.'],
+ t1:[20,10,11,7,'롤드컵 우승 · KeSPA컵 우승 · MSI 준우승','플레이-인부터 시작한 롤드컵에서 우승해 사상 첫 3연속 우승을 이뤘어요. 12월 KeSPA컵도 처음 들어 올렸어요.'],
+ kt:[14,16,10,8,'롤드컵 준우승 · LCK 결승 진출전','플레이오프에서 젠지를 3-2로 꺾는 이변을 일으켰고, 창단 첫 롤드컵 결승에 올랐어요. 비디디는 올해의 선수로 뽑혔어요.'],
+ ns:[10,20,10,8,'정규시즌 5위 · KeSPA컵 4강','1~2라운드를 10승 8패로 마쳤지만 레전드 그룹에서 한 경기도 이기지 못했어요.'],
+ dk:[19,11,10,8,'플레이오프 진출 · LCK컵 결승 진출전','라이즈 그룹 1위. 플레이오프 1라운드에서 T1에 2-3으로 졌어요.'],
+ bfx:[14,16,6,12,'라이즈 그룹 2위','3~5라운드 8승 4패로 올라섰어요. 디아블이 올해의 신인으로 뽑혔어요.'],
+ bro:[11,19,5,13,'라이즈 그룹 3위','당시 팀 이름은 OK저축은행 브리온이에요.'],
+ krx:[9,21,5,13,'라이즈 그룹 4위','당시 팀 이름은 DRX예요.'],
+ dns:[4,26,1,17,'라이즈 그룹 5위','당시 팀 이름은 DN 프릭스예요.']};
+const AP25=[['탑',[['기인','gen'],['도란','t1'],['제우스','hle']]],['정글',[['캐니언','gen'],['오너','t1'],['피넛','hle']]],['미드',[['쵸비','gen'],['비디디','kt'],['페이커','t1']]],['원딜',[['룰러','gen'],['바이퍼','hle'],['구마유시','t1']]],['서포터',[['듀로','gen'],['케리아','t1'],['딜라이트','hle']]]];
+const AW25={big:[['정규시즌 MVP','쵸비','gen','POM 포인트 1,400점'],['올해의 선수','비디디','kt','12월 LCK 어워드'],['결승전 MVP','룰러','gen','결승 한화생명전 3-1']],
+ etc:[['LCK컵 MVP','제우스','hle',''],['퍼스트 스탠드 MVP','제카','hle',''],['MSI 결승 MVP','쵸비','gen',''],['EWC 대회 MVP','기인','gen',''],['롤드컵 결승 MVP','구마유시','t1',''],['KeSPA컵 결승 MVP','페이즈','t1',''],['올해의 신인','디아블','bfx',''],['올해의 감독','김정수','gen','']]};
+/* ---------- 연도별 묶음 ---------- */
+Object.assign(C26[0],{hero:['fin1','젠지, 1세트 패배 뒤 3연승으로 LCK 2연패'],facts:[['19승 7패','젠지 정규시즌'],['7회','통산 LCK 우승'],['8회 연속','LCK 결승 진출']],ser:SER,news:[],next:'2027 LCK는 4월에 시작해 9월까지 이어질 예정이에요(잠정).'});
+C25.forEach(c=>c.re=c.re||/LCK/);
+const D27={lck:'4~9월 · 잠정',cup:'1월 개막 예정',fst:'3.16 ~ 3.22 · 잠정',msi:'6.28 ~ 7.12 · 잠정',ewc:'7~8월 · 잠정',kespa:'일정 미정',wor:'일정 미정'};
+const C27=C26.filter(c=>D27[c.id]).map(c=>({id:c.id,n:c.n,re:c.re,next:c.next,d:D27[c.id],ser:[],news:[],place:[]}));
+const SYEAR=(()=>{const k=new Date(Date.now()+9*3600e3),m=k.getUTCMonth(),d=k.getUTCDate();return m===11||(m===10&&d>=20)?k.getUTCFullYear()+1:k.getUTCFullYear()})();
+const STAT={2026:{},2025:{}};
+for(const k in T){const t=T[k];STAT[2026][k]={n:t.n,w:t.w,l:t.l,r12:t.r12,ps:t.ps,note:t.note,champ:t.champ}}
+for(const k in S25){const [w,l,a,b,ps,note]=S25[k];STAT[2025][k]={n:{bro:'OK저축은행 브리온',krx:'DRX',dns:'DN 프릭스'}[k]||T[k].n,w,l,r12:[a,b],ps,note,champ:k==='gen'?1:0}}
+const SETS={2025:{comps:C25,ap:AP25,aw:AW25,rd:'3~5라운드',n:30},2026:{comps:C26,ap:AP26,aw:AW26,rd:'3~4라운드',n:26}};
+const FUT={comps:C27,ap:[],aw:{big:[],etc:[]},rd:'',n:0,empty:1};
+const setOf=y=>SETS[y]||FUT;
+const GAMES={};for(const y in SETS)SETS[y].comps.forEach(c=>c.ser.forEach(s=>s.g.forEach(g=>GAMES[g.id]={...g,ser:s,comp:c,y:+y})));
+const YEARS=[SYEAR,SYEAR-1,SYEAR-2];
+let YR=SETS[SYEAR-1]?SYEAR-1:SYEAR,yrPicked=false,COMPS=setOf(YR).comps,AP=setOf(YR).ap,AW=setOf(YR).aw;
+const cy=()=>YR===SYEAR; /* 지금 시즌(자동 업데이트되는 해)인지 */
+const CP=id=>COMPS.find(c=>c.id===id)||COMPS[0];
+let CMP='lck';try{CMP=CP(localStorage.getItem('lck-comp')).id}catch(e){}
+const ofC=g=>(g.comp||'lck')===CMP;
+/* 해외 팀 · 국가대표 */
+const X={blg:['빌리빌리 게이밍','BLG','#1590c4','LPL · 중국'],tes:['탑 e스포츠','TES','#d9532c','LPL · 중국'],jdg:['징동 게이밍','JDG','#b3202a','LPL · 중국'],ig:['인빅터스 게이밍','IG','#3a3a3a','LPL · 중국'],al:['애니원즈 레전드','AL','#a3172e','LPL · 중국'],g2:['G2 e스포츠','G2','#4a4a4a','LEC · 유럽'],kc:['카르민 코프','KC','#1746a2','LEC · 유럽'],lyon:['라이언','LYON','#8a6a1f','LCS · 북미'],tl:['팀 리퀴드','TL','#0c2a5b','LCS · 북미'],tsw:['시크릿 웨일즈','TSW','#0f6d86','LCP · 아시아태평양'],dcg:['딥 크로스 게이밍','DCG','#5a3aa5','LCP · 아시아태평양'],fur:['퓨리아','FUR','#2b2b2b','CBLOL · 브라질'],loud:['라우드','LOUD','#148a3a','CBLOL · 브라질'],cfo:['CTBC 플라잉 오이스터','CFO','#d08a00','LCP · 아시아태평양'],mkoi:['모비스타 KOI','MKOI','#5b2bb0','LEC · 유럽'],fly:['플라이퀘스트','FLY','#1f7a3d','LTA · 미주'],gam:['GAM e스포츠','GAM','#a88a1c','LCP · 아시아태평양'],'100t':['100 씨브즈','100T','#c22026','LTA · 미주'],vks:['비보 키드 스타즈','VKS','#5a2d91','LTA · 미주'],fnc:['프나틱','FNC','#e05a00','LEC · 유럽'],psg:['PSG 탈론','PSG','#14264f','LCP · 아시아태평양'],kor:['대한민국','KOR','#1f4fa8','국가대표'],tpe:['대만','TPE','#c0392b','국가대표'],vie:['베트남','VIE','#b7221f','국가대표'],ksa:['사우디아라비아','KSA','#12693a','국가대표']};
+for(const k in X){const [n,s,c,r]=X[k];X[k]={n,k:/^[A-Z0-9]+$/.test(s)&&r!=='국가대표'?s:n.replace('아라비아',''),s,c,t:'#fff',r}}
+const TT=k=>T[k]||X[k];
+const addTeams=o=>{for(const k in o||{})if(!TT(k))X[k]={n:esc(o[k].n),k:esc(o[k].s),s:esc(o[k].s).slice(0,4),c:'#4b5563',t:'#fff',r:''}};
+/* 2027 일정 틀 (잠정 — 날짜가 공식 발표되면 실제 일정으로 바뀜) */
+const CAL=[['1 ~ 3월','LCK컵','개막일 발표 전 · 10개 팀, 두 그룹'],['3.16 ~ 3.22','퍼스트 스탠드','중국'],['4~6월','LCK 1~2라운드',''],['6.28 ~ 7.12','MSI','스페인 발렌시아'],['7~8월','e스포츠 월드컵','사우디아라비아 리야드'],['8~9월','LCK 3~5라운드 · 플레이오프','']];
+const SI='https://www.insight.co.kr/news/582783',SJ='https://jjang.gg/stove-league';
+/* 팀, 이름, 영문 ID, 본명, 포지션, 태그, 계약, 2026 기록, 이야기, 이적 */
+const PLR=[
+['gen','시우','Siwoo','전시우','탑','이적','2027.11','올-LCK 써드 팀','디플러스 기아에서 젠지로 옮긴 탑 라이너. 한화생명으로 떠난 기인의 자리를 맡아요.',['디플러스 기아 → 젠지']],
+['gen','샤벨','Sharvel','김단우','정글','이적,신예','2027.11','','디플러스 기아 유스와 챌린저스를 거쳐 2026년 DN 수퍼스 1군을 경험한 정글러. 캐니언의 후임이에요.',['디플러스 기아 유스·챌린저스','DN 수퍼스 → 젠지']],
+['gen','쵸비','Chovy','정지훈','미드','','2027.11','정규시즌 MVP · 올-LCK 퍼스트 팀','2022년부터 젠지의 미드를 지키고 있는 선수. 2026 정규시즌 MVP를 받았고 새 시즌에도 룰러와 함께 팀의 중심을 맡아요.',[],'https://en.wikipedia.org/wiki/Chovy_(gamer)'],
+['gen','룰러','Ruler','박재혁','원딜','','2027.11','결승 MVP · 올-LCK 세컨드 팀','LCK 결승 3세트에서 제리로 26분 승리를 이끌며 결승 MVP에 뽑혔어요.',[],'https://www.hankyung.com/article/202609143651i'],
+['gen','클라우드','Cloud','문현호','서포터','이적,신예','2027.11','','T1 e스포츠 아카데미 출신 서포터. 듀로가 떠난 자리에 들어왔어요.',['T1 e스포츠 아카데미 → 젠지']],
+['hle','기인','Kiin','김기인','탑','이적','2027.11','올-LCK 세컨드 팀','젠지의 LCK 우승을 함께한 탑 라이너. 캐니언과 나란히 한화생명으로 옮겼어요.',['젠지 → 한화생명']],
+['hle','캐니언','Canyon','김건부','정글','이적','2027.11','LCK컵 MVP · 올-LCK 써드 팀','젠지의 LCK컵 우승 때 MVP를 받은 정글러. 기인과 함께 한화생명 유니폼을 입어요.',['젠지 → 한화생명']],
+['hle','제카','Zeka','김건우','미드','','2027.11','올-LCK 세컨드 팀 · MSI 우승','한화생명의 MSI 우승 멤버. 제우스와 함께 3대 국제대회를 모두 우승한 첫 선수가 됐어요.',[],'https://en.wikipedia.org/wiki/2026_Mid-Season_Invitational'],
+['hle','구마유시','Gumayusi','이민형','원딜','','2027.11','올-LCK 써드 팀 · MSI 우승','T1에서 롤드컵을 세 번 우승하고 2026년 한화생명으로 옮긴 원거리 딜러. 첫해 MSI 정상에 올랐어요.',['2018~2025 T1','2026 한화생명 합류'],'https://en.wikipedia.org/wiki/Gumayusi'],
+['hle','커리어','Career','오형석','서포터','이적','2027.11','올-LCK 써드 팀 · EWC 우승','디플러스 기아의 EWC 우승을 함께한 서포터. 딜라이트가 떠난 자리에 들어왔어요.',['디플러스 기아 → 한화생명'],'https://www.g-enews.com/article/ICT/2026/07/202607201256487703c5fa75ef86_1'],
+['t1','제우스','Zeus','최우제','탑','이적','2029.11','MSI 결승 MVP · 올-LCK 퍼스트 팀','2024년 말 팀을 떠났다가 2년 만에 친정으로 돌아온 탑 라이너. 11월 25일 로스터 발표 행사에서 3년 계약이 공개됐어요.',['T1 → 한화생명 (2024년 말)','한화생명 → T1 복귀 (2026.11.25 · 3년)'],'https://www.khgames.co.kr/news/articleView.html?idxno=310726'],
+['t1','오너','Oner','문현준','정글','','2028.11','','2021년부터 T1 1군에서 뛰고 있는 정글러예요.',['2020 T1 아카데미','2021~ T1'],'https://en.wikipedia.org/wiki/Oner_(gamer)'],
+['t1','페이커','Faker','이상혁','미드','','2029.11','','T1의 상징인 미드 라이너. 계약이 2029년 11월까지예요.',[]],
+['t1','페이즈','Peyz','김수환','원딜','','2028.11','올-LCK 퍼스트 팀','2026 올-LCK 퍼스트 팀 원거리 딜러. T1은 페이즈를 키워 후반을 노리는 운영을 즐겨 썼어요.',[],'https://www.gamevu.co.kr/news/articleView.html?idxno=60786'],
+['t1','케리아','Keria','류민석','서포터','','2029.11','올-LCK 퍼스트 팀','2021년부터 T1에서 뛰는 서포터. 롤드컵을 세 번 우승했어요.',['2020 DRX','2021~ T1'],'https://en.wikipedia.org/wiki/Keria_(gamer)'],
+['dk','도란','Doran','최현준','탑','이적','','','T1과 계약을 마치고 디플러스 기아로 온 탑 라이너예요.',['T1 → 디플러스 기아']],
+['dk','카나비','Kanavi','서진혁','정글','이적','','올-LCK 퍼스트 팀 · MSI 우승','2026년 한화생명에서 올-LCK 퍼스트 팀에 뽑힌 정글러. 딜라이트와 함께 디플러스 기아로 옮겼어요.',['한화생명 → 디플러스 기아']],
+['dk','쇼메이커','ShowMaker','허수','미드','재계약','2027.11','올-LCK 써드 팀','11월 19일 스매쉬, 씨맥 감독과 함께 2027년까지 재계약했어요.',['2026.11.19 재계약 (2027 시즌까지)'],'https://www.ggilbo.com/news/articleView.html?idxno=1194938'],
+['dk','스매쉬','Smash','신금재','원딜','재계약','2027.11','EWC MVP · 올해의 신인','EWC 우승을 이끌며 대회 MVP에 뽑혔어요(대회 KDA 8.1). 11월 19일 재계약하고 디플러스 기아에 남았어요.',['2026.11.19 재계약 (2027 시즌까지)'],'https://www.ggilbo.com/news/articleView.html?idxno=1194938'],
+['dk','딜라이트','Delight','유환중','서포터','이적','','올-LCK 세컨드 팀 · MSI 우승','한화생명의 MSI 우승을 함께한 서포터. 카나비와 나란히 팀을 옮겼어요.',['한화생명 → 디플러스 기아']],
+['kt','퍼펙트','PerfecT','이승민','탑','재계약','2028.11','','10월에 계약을 연장하고 kt에 남은 탑 라이너예요.',['2026.10 계약 연장'],'https://www.ggilbo.com/news/articleView.html?idxno=1194938'],
+['kt','랩터','Raptor','전어진','정글','이적','2027.11','','커즈와 결별한 kt가 11월 19일 영입한 정글러예요.',['2026.11.19 kt 합류'],'https://www.ggilbo.com/news/articleView.html?idxno=1194938'],
+['kt','비디디','Bdd','곽보성','미드','재계약','2028.11','','10월에 계약을 연장한 kt의 중심 미드 라이너예요.',['2026.10 계약 연장'],'https://www.ggilbo.com/news/articleView.html?idxno=1194938'],
+['kt','태윤','Taeyoon','김태윤','원딜','이적','2027.11','','새 시즌 kt의 원거리 딜러를 맡아요.',['2027 kt 합류']],
+['kt','켈린','Kellin','김형규','서포터','이적','2028.11','','11월 20일 합류가 발표된 서포터예요.',['2026.11.20 kt 합류'],'https://www.ggilbo.com/news/articleView.html?idxno=1194938'],
+['bro','캐스팅','Casting','신민제','탑','재계약','2027.11','','주전 5명 전원 재계약의 한 명인 탑 라이너예요.',['2027 시즌 재계약']],
+['bro','기드온','GIDEON','김민성','정글','재계약','2027.11','','라이즈 그룹 1위를 함께한 브리온의 정글러예요.',['2027 시즌 재계약']],
+['bro','로머','Roamer','조우진','미드','재계약','2027.11','','브리온의 미드 라이너. 새로 온 세탭과 한 자리를 나눠 맡을 수 있어요.',['2027 시즌 재계약']],
+['bro','세탭','SeTab','송경진','미드','이적','2027.11','','2004년생 미드 라이너. 2025년 LPL TT 게이밍, 2026년 농심 레드포스 챌린저스에서 뛰었어요.',['2025 TT 게이밍 (LPL)','2026 농심 레드포스 챌린저스','2027 브리온 합류']],
+['bro','테디','Teddy','박진성','원딜','재계약','2027.11','','브리온에 남은 베테랑 원거리 딜러예요.',['2027 시즌 재계약']],
+['bro','남궁','Namgung','남궁성훈','서포터','재계약','2027.11','','주전 5명 전원 재계약의 한 명인 서포터예요.',['2027 시즌 재계약']],
+['ns','킹겐','Kingen','황성훈','탑','재계약','2028.11','','농심에 남은 탑 라이너예요.',['재계약 (2028년까지)']],
+['ns','표식','Pyosik','홍창현','정글','이적','2027.11','','새 시즌 농심의 정글을 맡아요. 데프트와 함께 합류했어요.',['2027 농심 합류']],
+['ns','칼릭스','Calix','선현빈','미드','재계약','2028.11','','농심에 남은 미드 라이너. 스카웃이 떠난 뒤 주전을 맡아요.',['재계약 (2028년까지)']],
+['ns','데프트','Deft','김혁규','원딜','이적','2027.11','','LCK로 돌아온 원거리 딜러. 새 시즌 LCK 최고령 선수예요.',['2027 LCK 복귀 · 농심 합류']],
+['ns','안딜','Andil','문관빈','서포터','이적','2027.11','','데프트와 바텀 호흡을 맞출 새 서포터예요.',['2027 농심 합류']],
+['bfx','타나토스','Thanatos','박승규','탑','이적','2028.11','','클리어가 북미 숍파이 리벨리언으로 떠난 자리에 들어온 탑 라이너예요.',['2027 피어엑스 합류']],
+['bfx','빈센조','Vincenzo','하승민','정글','이적','2028.11','','새 시즌 피어엑스의 정글을 맡아요.',['2027 피어엑스 합류']],
+['bfx','빅라','VicLa','이대광','미드','재계약','2027.11','','주전 중 유일하게 남은 미드 라이너예요.',['2027 시즌 재계약']],
+['bfx','노아','Noah','오현택','원딜','이적','2027.11','','새 시즌 피어엑스의 원거리 딜러예요.',['2027 피어엑스 합류']],
+['bfx','퀀텀','Quantum','손정환','서포터','이적,신예','2027.11','','DN 수퍼스 챌린저스에서 올라온 서포터예요.',['DN 수퍼스 챌린저스 → 피어엑스 (2026.12.03)']],
+['krx','해태','Haetae','심수현','탑','이적,신예','','','T1 2군에서 키움 DRX로 옮긴 탑 라이너예요.',['T1 2군 → 키움 DRX (2026.12.04)']],
+['krx','루시드','Lucid','최용혁','정글','이적','2027.11','올-LCK 세컨드 팀','디플러스 기아에서 올-LCK 세컨드 팀에 뽑힌 정글러예요.',['디플러스 기아 → 키움 DRX (2026.12.04)']],
+['krx','스카웃','Scout','이예찬','미드','이적','2027.11','','농심에서 키움 DRX로 옮긴 미드 라이너예요.',['농심 → 키움 DRX (2026.12.04)']],
+['krx','바이퍼','Viper','박도현','원딜','이적','2027.11','롤드컵 우승 (BLG)','BLG에서 2026 롤드컵 우승을 차지하고 LCK로 돌아온 원거리 딜러예요.',['BLG → 키움 DRX (2026.12.04)']],
+['krx','듀로','Duro','주민규','서포터','이적','','LCK 우승 (젠지)','젠지의 LCK 우승 서포터. 바이퍼와 새 바텀 듀오를 이뤄요.',['젠지 → 키움 DRX (2026.12.04)']],
+['dns','두두','DuDu','이동주','탑','재계약','2028.11','','2년 재계약으로 2028년까지 DN에 남는 탑 라이너예요.',['2년 재계약 (2028년까지)']],
+['dns','커즈','Cuzz','문우찬','정글','이적','2027.11','','kt와 결별하고 DN 유니폼을 입은 정글러예요.',['kt → DN 수퍼스']],
+['dns','유칼','Ucal','손우현','미드','이적','2028.11','','새 시즌 DN의 미드를 맡아요.',['2027 DN 수퍼스 합류']],
+['dns','덕담','deokdam','서대길','원딜','','2027.11','','DN의 원거리 딜러예요.',[]],
+['dns','블러핑','Bluffing','박규용','서포터','이적,신예','2028.11','','한화생명 2군 출신의 신인 서포터예요.',['한화생명 2군 → DN 수퍼스']]];
+const NEWS=[
+ ['12.05','T1, 바르셀로나 레드불 이벤트 매치에서 유럽 팀 상대로 2승','https://www.marieclairekorea.com/celebrity/2026/12/t1-2/'],
+ ['12.04','키움 DRX, 바이퍼·스카웃·루시드·듀로·해태로 새 로스터 공개',SI],
+ ['12.03','BNK 피어엑스, 서포터 퀀텀 영입',SJ],
+ ['12.02','젠지, 듀크 코치 영입 · 노바 코치 재계약','https://esports.op.gg/lck/offseason?hl=ko_KR'],
+ ['11.28','LCK 강호들 새 로스터 확정 · 한화생명은 기인·캐니언 동시 영입','https://www.sisajournal-e.com/news/articleView.html?idxno=425369'],
+ ['11.25','제우스, 2년 만에 T1 복귀 · 3년 계약','https://www.dailysportshankook.co.kr/news/articleView.html?idxno=435993'],
+ ['11.21','T1, 꼬마·톰 감독, 마타 코치와 결별','https://www.ggilbo.com/news/articleView.html?idxno=1194938'],
+ ['11.20','kt, 서포터 켈린 영입','https://www.ggilbo.com/news/articleView.html?idxno=1194938'],
+ ['11.19','디플러스 기아, 쇼메이커·스매쉬·씨맥 감독 재계약','https://www.ggilbo.com/news/articleView.html?idxno=1194938'],
+ ['11.19','kt, 정글러 랩터 영입','https://www.ggilbo.com/news/articleView.html?idxno=1194938'],
+ ['11.15','롤드컵 결승: BLG가 젠지를 3-1로 꺾고 우승, 결승 MVP 나이트','https://www.inven.co.kr/webzine/news/?news=323389'],
+ ['09.13','젠지, 한화생명 3-1로 꺾고 LCK 2연패','https://sports.khan.co.kr/article/202609131832003']];
+
+const PL=PLR.map((r,i)=>({id:i,t:r[0],n:r[1],en:r[2],rn:r[3],pos:r[4],tags:r[5]?r[5].split(','):[],until:r[6],st:r[7],story:r[8],mv:r[9],src:r[10]||SI}));
+const POS=['탑','정글','미드','원딜','서포터'];
+const PAB={'탑':'TOP','정글':'JGL','미드':'MID','원딜':'ADC','서포터':'SUP'};
+const TAGC={'이적':'mv','재계약':'fa','신예':'rk'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const host=u=>{try{return new URL(u).hostname.replace(/^(www|m|v|sports)\./,'')}catch(e){return '기사'}};
+const pct=t=>t.w+t.l?t.w/(t.w+t.l):0;
+function jersey(p){const t=T[p.t],c=t.bc||t.c,ink=t.ink||(t.bc?'#fff':t.t);
+ return `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22 7l-12 6-6 15 9 4 3-6v31h32V26l3 6 9-4-6-15-12-6c-2 4-5 6-10 6s-8-2-10-6z" fill="${c}" stroke="rgba(255,255,255,.3)" stroke-width="1.2"/><path d="M22 7c2 4 5 6 10 6s8-2 10-6" fill="none" stroke="${ink}" stroke-width="2.4"/><text x="32" y="40" text-anchor="middle" font-size="15" font-weight="800" fill="${ink}" font-family="Noto Sans KR,sans-serif">${p.n.slice(0,1)}</text><text x="32" y="53" text-anchor="middle" font-size="9" font-weight="700" fill="${ink}" opacity=".85" font-family="sans-serif">${PAB[p.pos]||''}</text></svg>`}
+const chips=p=>p.tags.length?`<span class="chips">${p.tags.map(g=>`<span class="chip ${TAGC[g]||''}">${g}</span>`).join('')}</span>`:'';
+const plRow=(p,team)=>`<button class="lrow" data-pl="${p.id}"><span class="av">${jersey(p)}</span><span class="nm">${p.n} <span class="sub2">${p.en}</span><small>${team?T[p.t].k+' · ':''}${p.pos}${p.st?` · ${p.st}`:''}</small>${chips(p)}</span><span class="chev">›</span></button>`;
+const pidOf=n=>{const p=PL.find(p=>p.n===n);return p?p.id:null};
+let ORDER=Object.keys(T),TOP=T.gen,LIVE_ST='';
+/* 고른 연도의 팀 성적을 화면 데이터에 채움 */
+function loadYear(){const S=setOf(YR);COMPS=S.comps;AP=S.ap;AW=S.aw;LIVE_ST='';
+ const st=STAT[YR];ORDER=Object.keys(st||STAT[2026]);
+ for(const k in T)Object.assign(T[k],st?st[k]:{n:STAT[2026][k].n,w:0,l:0,r12:[0,0],ps:'',note:'',champ:0,sd:0});
+ TOP=T[ORDER[0]];if(cy())applyStandings();
+ if(!COMPS.some(c=>c.id===CMP))CMP='lck'}
+const gb=t=>((TOP.w-t.w)+(t.l-TOP.l))/2;
+const f3=x=>x>=1?'1.000':x.toFixed(3).replace(/^0/,'');
+const Q=['var(--acc)','var(--acc)','var(--acc)','var(--acc)','#f59e0b','#f59e0b','#f59e0b','#f59e0b'];
+const bd=(k,c='')=>`<span class="bd ${c}" style="--tc:${TT(k).c};--tt:${TT(k).t}">${TT(k).s}</span>`;
+const STAR='<svg viewBox="0 0 24 24"><path class="star" d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
+const CUP='<svg class="cup" viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 5H4a3 3 0 0 0 3.5 4M17 5h3a3 3 0 0 1-3.5 4M12 13v4M8 21h8M9 17h6"/></svg>';
+let fol=[];try{fol=JSON.parse(localStorage.getItem('lck-fol')||'[]')}catch(e){}
+const saveFol=()=>{try{localStorage.setItem('lck-fol',JSON.stringify(fol))}catch(e){}};
+const V=document.getElementById('v');
+
+/* ---------- 경기 ---------- */
+function mrow(g){const aw=g.as>g.hs;return `<button class="mrow" data-game="${g.id}">
+ <span class="md">${g.d?g.d+'<br>':''}${g.no||''}</span>
+ <span class="tm r ${aw?'win':'los'}">${TT(g.a).k}${bd(g.a)}</span>
+ <span class="sc"><span class="${aw?'':'lo'}">${g.as}</span> - <span class="${aw?'lo':''}">${g.hs}</span></span>
+ <span class="tm ${aw?'los':'win'}">${bd(g.h)}${TT(g.h).k}</span></button>`}
+function calCard(){return `<section class="card"><div class="ch">${SYEAR} 시즌 일정<small>잠정</small></div>${CAL.map(([d,n,s])=>`<div class="lrow cal"><span class="md">${d}</span><span class="nm">${n}${s?`<small>${s}</small>`:''}</span></div>`).join('')}<div class="xnote">정확한 날짜가 발표되면 이 자리에 실제 대진이 자동으로 올라와요</div></section>`}
+const noData=t=>`<section class="card"><div class="empty"><b>${YR} ${CP(CMP).n}</b><br>${t}</div></section>`;
+/* 자동 업데이트되는 해: 오늘 경기 · 예정 · 지난 결과만 */
+function vNow(){const c=CP(CMP),lv=LIVE&&(LIVE.games||[]).some(ofC),up=upList().length,t=todayStr(),old=(SCHED||[]).filter(g=>ofC(g)&&g.state==='종료'&&g.date<t),ds=[...new Set(old.map(g=>g.date))].reverse().slice(0,5);
+ if(!lv&&!up&&!old.length)return noData('아직 경기가 없어요.')+(CMP==='lck'&&YR===2027?calCard():c.next?`<section class="card"><div class="ch">예정<small>${c.d}</small></div><div class="lvempty">${c.next}</div></section>`:'');
+ return `${lv?liveCard():''}${upcomingCard()}${ds.length?`<section class="card"><div class="ch">지난 경기</div>${ds.map(d=>`<div class="ser">${dLabel(d)}</div>${old.filter(g=>g.date===d).map(liveRow).join('')}`).join('')}<button class="morebtn" data-sched="">${YR} 전체 일정 보기 <span class="chev">›</span></button></section>`:''}`}
+function vMatches(){if(setOf(YR).empty)return vNow();
+ const c=CP(CMP),g=GAMES[c.hero[0]],w=g.as>g.hs;
+ return `<section class="card"><button class="hero" data-game="${g.id}" style="width:100%;background:linear-gradient(160deg,color-mix(in srgb,${TT(w?g.a:g.h).bc||TT(w?g.a:g.h).c} 34%,var(--card)),var(--card) 62%)">
+  <div class="hero-top"><span>${YR} ${c.n} 결승</span><span>${g.d}${g.park?' · '+g.park:''}</span></div>
+  <div class="hrow"><div class="ht">${bd(g.a,'lgb')}${TT(g.a).k}</div><div><div class="hs"><span class="${w?'':'lo'}">${g.as}</span><i>:</i><span class="${w?'lo':''}">${g.hs}</span></div><span class="ft">경기 종료</span></div><div class="ht">${bd(g.h,'lgb')}${TT(g.h).k}</div></div>
+  <p class="hnote">${c.hero[1]}</p></button><div class="facts">${c.facts.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div></section>
+ ${c.ser.slice(1).map(rowG).join('')}
+ <p class="disc">한국 날짜와 현지 날짜가 하루 다를 수 있어요. 경기를 누르면 상세 내용이 열려요.</p>`}
+
+/* ---------- 소식 ---------- */
+let KN=null,SN=null;
+for(const [f,set] of [['lck-news',v=>KN=v],['stove-news',v=>SN=v]])
+ fetch(`data/${f}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.items){set(j.items);if(cur==='news')V.innerHTML=VIEWS[cur]()}}).catch(()=>{});
+const nwords=t=>new Set((t.match(/[가-힣A-Za-z0-9]{2,}/g)||[]).filter(w=>!['LCK','LoL','롤','계약','영입','재계약','오피셜','공식'].includes(w)));
+const nsame=(a,b)=>{const A=nwords(a),B=nwords(b);if(!A.size||!B.size)return false;let n=0;A.forEach(w=>{if(B.has(w))n++});return n/Math.min(A.size,B.size)>=.5};
+function stoveList(){const now=NEWS.map(([d,m,u])=>({d:'2026-'+d.replace('.','-'),t:m,u}));
+ const auto=(SN||[]).filter(a=>!now.some(c=>nsame(a.t,c.t)));
+ return [...auto,...now].sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0).slice(0,30)}
+const nrow=n=>`<a class="nrow" href="${esc(n.u)}" target="_blank" rel="noopener"><span class="md">${n.d.slice(5).replace('-','.')}</span><span>${esc(n.t)}</span></a>`;
+const yIn=x=>x.d.slice(0,4)===String(YR);
+function vNews(){if(CMP!=='lck'||YR!==2026)return cNews();const k=(KN||[]).filter(yIn);return `<section class="card"><div class="ch">이적 · 계약 소식<small>자동 업데이트</small></div>${stoveList().filter(yIn).map(nrow).join('')}</section>${k.length?`<section class="card"><div class="ch">LCK 소식<small>자동 업데이트</small></div>${k.slice(0,15).map(nrow).join('')}</section>`:''}
+ <p class="disc">소식을 누르면 기사가 새 창으로 열려요.</p>`}
+
+/* ---------- 순위 ---------- */
+let rdTab='all';
+const rdRec=(t,r)=>r==='r12'?{w:t.r12[0],l:t.r12[1]}:r==='r34'?{w:t.w-t.r12[0],l:t.l-t.r12[1]}:t;
+function vTable(){if(CMP!=='lck')return cTable();if(setOf(YR).empty&&!LIVE_ST)return noData('아직 순위가 없어요. 첫 경기가 끝나면 자동으로 채워져요.');const Y=setOf(YR);
+ const live=!!LIVE_ST,rd=live?'all':rdTab,rec=k=>rdRec(T[k],rd);
+ const seg=live?'':`<div class="seg" role="group" aria-label="라운드">${[['all','전체'],['r12','1~2라운드'],['r34',Y.rd]].map(([v,l])=>`<button data-rd="${v}" aria-pressed="${rd===v}">${l}</button>`).join('')}</div>`;
+ const row=(k,i,top)=>{const t=T[k],r=rec(k),g=((top.w-r.w)+(r.l-top.l))/2;return `<tr class="tap" data-team="${k}"><td class="rk" style="--q:${rd==='all'&&!live?Q[i]||'transparent':'transparent'}">${i+1}</td>
+  <td><span class="tn">${bd(k)}${t.k}${t.champ&&!live?CUP:''}</span></td><td class="hm">${r.w+r.l}</td><td>${r.w}</td><td>${r.l}</td>${live?`<td>${t.sd>0?'+':''}${t.sd||0}</td>`:''}<td><b>${f3(pct(r))}</b></td><td>${i?g.toFixed(1):'-'}</td></tr>`};
+ const tbl=(ks,h,s)=>{const l=rd==='all'?ks:[...ks].sort((a,b)=>rec(b).w-rec(a).w||ORDER.indexOf(a)-ORDER.indexOf(b)),top=rec(l[0]);
+  return `<section class="card"><div class="ch">${h}<small>${s}</small></div>${rd==='all'&&!live?'<div class="legend"><span><i style="background:var(--acc)"></i>플레이오프 직행</span><span><i style="background:#f59e0b"></i>플레이-인</span></div>':''}
+  <table><thead><tr><th>#</th><th>팀</th><th class="hm">경기</th><th>승</th><th>패</th>${live?'<th>득실</th>':''}<th>승률</th><th>차</th></tr></thead><tbody>${l.map((k,i)=>row(k,i,top)).join('')}</tbody></table></section>`};
+ const body=rd==='r34'?tbl(ORDER.slice(0,5),'레전드 그룹','이 구간 성적만')+tbl(ORDER.slice(5),'라이즈 그룹','이 구간 성적만'):tbl(ORDER,live?esc(LIVE.standings.lck.stage||'정규시즌')+' 순위':rd==='r12'?'1~2라운드 순위':'정규시즌 최종 순위',live?LIVE_ST+' 기준':rd==='r12'?'18경기':Y.n+'경기');
+ const max=pct(TOP)||1;
+ return `${seg}${body}
+ <section class="card"><div class="ch">승률 한눈에 보기</div><div class="bars">
+ ${ORDER.map(k=>`<div class="brow"><span>${T[k].k}</span><div class="btrack"><div style="width:${pct(T[k])/max*100}%;background:${T[k].bc||T[k].c}"></div></div><b>${f3(pct(T[k]))}</b></div>`).join('')}
+ </div></section><p class="disc">팀을 누르면 상세 정보가 열려요. ${YR===2025?'레전드 그룹 5팀이 먼저, 라이즈 그룹 5팀이 그다음이에요.':'승패가 같은 팀은 최종 순위대로 적었어요.'}</p>`}
+
+/* ---------- 기록 ---------- */
+let statTab='pos',plF='all',plQ='';
+const plFilt=()=>{const q=plQ.trim().toLowerCase();return PL.filter(p=>(plF==='all'||p.pos===plF||p.tags.includes(plF))&&(!q||[p.n,p.en,p.rn,T[p.t].k,T[p.t].n,T[p.t].s].some(x=>x.toLowerCase().includes(q))))};
+const plList=l=>l.length?l.map(p=>plRow(p,true)).join(''):'<div class="empty">찾는 선수가 없어요.</div>';
+let LEAD=null;
+fetch('data/leaders.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.comps){LEAD=j;if(cur==='stats')V.innerHTML=VIEWS[cur]()}}).catch(()=>{});
+function findPl(team,n){const q=String(n||'').toLowerCase();return PL.find(p=>(p.n===n||p.en.toLowerCase()===q)&&p.t===team)||PL.find(p=>p.n===n||p.en.toLowerCase()===q)}
+const findPlayer=(team,n)=>{const p=findPl(team,n);return p?`data-pl="${p.id}"`:''};
+const pname=(team,n)=>{const p=findPl(team,n);return p?p.n:esc(n)};
+const lrow=(o,first)=>`<button class="lrow ${first?'':'ru'}" ${findPlayer(o.t,o.n)||(T[o.t]?`data-team="${o.t}"`:'')}><span class="lrk">${o.r}</span>${o.t?bd(o.t):'<span class="bd">-</span>'}<span class="nm">${pname(o.t,o.n)}<small>${esc(o.s||(o.t?TT(o.t).n:''))}</small></span><span class="v">${esc(o.v)}</span></button>`;
+const leadHtml=L=>`<div class="grid">${Object.entries(L.items).map(([k,l])=>`<section class="card"><div class="ch">${esc(k)}<small>TOP 5</small></div>${l.filter(o=>TT(o.t)).map((o,i)=>lrow(o,i===0)).join('')}</section>`).join('')}</div><p class="disc">${esc(L.label||'')} 세트별 기록을 모아 계산했어요.</p>`;
+function vStats(){const fut=setOf(YR).empty,intl=CMP!=='lck'&&!fut;if(fut&&statTab!=='pl')statTab='num';const seg=`<div class="seg" role="group" aria-label="기록 구분">${(fut?[['num','개인 기록'],['pl','선수 찾기']]:intl?[['pos','대회 기록'],['pl','선수 찾기']]:[['pos','포지션'],['aw','수상'],['pl','선수 찾기']]).map(([v,l])=>`<button data-st="${v}" aria-pressed="${statTab===v}">${l}</button>`).join('')}</div>`;
+ if(intl&&statTab!=='pl')return seg+cStats();
+ if(statTab==='num'){const L=LEAD&&LEAD.season===YR&&LEAD.comps[CMP];return seg+(L?leadHtml(L):noData('아직 기록이 없어요.<br>경기가 끝나면 KDA·킬·어시스트·분당 CS 순위가 쌓여요.'))}
+ if(statTab==='aw'){const row=(lab,n,k,ex)=>{const id=pidOf(n);const p=id!==null?PL[id]:null;return `<button class="lrow" ${p?`data-pl="${id}"`:`data-team="${k}"`}>${p?`<span class="av">${jersey({...p,t:k})}</span>`:bd(k,'lgb')}<span class="nm">${n}<small>${lab} · ${T[k].k}${ex?' · '+ex:''}</small></span><span class="chev">›</span></button>`};
+  return `${seg}<div class="grid">${AW.big.map(([h,n,k,ex])=>`<section class="card"><div class="ch">${h}</div><button class="lrow" data-pl="${pidOf(n)}"><span class="av">${jersey({...PL[pidOf(n)],t:k})}</span><span class="nm" style="font-size:18px">${n}<small>${T[k].n} · ${ex}</small></span><span class="chev">›</span></button></section>`).join('')}</div>
+  <section class="card" style="margin-top:12px"><div class="ch">그 밖의 수상<small>수상 당시 소속</small></div>${AW.etc.map(a=>row(...a)).join('')}</section>
+  <p class="disc">${YR} 시즌 기준이에요(위키백과·언론 보도). 선수를 누르면 프로필이 열려요.</p>`}
+ if(statTab==='pl'){const l=plFilt();return `${seg}<input class="srch" id="plq" type="search" aria-label="선수 검색" placeholder="선수나 팀 이름으로 검색" value="${esc(plQ)}" autocomplete="off">
+  <div class="fchips" role="group" aria-label="필터">${[['all','전체'],...POS.map(p=>[p,p]),['이적','이적생'],['신예','신예']].map(([v,l])=>`<button data-plf="${v}" aria-pressed="${plF===v}">${l}</button>`).join('')}</div>
+  <section class="card"><div class="ch">선수<small id="plc">${l.length}명</small></div><div id="pll">${plList(l)}</div></section>
+  <p class="disc">10개 팀의 2027 시즌 주요 선수 ${PL.length}명이에요.</p>`}
+ return `${seg}<div class="grid">${AP.map(([pos,l])=>`<section class="card"><div class="ch">${pos}<small>올-LCK 팀</small></div>${l.map(([n,k],i)=>{return `<button class="lrow ${i?'ru':''}" ${pidOf(n)!==null?`data-pl="${pidOf(n)}"`:`data-team="${k}"`}><span class="lrk">${i+1}</span>${bd(k)}<span class="nm">${n}<small>${T[k].n}</small></span><span class="v apv">${APN[i]}</span></button>`}).join('')}</section>`).join('')}</div><p class="disc">${YR} 시즌 포지션별 최고 선수 1~3위예요. 팀은 ${YR}년 소속이고, 선수를 누르면 2027년 팀을 볼 수 있어요.</p>`}
+
+/* ---------- 팔로잉 ---------- */
+function folSched(k){if(!SCHED)return '';const t=todayStr(),l=SCHED.filter(g=>(g.away===k||g.home===k)&&g.date>=t&&g.state==='예정').slice(0,4);if(!l.length)return '';
+ const m=+l[0].date.slice(5,7);
+ return `<div class="fsh">다가오는 경기</div>${l.map(g=>{const o=g.home===k?g.away:g.home,d=g.date;
+  return `<button class="frow" data-up="${esc(g.id)}"><span class="md">${+d.slice(5,7)}.${+d.slice(8,10)} (${dLabel(d).slice(-2,-1)})<br>${g.time}</span><span class="fo">vs ${bd(o)}<b>${TT(o).k}</b><small>${CP(g.comp).n}${g.bo?' · Bo'+g.bo:''}</small></span><span class="chev">›</span></button>`}).join('')}
+ <button class="morebtn" data-sched="${m}|${k}">${T[k].k} 전체 일정 보기 <span class="chev">›</span></button>`}
+const NTFY='lcklive-7hq2vm4xke';
+/* 앱 알림 (아이폰 홈 화면 앱 · Cloudflare 알림 서버) */
+let PUSH='',pushOn=false,pushBusy=false;try{pushOn=localStorage.getItem('lck-push')==='1'}catch(e){}
+fetch('data/push.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.url&&j.url.replace(/\/$/,'')!==PUSH){PUSH=j.url.replace(/\/$/,'');if(cur==='following')V.innerHTML=VIEWS[cur]()}pushSync()}).catch(()=>{});
+const pushOK=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window&&location.protocol==='https:';
+const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const u8=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+const setPushOn=v=>{pushOn=v;try{localStorage.setItem('lck-push',v?'1':'0')}catch(e){}};
+const pushPost=(path,body)=>fetch(PUSH+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+async function pushEnable(){if(pushBusy||!PUSH)return;pushBusy=true;const rr=()=>{pushBusy=false;if(cur==='following')V.innerHTML=VIEWS[cur]()};
+ try{const perm=await Notification.requestPermission();if(perm!=='granted'){rr();return}
+  const reg=await navigator.serviceWorker.ready;const key=(await (await fetch(PUSH+'/vapid')).json()).key;
+  let s=await reg.pushManager.getSubscription();if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(key)});
+  const r=await pushPost('/subscribe',{sub:s.toJSON(),topics:['news',...fol],hello:true});if(!r.ok)throw 0;setPushOn(true)}
+ catch(e){alert('알림을 켜지 못했어요. 잠시 뒤 다시 눌러 주세요.')}rr()}
+async function pushDisable(){if(pushBusy)return;pushBusy=true;try{const reg=await navigator.serviceWorker.ready;const s=await reg.pushManager.getSubscription();
+ if(s){if(PUSH)await pushPost('/unsubscribe',{sub:{endpoint:s.endpoint}}).catch(()=>{});await s.unsubscribe()}}catch(e){}setPushOn(false);pushBusy=false;if(cur==='following')V.innerHTML=VIEWS[cur]()}
+async function pushSync(){if(!pushOn||!PUSH||!pushOK())return;try{const reg=await navigator.serviceWorker.ready;const s=await reg.pushManager.getSubscription();
+ if(!s||Notification.permission!=='granted'){setPushOn(false);return}await pushPost('/subscribe',{sub:s.toJSON(),topics:['news',...fol]})}catch(e){}}
+function pushBlock(mine){if(!PUSH)return '';const teams=mine.length?mine.map(k=>T[k].k).join('·')+' 경기':'팔로잉한 팀 경기';
+ let act;if(!pushOK())act=`<div class="ln sub">${isIOS()&&!standalone()?'홈 화면에 추가한 LCK 라이브 앱에서 열면 켤 수 있어요. (iOS 16.4 이상)':'이 브라우저에서는 앱 알림을 쓸 수 없어요.'}</div>`;
+ else if(Notification.permission==='denied')act=`<div class="ln sub">알림이 막혀 있어요. 아이폰 설정 › 알림 › LCK 라이브에서 허용해 주세요.</div>`;
+ else act='';
+ const btn=pushOK()&&Notification.permission!=='denied'?`<button class="pbtn ${pushOn?'on':''}" data-push="${pushOn?'off':'on'}">${pushBusy?'잠시만요…':pushOn?'알림 끄기':'알림 켜기'}</button>`:'';
+ return `<div class="nch"><span class="nm">LCK 라이브 앱 알림<small>이적·계약 소식 · LCK 소식 · ${teams} (시작·종료)</small></span>${btn}</div>${act}`}
+let notiOpen=false;try{notiOpen=localStorage.getItem('lck-noti-open')==='1'}catch(e){}
+function notiCard(mine){const ks=mine.length?mine:[];
+ const head=`<button class="ch chb" data-noti aria-expanded="${notiOpen}">휴대폰 알림<small>${pushOn?'<b class="onb">켜짐</b>':''}<span class="tw ${notiOpen?'op':''}">›</span></small></button>`;
+ if(!notiOpen)return `<section class="card">${head}</section>`;const row=(lab,ch,b='')=>`<div class="nch">${b}<span class="nm">${lab}<small>${ch}</small></span><button class="cpy" data-copy="${ch}">복사</button></div>`;
+ return `<section class="card">${head}
+  ${pushBlock(mine)}
+  <div class="ln${PUSH?' sub':''}">${PUSH?'또는 ':''}ntfy 앱에서 + 를 누르고 아래 채널 이름을 붙여 넣으면 알림이 와요.</div>
+  ${row('새 소식 <span class="nsub">이적·계약 · LCK</span>',NTFY+'-news')}
+  ${ks.map(k=>row(`${T[k].k} 경기 <span class="nsub">시작 · 종료</span>`,NTFY+'-'+k,bd(k))).join('')}
+  ${ks.length?'':'<div class="ln sub">팀을 팔로우하면 그 팀 경기 알림 채널도 여기 나와요.</div>'}</section>`}
+function vFollow(){
+ const mine=ORDER.filter(k=>fol.includes(k));
+ return `${mine.length?mine.map(k=>{const t=T[k],i=ORDER.indexOf(k);return `<section class="card"><button class="lrow" data-team="${k}">${bd(k,'lgb')}<span class="nm" style="font-size:17px">${t.n}<small>${t.w+t.l?`${YR} ${i+1}위 · ${t.w}승 ${t.l}패 · 승률 ${f3(pct(t))}`:`${YR} 시즌 시작 전`}</small></span>${t.champ?CUP:''}</button>
+  ${setOf(YR).empty?folSched(k)||'<div class="xnote">아직 잡힌 경기가 없어요</div>':`<div class="xnote">${YR} ${t.ps||'플레이오프 진출 실패'}</div>`}</section>`}).join(''):`<section class="card"><div class="empty">응원하는 팀에 별을 눌러 팔로우하면<br>여기서 바로 모아볼 수 있어요.</div></section>`}
+ <section class="card"><div class="ch">전체 팀</div><div class="tgrid">${ORDER.map(k=>`<button class="tt ${fol.includes(k)?'on':''}" data-fol="${k}" aria-pressed="${fol.includes(k)}">${bd(k)}${T[k].k}${STAR}</button>`).join('')}</div></section>
+ ${notiCard(mine)}`}
+
+/* ---------- 시트 (팀 / 선수 / 경기 상세) ---------- */
+const sheet=document.getElementById('sheet'),scrim=document.getElementById('scrim');
+let lockY=null;
+function lockBody(){if(lockY!==null)return;lockY=window.scrollY;document.body.style.top=-lockY+'px';document.body.classList.add('lock')}
+function unlockBody(){if(lockY===null)return;document.body.classList.remove('lock');document.body.style.top='';window.scrollTo(0,lockY);lockY=null}
+function open(html){sheet.innerHTML=html;sheet.classList.add('op');scrim.classList.add('op');lockBody();sheet.scrollTop=0;sheet.querySelector('.x').focus({preventScroll:true})}
+function close(){sheet.classList.remove('op');scrim.classList.remove('op');unlockBody()}
+scrim.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+const ptags=(n,y)=>{const o=[],S=setOf(y);S.ap.forEach(([pos,l])=>l.forEach(([m,k],i)=>{if(m===n)o.push(`올-LCK ${APN[i]} (${pos} · ${T[k].k})`)}));[...S.aw.big,...S.aw.etc].forEach(([h,m,k])=>{if(m===n)o.push(`${h} (${T[k].k})`)});S.comps.forEach(c=>{if(c.ros&&c.ros[1].includes(n)&&c.id!=='lck')o.push(`${c.n} 우승 (${TT(c.ros[0]).k})`)});return o};
+function teamSheet(k,tab='info'){
+ const t=T[k];if(!t)return xTeamSheet(k);const i=ORDER.indexOf(k),on=fol.includes(k),ps=PL.filter(p=>p.t===k),ink=t.ink||'#fff';
+ const ti=[...AP.flatMap(([pos,l])=>l.map(([n,tk],j)=>tk===k?`${n} · 올-LCK ${APN[j]} (${pos})`:null)),...[...AW.big,...AW.etc].map(([h,n,tk])=>tk===k?`${n} · ${h}`:null)].filter(Boolean);
+ const kv=t.w+t.l?`<section class="card"><div class="kv"><div><b>${i+1}위</b><span>${cy()?'현재':YR} 순위</span></div><div><b>${t.w}-${t.l}</b><span>승-패</span></div><div><b>${f3(pct(t))}</b><span>승률</span></div><div><b>${i?gb(t).toFixed(1):'-'}</b><span>게임차</span></div></div></section>`:'';
+ const info=setOf(YR).empty?`${kv||`<section class="card"><div class="empty">${YR} 시즌은 아직 시작 전이에요.</div></section>`}${folSched(k)?`<section class="card">${folSched(k)}</section>`:''}`:`${kv}
+  <section class="card"><div class="ch">${YR} 성적${t.champ?CUP:''}</div><div class="ln">${t.ps||'플레이오프 진출 실패'}</div></section>
+  ${ti.length?`<section class="card"><div class="ch">${YR} 개인 수상<small>당시 소속</small></div>${ti.map(x=>`<div class="ln">${x}</div>`).join('')}</section>`:''}
+  <section class="card"><div class="ch">시즌 메모</div><div class="ln">${t.note}</div></section>${teamGames(k)}`;
+ const more=RO&&RO[k]?RO[k].filter(x=>!ps.some(p=>p.en.toLowerCase()===x.n.toLowerCase())):[];
+ const ros=`<section class="card"><div class="ch">2027 로스터<small>${ps.length}명</small></div>${ps.map(p=>plRow(p)).join('')}</section>
+  <section class="card"><div class="ch">감독</div><div class="ln">${t.coach} 감독</div></section>
+  ${more.length?`<section class="card"><div class="ch">그 밖의 등록 선수<small>LoL Esports 기준</small></div>${more.map(x=>`<div class="lrow rrow"><span class="nm">${esc(x.n)}<small>${esc([x.pos,x.rn].filter(Boolean).join(' · '))}</small></span></div>`).join('')}</section>`:''}`;
+ open(`<div class="shh" style="background:${t.c};color:${ink}">${bd(k,'xl')}
+  <button class="fol ${on?'on':''}" data-fol="${k}" aria-pressed="${on}" style="color:${ink}">${STAR}${on?'팔로잉':'팔로우'}</button><button class="x" aria-label="닫기" style="color:${ink}">×</button>
+  <h2>${t.n}</h2><p>LCK${YR>=2027?` · ${t.coach} 감독`:` · ${YR} 시즌`}</p></div>
+  <div class="shb"><div class="seg" role="group" aria-label="팀 정보"><button data-ttab="info" data-k="${k}" aria-pressed="${tab==='info'}">개요</button><button data-ttab="ro" data-k="${k}" aria-pressed="${tab==='ro'}">선수단</button></div>
+  ${tab==='ro'?ros:info}</div>`)}
+let SA=[];fetch('data/stove-archive.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.items)SA=j.items}).catch(()=>{});
+/* 선수 이름이 들어간 기사 */
+function pnews(n,t){const seen=new Set(),out=[];const short=n.length<=2,tk=T[t]?T[t].k:'';
+ for(const x of [...stoveList(),...SA,...(KN||[])]){if(!x||!x.t||!x.u||seen.has(x.u+x.t))continue;seen.add(x.u+x.t);
+  const i=x.t.indexOf(n);if(i<0)continue;const nx=x.t[i+n.length]||'';if(/[가-힣]/.test(nx)&&!/^[은는이가을를과와의도에,·]/.test(nx))continue;
+  if(/[가-힣]/.test(x.t[i-1]||''))continue;if(short&&tk&&!x.t.includes(tk))continue;out.push(x)}
+ return out.sort((a,b)=>b.d<a.d?-1:1)}
+function playerSheet(id,fromTeam){
+ const p=PL[id],t=T[p.t],ti=ptags(p.n,2026),t25=ptags(p.n,2025),ink=t.ink||'#fff';
+ const rows=[['본명',p.rn],['영문 ID',p.en],['포지션',p.pos],['소속',t.n]];if(p.until)rows.push(['계약',`${p.until.replace('.','년 ')}월까지`]);
+ const news=pnews(p.n,p.t).slice(0,6);
+ open(`<div class="shh" style="background:${t.c};color:${ink}"><button class="x" aria-label="닫기" style="color:${ink}">×</button>
+  ${fromTeam?`<button class="back" data-team="${p.t}" data-tab="ro" style="color:${ink}">‹ ${t.k} 선수단</button>`:''}
+  <div class="phead"><span class="av xl">${jersey(p)}</span><div><h2>${p.n}</h2><p>${t.n} · ${p.pos}</p>${chips(p)}</div></div></div>
+  <div class="shb"><section class="card"><div class="ch">선수 정보</div><dl class="pinfo">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></section>
+  ${ti.length||p.st?`<section class="card"><div class="ch">2026 성과</div>${[...new Set([...ti,...p.st.split(' · ').filter(x=>/우승/.test(x)&&!ti.some(y=>y.startsWith(x.split(' ')[0])))])].map(x=>`<div class="ln">${x}</div>`).join('')}</section>`:''}
+  ${t25.length?`<section class="card"><div class="ch">2025 성과</div>${t25.map(x=>`<div class="ln">${x}</div>`).join('')}</section>`:''}
+  <section class="card"><div class="ch">선수 이야기</div><div class="ln story">${p.story}</div></section>
+  ${p.mv.length?`<section class="card"><div class="ch">이적·계약</div><ol class="tl">${p.mv.map(m=>`<li>${m}</li>`).join('')}</ol></section>`:''}
+  ${news.length?`<section class="card"><div class="ch">최근 소식</div>${news.map(nrow).join('')}</section>`:''}
+  <section class="card"><div class="ch">출처</div><div class="ln"><a href="${p.src}" target="_blank" rel="noopener">${host(p.src)} 보기 ↗</a><small class="sub" style="display:block;margin-top:4px">계약 기간은 jjang.gg 스토브리그 현황 기준이에요. 유니폼 그림은 팀 컬러와 이름 첫 글자, 포지션으로 만든 아바타예요.</small></div></section>
+  <button class="btn pri" style="width:100%" data-team="${p.t}" data-tab="info">${t.n} 팀 정보</button></div>`)}
+
+/* ---------- 경기 상세 (세트별 기록) ---------- */
+const LU=(...c)=>({pl:c.slice(5).map((n,i)=>({role:POS[i],n,ch:c[i]}))}),G5=['기인','캐니언','쵸비','룰러','듀로'],H5=['제우스','카나비','제카','구마유시','딜라이트'];
+const BOX={fin1:{id:'fin1',date:'2026-09-13',park:'KSPO돔',bo:5,away:{team:'gen',r:3},home:{team:'hle',r:1},sets:[
+ {n:1,win:'home'},
+ {n:2,win:'away',a:LU('바루스','녹턴','리산드라','칼리스타','레나타',...G5),h:LU('애니비아','자르반 4세','아칼리','유나라','룰루',...H5)},
+ {n:3,win:'away',dur:'26분',a:LU('사이온','리 신','사일러스','제리','유미',...G5),h:LU('문도 박사','초가스','신드라','애쉬','세라핀',...H5)},
+ {n:4,win:'away',a:LU('그웬','트런들','빅토르','코르키','알리스타',...G5),h:LU('피오라','스카너','로크','진','카르마',...H5)}]}};
+BOX.msi_f={id:'msi_f',bo:5,away:{team:'hle',r:3},home:{team:'blg',r:2},sets:[['암베사','리 신','오리아나','케이틀린','카르마'],['요릭','키아나','아리','직스','카밀'],['올라프','신 짜오','라이즈','자야','라칸'],['스웨인','트런들','트위스티드 페이트','애쉬','세라핀'],['문도 박사','판테온','사일러스','유나라','룰루']].map((c,i)=>({n:i+1,win:i===1||i===2?'home':'away',a:LU(...c,...H5)}))};
+const kf=g=>g?(g/1000).toFixed(1)+'k':'-';
+function boxHtml(b,tab){
+ const A=b.away,H=b.home,S=b.sets||[],i=tab===undefined?Math.max(0,S.findIndex(s=>s.a)):tab,s=S[i]||S[0];
+ const lr=(sd,w)=>`<tr><td class="bt"><span>${bd(sd.team)}${TT(sd.team).k}</span></td>${S.map(x=>`<td>${x.win===w?'<b class="res r승">승</b>':x.win?'<span class="sub">패</span>':'-'}</td>`).join('')}<td class="rr">${sd.r}</td></tr>`;
+ const side=(sd,x)=>{if(!x||!x.pl||!x.pl.length)return '';const full=x.pl.some(p=>p.k!==undefined);
+  return `<section class="card"><div class="ch">${TT(sd.team).k}<small>${full?`킬 ${x.k} · 골드 ${kf(x.g)} · 타워 ${x.tw}`:'챔피언'}</small></div><div class="scroll"><table class="bx pt2"><thead><tr><th>선수</th><th>챔피언</th>${full?'<th>K/D/A</th><th>CS</th><th>골드</th>':''}</tr></thead><tbody>${x.pl.map(p=>{const at=findPlayer(sd.team,p.n);return `<tr><td class="pn">${at?`<button ${at}>${pname(sd.team,p.n)}</button>`:esc(p.n)}<small>${esc(p.role)}</small></td><td>${esc(p.ch)}</td>${full?`<td><b>${p.k}/${p.d}/${p.a}</b></td><td>${p.cs}</td><td>${kf(p.g)}</td>`:''}</tr>`}).join('')}</tbody></table></div></section>`};
+ return `<section class="card"><div class="ch">세트별 결과</div><div class="scroll"><table class="bx ls2"><thead><tr><th></th>${S.map(x=>`<th>${x.n}세트</th>`).join('')}<th>합계</th></tr></thead><tbody>${lr(A,'away')}${lr(H,'home')}</tbody></table></div></section>
+ ${S.length?`<div class="seg" role="group" aria-label="세트 선택">${S.map((x,j)=>`<button data-btab="${j}" data-gid="${esc(b.id)}" aria-pressed="${j===i}">${x.n}세트</button>`).join('')}</div>`:''}
+ ${s?`<section class="card"><div class="kv kv3"><div><b>${s.win?TT(b[s.win].team).k:'-'}</b><span>승리</span></div><div><b>${s.dur||'-'}</b><span>경기 시간</span></div><div><b>${b.bo?b.bo+'전 '+(b.bo+1)/2+'선승':'-'}</b><span>방식</span></div></div></section>${side(A,s.a)}${side(H,s.h)}${s.a||s.h?'':'<section class="card"><div class="lvempty">이 세트는 승패만 정리돼 있어요.</div></section>'}`:''}
+ <p class="disc">선수 이름을 누르면 선수 정보가 열려요.</p>`}
+function gameSheet(id,tab){
+ const meta=GAMES[id],lv=(LIVE&&(LIVE.games||[]).find(g=>g.id===id))||(SCHED||[]).find(g=>g.id===id);if(!meta&&!lv)return;
+ const a=meta?meta.a:lv.away,h=meta?meta.h:lv.home,as=meta?meta.as:lv.as,hs=meta?meta.hs:lv.hs,aw=as>hs,on=lv&&lv.state==='진행';
+ const title=meta?`${meta.comp.n} · ${meta.ser.n.replace('LCK ','')}${!meta.no||meta.no==="진출전"||meta.ser.n.includes(meta.no)?'':' · '+meta.no}`:esc(CP(lv.comp).n+(lv.block?' · '+lv.block:'')),d=meta?(meta.d?meta.y+'.'+meta.d:String(meta.y)):lv.date.replace(/-/g,'.');
+ const head=`<div class="shh"><button class="x" aria-label="닫기">×</button><p class="sub">${title} · ${d}</p>
+  <div class="hrow"><button class="ht" data-team="${a}">${bd(a,'lgb')}${TT(a).k}</button>
+  <div style="text-align:center"><div class="hs"><span class="${aw||as===hs?'':'lo'}">${as??0}</span><i>:</i><span class="${aw?'lo':''}">${hs??0}</span></div>${on?`<span class="ft"><b class="lvdot">LIVE</b> ${esc(lv.inning||'')}</span>`:'<span class="ft">경기 종료</span>'}</div>
+  <button class="ht" data-team="${h}">${bd(h,'lgb')}${TT(h).k}</button></div></div>`;
+ const notes=meta&&meta.notes?`<section class="card"><div class="ch">이 경기 포인트${meta.park?`<small>${meta.park}</small>`:''}</div>${meta.notes.map(n=>`<div class="xnote">${n}</div>`).join('')}</section>`:'';
+ const show=b=>{const y=tab!==undefined&&sheet.classList.contains('op')?sheet.scrollTop:0;open(`${head}<div class="shb">${notes}${b?boxHtml(b,tab):meta?'':'<section class="card"><div class="lvempty">세트별 기록은 경기가 끝나고 조금 뒤에 올라와요.</div></section>'}</div>`);sheet.scrollTop=y};
+ if(meta||(BOX[id]&&!on))return show(BOX[id]);
+ fetch('data/games/'+encodeURIComponent(id)+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(b=>{if(b)BOX[id]=b;show(b)}).catch(()=>show(null))}
+
+/* ---------- 시즌 전체 일정 ---------- */
+const kst=()=>new Date(Date.now()+9*3600e3);
+let SCHED=null;
+fetch(`data/schedule-${SYEAR}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.games){addTeams(j.teams);SCHED=j.games.filter(g=>TT(g.away)&&TT(g.home));if(!yrPicked&&SCHED.some(g=>g.date<=todayStr()))YR=SYEAR;loadYear();seasonHead();V.innerHTML=VIEWS[cur]()}}).catch(()=>{});
+const todayStr=()=>kst().toISOString().slice(0,10);
+function seasonHead(){const c=CP(CMP),t=todayStr(),l=cy()?(SCHED||[]).filter(ofC):[],el=document.getElementById('sea');
+ document.getElementById('ttl').textContent=c.n;document.getElementById('cname').textContent=c.n;document.getElementById('yname').textContent=YR;
+ el.textContent=setOf(YR).empty?c.d:`${YR}년 ${c.d}`;
+ if(!l.length)return;const o=l[0].date,e=l[l.length-1].date,D=x=>Date.UTC(+x.slice(0,4),+x.slice(5,7)-1,+x.slice(8,10));
+ el.textContent=t<o?`${YR} 개막 D-${Math.round((D(o)-D(t))/864e5)}`:t<=e?`${YR} 대회 진행 중`:`${YR} 일정 종료`}
+function schedNext(){if(!SCHED)return [];const t=todayStr(),l=SCHED.filter(g=>ofC(g)&&g.date>=t&&g.state==='예정');const ds=[...new Set(l.map(g=>g.date))].slice(0,1);return l.filter(g=>ds.includes(g.date))}
+function schedSheet(month,team){const all=cur==='following',S=(SCHED||[]).filter(g=>all||ofC(g));if(!S.length)return;
+ const ks=all||CMP==='lck'||CMP==='cup'?ORDER:[...new Set(S.flatMap(g=>[g.away,g.home]))];
+ const months=[...new Set(S.map(g=>+g.date.slice(5,7)))];
+ if(!months.length)return;if(!month){const t=todayStr(),n=S.find(g=>g.date>=t);month=n?+n.date.slice(5,7):months[0]}
+ if(!team)team=ks.includes(fol[0])?fol[0]:'all';
+ const l=S.filter(g=>+g.date.slice(5,7)===month&&(team==='all'||g.away===team||g.home===team)),ds=[...new Set(l.map(g=>g.date))];
+ const row=g=>{const done=g.state==='종료',aw=done&&g.as>g.hs,hw=done&&g.hs>g.as;
+  const sc=done?`<span class="${hw?'lo':''}">${g.as}</span> - <span class="${aw?'lo':''}">${g.hs}</span>`:g.state==='취소'?`<small>${g.note||'취소'}</small>`:'<small>vs</small>';
+  const at=done?`data-game="${esc(g.id)}"`:g.state==='예정'?`data-up="${esc(g.id)}"`:'';
+  return `<${at?'button':'div'} class="mrow" ${at}><span class="md">${g.time}<br>${g.bo?'Bo'+g.bo:''}</span><span class="tm r ${done?(aw?'win':'los'):''}">${TT(g.away).k}${bd(g.away)}</span><span class="sc">${sc}</span><span class="tm ${done?(hw?'win':'los'):''}">${bd(g.home)}${TT(g.home).k}</span></${at?'button':'div'}>`};
+ SCHST=month+'|'+team;const same=sheet.querySelector('[data-sched]');
+ open(`<div class="shh"><button class="x" aria-label="닫기">×</button><h2 style="margin-top:4px">${SYEAR} ${all?'전체':CP(CMP).n} 일정</h2><p class="sub">LoL Esports 공식 일정</p></div>
+ <div class="shb"><div class="fchips">${months.map(m=>`<button data-sched="${m}|${team}" aria-pressed="${m===month}">${m}월</button>`).join('')}</div>
+ <div class="fchips">${['all',...ks].map(k=>`<button data-sched="${month}|${k}" aria-pressed="${k===team}">${k==='all'?'전체':TT(k).k}</button>`).join('')}</div>
+ ${ds.length?ds.map(d=>`<section class="card"><div class="ch">${dLabel(d)}</div>${l.filter(g=>g.date===d).map(row).join('')}</section>`).join(''):'<section class="card"><div class="lvempty">이 달에는 경기가 없어요.</div></section>'}
+ <p class="disc">경기를 누르면 두 팀 로스터나 세트별 기록을 볼 수 있어요.</p></div>`);
+ if(same)sheet.scrollTop=0}
+
+/* ---------- 경기 예정 ---------- */
+const DEMO=/[?&]demo=1/.test(location.search);
+const DEMO_UP=[{id:'demo1',date:'2027-01-20',time:'17:00',away:'hle',home:'t1',bo:3,block:'예시'},{id:'demo2',date:'2027-01-20',time:'19:30',away:'gen',home:'dk',bo:3,block:'예시'}];
+const upLive=()=>((LIVE&&LIVE.upcoming)||[]).filter(g=>ofC(g)&&TT(g.away)&&TT(g.home));
+const upList=()=>DEMO&&CMP==='lck'?DEMO_UP:(upLive().length?upLive():schedNext());
+const WD='일월화수목금토';
+const dLabel=s=>{const y=+s.slice(0,4),m=+s.slice(5,7),d=+s.slice(8,10);return `${m}월 ${d}일 (${WD[new Date(Date.UTC(y,m-1,d)).getUTCDay()]})`};
+function upcomingCard(){const l=upList();if(!l.length)return '';
+ const days=[...new Set(l.map(g=>g.date))];
+ return `<section class="card"><div class="ch">경기 예정<small>${DEMO?'<b class="demo">예시 화면</b>':esc(l[0].block||'')}</small></div>
+ ${DEMO?'<div class="demo-note">실제 일정이 아닌 예시예요.</div>':''}
+ ${days.map(d=>`<div class="ser">${dLabel(d)}</div>${l.filter(g=>g.date===d).map(g=>`<button class="mrow" data-up="${esc(g.id)}">
+  <span class="md">${g.time||''}<br>${g.bo?'Bo'+g.bo:''}</span>
+  <span class="tm r">${TT(g.away).k}${bd(g.away)}</span><span class="sc"><small>vs</small></span><span class="tm">${bd(g.home)}${TT(g.home).k}</span></button>`).join('')}`).join('')}
+ ${SCHED&&SCHED.some(ofC)&&!DEMO?`<button class="morebtn" data-sched="">${SYEAR} 전체 일정 보기 <span class="chev">›</span></button>`:''}</section>`}
+let SCHST='';
+function upSheet(id,fromS){const g=upList().find(x=>x.id===id)||(SCHED||[]).find(x=>x.id===id);if(!g)return;
+ const of=(k,pos)=>PL.filter(p=>p.t===k&&p.pos===pos),lu=k=>`<div class="lu"><div class="luh">${bd(k)}${TT(k).k}</div>${T[k]?'':'<div class="lvempty">해외 팀 로스터는 아직 정리하지 않았어요.</div>'}${POS.map(pos=>{const l=of(k,pos),p=l[0];return p?`<button class="lur" data-pl="${p.id}"><span class="o">${pos[0]}</span><span class="n">${p.n}</span><span class="p">${pos}</span></button>`:''}).join('')}</div>`;
+ open(`<div class="shh"><button class="x" aria-label="닫기">×</button>${fromS?`<button class="bk2" data-sched="${SCHST}">‹ 전체 일정</button>`:''}<p class="sub">${DEMO?'예시 · ':''}${dLabel(g.date)} ${g.time||''}</p>
+  <div class="hrow"><button class="ht" data-team="${g.away}">${bd(g.away,'lgb')}${TT(g.away).k}</button>
+  <div style="text-align:center"><div class="hs"><i>vs</i></div><span class="ft">경기 예정</span></div>
+  <button class="ht" data-team="${g.home}">${bd(g.home,'lgb')}${TT(g.home).k}</button></div></div>
+  <div class="shb"><section class="card"><div class="kv kv3"><div><b>${esc(g.block||CP(g.comp).n)}</b><span>${CP(g.comp).n}</span></div><div><b>${g.time||'-'}</b><span>시작</span></div><div><b>${g.bo?g.bo+'전 '+(g.bo+1)/2+'선승':'-'}</b><span>방식</span></div></div></section>
+  <section class="card"><div class="ch">주전 맞대결<small>2027 로스터 기준</small></div><div class="lus">${lu(g.away)}${lu(g.home)}</div></section>
+  <p class="disc">당일 선발은 바뀔 수 있어요. 선수 이름을 누르면 선수 정보가 열려요.</p></div>`)}
+let RO=null;
+fetch('data/rosters.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.teams)RO=j.teams}).catch(()=>{});
+
+/* ---------- 대회 선택 · 대회별 화면 ---------- */
+const league=k=>T[k]?'LCK':(TT(k).r||'').split(' · ')[0];
+const rowG=s=>`<section class="card"><div class="ch">${s.n}<small>${s.f}</small></div>${s.win?`<div class="ser">${bd(s.sa>s.sh?s.a:s.h)}${T[s.sa>s.sh?s.a:s.h].k} ${s.win}</div>`:''}${s.g.map(mrow).join('')}${(s.x||[]).map(x=>`<div class="xnote">${x}</div>`).join('')}</section>`;
+const recC=(c,k)=>{let w=0,l=0;c.ser.forEach(s=>s.g.forEach(g=>{if(g.a!==k&&g.h!==k)return;(g.a===k)===(g.as>g.hs)?w++:l++}));return [w,l]};
+function liveTbl(st,h){return `<section class="card"><div class="ch">${esc(h)}<small>${hm(LIVE.updated).slice(0,5)} 기준</small></div><table><thead><tr><th>#</th><th>팀</th><th>승</th><th>패</th><th>득실</th></tr></thead><tbody>${st.map((r,i)=>`<tr class="tap" data-team="${r.team}"><td class="rk">${i+1}</td><td><span class="tn">${bd(r.team)}${TT(r.team).k}</span></td><td>${r.w}</td><td>${r.l}</td><td>${r.sd>0?'+':''}${r.sd||0}</td></tr>`).join('')}</tbody></table></section>`}
+function cTable(){const c=CP(CMP),st=((LIVE&&LIVE.standings||{})[CMP]||{}).rows;
+ if(setOf(YR).empty)return st&&LIVE.season===YR&&st.some(r=>r.w+r.l)&&st.every(r=>TT(r.team))?liveTbl(st,YR+' '+c.n+' 순위'):noData('아직 순위가 없어요.');
+ return `<section class="card"><div class="ch">${YR} ${c.n} ${c.full?"최종 순위":"주요 성적"}<small>${c.place.length}개 팀</small></div>
+ <table class="plc"><thead><tr><th>#</th><th>팀</th>${c.full?'<th>승-패</th>':''}<th>결과</th></tr></thead><tbody>${c.place.map(([r,k,n])=>`<tr class="tap" data-team="${k}"><td class="rk" style="--q:${T[k]||k==='kor'?'var(--acc)':'transparent'}">${r}</td><td><span class="tn">${bd(k)}<span>${TT(k).k}<small class="sub2 lgn">${league(k)}</small></span>${r===1?CUP:''}</span></td>${c.full?`<td>${recC(c,k).join('-')}</td>`:''}<td class="rs">${n}</td></tr>`).join('')}</tbody></table></section>
+ ${c.extra?`<section class="card"><div class="ch">${c.extra[0]}</div>${c.extra[1].map(([k,v])=>`<button class="lrow ru" data-team="${k}">${bd(k)}<span class="nm">${T[k].k}</span><span class="v">${v}</span></button>`).join('')}</section>`:''}
+ <p class="disc">${c.full?'승-패는 이긴 경기 수예요. ':''}초록 줄은 한국 팀이에요. 팀을 누르면 대회별 경기를 볼 수 있어요.</p>`}
+function cStats(){const c=CP(CMP),p=c.mvp&&pidOf(c.mvp[1]),lk=c.place.filter(([,k])=>T[k]);
+ return `${c.mvp?`<section class="card"><div class="ch">${c.mvp[0]}<small>${YR}</small></div><button class="lrow" ${p!==null?`data-pl="${p}"`:`data-team="${c.mvp[2]}"`}>${p!==null?`<span class="av">${jersey({...PL[p],t:c.mvp[2]})}</span>`:bd(c.mvp[2],'lgb')}<span class="nm" style="font-size:18px">${c.mvp[1]}<small>${c.mvp[3]}</small></span><span class="chev">›</span></button></section>`:''}
+ ${c.ros?`<section class="card"><div class="ch">${c.ros[0]==='kor'?'국가대표 명단':'우승 로스터'}<small>${TT(c.ros[0]).k}</small></div>${c.ros[1].map((n,i)=>{const q=PL[pidOf(n)];if(!q)return `<div class="lrow ru"><span class="lrk">${PAB[POS[i]][0]}</span><span class="nm">${n}<small>${POS[i]}</small></span></div>`;return `<button class="lrow ru" data-pl="${q.id}"><span class="lrk">${PAB[q.pos][0]}</span><span class="nm">${n}<small>${q.pos}</small></span><span class="sub2">2027 ${T[q.t].k}</span><span class="chev">›</span></button>`}).join('')}</section>`:''}
+ ${lk.length?`<section class="card"><div class="ch">LCK 팀 성적</div>${lk.map(([r,k,n])=>`<button class="lrow ru" data-team="${k}">${bd(k)}<span class="nm">${T[k].k}<small>${n}</small></span><span class="v">${r==='-'?'':r+'위'}</span></button>`).join('')}</section>`:''}
+ <p class="disc">선수나 팀을 누르면 자세한 정보가 열려요.</p>`}
+function cNews(){const c=CP(CMP),D=l=>l.map(([d,t,u])=>({d:YR+'-'+d.replace('.','-'),t,u}));
+ const l=[...(SN||[]),...(KN||[])].filter(x=>yIn(x)&&(CMP==='lck'||c.re.test(x.t))),own=[...D(c.news),...(YR===2026?D(NEWS).filter(n=>c.re.test(n.t)&&!c.news.some(m=>m[2]===n.u)):[])];
+ const all=[...l,...own].sort((a,b)=>a.d<b.d?1:-1).slice(0,30);if(!all.length)return noData('아직 모인 소식이 없어요.');
+ return `<section class="card"><div class="ch">${YR} ${c.n} 소식${cy()?'<small>자동 업데이트</small>':''}</div>${all.map(nrow).join('')}</section><p class="disc">소식을 누르면 기사가 새 창으로 열려요.</p>`}
+function teamGames(k){return COMPS.map(c=>{const l=c.ser.flatMap(s=>s.g.filter(g=>g.a===k||g.h===k).map(g=>({...g,no:s.g.length>1&&g.no&&g.no!==s.n?s.n+' '+g.no:s.n})));return l.length?`<section class="card"><div class="ch">${YR} ${c.n}<small>${l.length}경기</small></div>${l.map(mrow).join('')}</section>`:''}).join('')}
+function xTeamSheet(k){const t=X[k];if(!t)return;open(`<div class="shh" style="background:${t.c};color:#fff">${bd(k,'xl')}<button class="x" aria-label="닫기" style="color:#fff">×</button><h2>${t.n}</h2><p>${t.r}</p></div><div class="shb">${teamGames(k)||'<section class="card"><div class="lvempty">정리된 경기가 아직 없어요.</div></section>'}</div>`)}
+const cbtn=document.getElementById('cbtn'),cmenu=document.getElementById('cmenu');
+const ybtn=document.getElementById('ybtn'),ymenu=document.getElementById('ymenu');
+function menu(w){cmenu.hidden=w!=='c';ymenu.hidden=w!=='y';cbtn.setAttribute('aria-expanded',w==='c');ybtn.setAttribute('aria-expanded',w==='y');
+ if(w==='c')cmenu.innerHTML=COMPS.map(c=>`<button data-comp="${c.id}" aria-current="${c.id===CMP}"><span>${c.n}<small>${c.d}</small></span>${cy()&&(LIVE&&LIVE.games||[]).some(g=>(g.comp||'lck')===c.id&&g.state==='진행')?'<b class="lvdot">LIVE</b>':c.id===CMP?'<i>✓</i>':''}</button>`).join('');
+ if(w==='y')ymenu.innerHTML=YEARS.map(y=>`<button data-year="${y}" aria-current="${y===YR}"><span>${y}년<small>${y===SYEAR?(SCHED&&SCHED.length?'일정 · 실시간':'시즌 시작 전'):'시즌 종료'}</small></span>${y===YR?'<i>✓</i>':''}</button>`).join('')}
+function setComp(id){CMP=CP(id).id;try{localStorage.setItem('lck-comp',CMP)}catch(e){}menu();seasonHead();if(statTab!=='pl')statTab='pos';go(cur,false);cbtn.focus({preventScroll:true})}
+function setYear(y){YR=y;yrPicked=true;rdTab='all';if(statTab!=='pl')statTab='pos';loadYear();menu();seasonHead();go(cur,false);ybtn.focus({preventScroll:true})}
+
+/* ---------- 라우팅 & 이벤트 ---------- */
+const VIEWS={matches:vMatches,table:vTable,stats:vStats,news:vNews,following:vFollow};
+let cur='matches';
+function go(v,push=true){if(!VIEWS[v])v='matches';cur=v;V.innerHTML=VIEWS[v]();
+ document.querySelectorAll('nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.go===v)&&b.setAttribute('aria-current','page'));
+ if(push&&location.hash!=='#'+v){try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}}
+ window.scrollTo(0,0)}
+function toggleFol(k){fol=fol.includes(k)?fol.filter(x=>x!==k):[...fol,k];saveFol()}
+document.addEventListener('click',e=>{
+ const q=s=>e.target.closest(s);let el;
+ if(q('#cbtn'))return menu(cmenu.hidden?'c':'');
+ if(q('#ybtn'))return menu(ymenu.hidden?'y':'');
+ if(el=q('[data-year]'))return setYear(+el.dataset.year);
+ if(el=q('[data-comp]'))return setComp(el.dataset.comp);
+ if(!cmenu.hidden||!ymenu.hidden)menu();
+ if(el=q('[data-go]'))return go(el.dataset.go);
+ if(e.target===scrim||q('.x'))return close();
+ if(el=q('[data-ttab]')){const y=sheet.scrollTop;teamSheet(el.dataset.k,el.dataset.ttab);sheet.scrollTop=y;return}
+ if(el=q('[data-fol]')){const k=el.dataset.fol;toggleFol(k);pushSync();if(sheet.classList.contains('op')&&sheet.contains(el))teamSheet(k,sheet.querySelector('[data-ttab=ro][aria-pressed=true]')?'ro':'info');if(cur==='following'||cur==='table')go(cur,false);return}
+ if(el=q('[data-btab]'))return gameSheet(el.dataset.gid,+el.dataset.btab);
+ if(el=q('[data-rd]')){rdTab=el.dataset.rd;return go('table',false)}
+ if(el=q('[data-game]'))return gameSheet(el.dataset.game);
+ if(el=q('[data-up]'))return upSheet(el.dataset.up,sheet.classList.contains('op')&&sheet.contains(el)&&!!sheet.querySelector('.fchips [data-sched]'));
+ if(el=q('[data-noti]')){notiOpen=!notiOpen;try{localStorage.setItem('lck-noti-open',notiOpen?'1':'0')}catch(e){}V.innerHTML=VIEWS[cur]();if(notiOpen){const c=V.querySelector('[data-noti]');c&&c.scrollIntoView({block:'start',behavior:'smooth'})}return}
+ if(el=q('[data-push]')){if(el.dataset.push==='on')pushEnable();else pushDisable();return}
+ if(el=q('[data-copy]')){const v=el.dataset.copy,done=()=>{el.textContent='복사됨';setTimeout(()=>el.textContent='복사',1500)};
+  if(navigator.clipboard)navigator.clipboard.writeText(v).then(done,()=>prompt('채널 이름',v));else prompt('채널 이름',v);return}
+ if(el=q('[data-sched]')){const [m,t]=(el.dataset.sched||'').split('|');return schedSheet(m?+m:0,t||'')}
+ if(el=q('[data-pl]')){const ft=sheet.classList.contains('op')&&sheet.contains(el)&&!!sheet.querySelector('[data-ttab]');return playerSheet(+el.dataset.pl,ft)}
+ if(el=q('[data-team]'))return teamSheet(el.dataset.team,el.dataset.tab||'info');
+ if(el=q('[data-plf]')){plF=el.dataset.plf;return go('stats',false)}
+ if(el=q('[data-st]')){statTab=el.dataset.st;return go('stats',false)}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!cmenu.hidden||!ymenu.hidden){const b=cmenu.hidden?ybtn:cbtn;menu();b.focus()}else close()}});
+document.addEventListener('input',e=>{if(e.target.id==='plq'){plQ=e.target.value;const l=plFilt();document.getElementById('pll').innerHTML=plList(l);document.getElementById('plc').textContent=l.length+'명'}});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==cur)go(h,false)});
+/* ---------- 자동 업데이트 (data/live.json, GitHub Actions가 몇 분마다 갱신) ---------- */
+let CHK='';let LIVE=null;
+const hm=iso=>{const d=new Date(iso);if(isNaN(d))return '';const k=new Date(d.getTime()+9*3600e3);const p=n=>String(n).padStart(2,'0');return `${p(k.getUTCMonth()+1)}.${p(k.getUTCDate())} ${p(k.getUTCHours())}:${p(k.getUTCMinutes())}`};
+function liveRow(g){const on=g.state==='진행'||g.state==='종료',a=g.as??0,h=g.hs??0,aw=on&&a>h,hw=on&&h>a;
+ const md=g.state==='진행'?`<b class="lvdot">LIVE</b><br>${esc(g.inning||'')}`:g.state==='예정'?(g.time||'예정'):g.state;
+ const sc=on?`<span class="${hw?'lo':''}">${a}</span> - <span class="${aw?'lo':''}">${h}</span>`:`<small>${g.state==='취소'?(g.note||'취소'):'vs'}</small>`;
+ const Tg=on?'button':'div';return `<${Tg} class="mrow ${on?'':'lrw'}" ${on?`data-game="${esc(g.id)}"`:''}><span class="md">${md}</span>
+ <span class="tm r ${on?(aw?'win':'los'):''}">${TT(g.away).k}${bd(g.away)}</span>
+ <span class="sc">${sc}</span>
+ <span class="tm ${on?(hw?'win':'los'):''}">${bd(g.home)}${TT(g.home).k}</span></${Tg}>`}
+function liveCard(){if(!LIVE)return '';const gs=(LIVE.games||[]).filter(g=>ofC(g)&&TT(g.away)&&TT(g.home)),up=hm([CHK,LIVE.updated].filter(Boolean).sort().pop());
+ if(!gs.length)return `<section class="card"><div class="ch">실시간 경기<small>${up?up+' 업데이트':''}</small></div><div class="lvempty">지금은 열리는 경기가 없어요. 시즌이 시작되면 이 자리에서 세트 점수가 자동으로 바뀌어요.</div></section>`;
+ const d=gs[0].date.slice(5).replace('-','.'),td=gs[0].date===todayStr();
+ return `<section class="card"><div class="ch">${td?'오늘 경기':'최근 경기 · '+d}<small>${up} 업데이트</small></div>${gs.map(liveRow).join('')}</section>`}
+function applyStandings(){const s=LIVE&&LIVE.standings&&LIVE.standings.lck&&LIVE.standings.lck.rows;if(!s||s.length!==10||!s.every(r=>T[r.team]))return;
+ if(!s.some(r=>r.w+r.l)||LIVE.season!==YR)return;
+ s.forEach(r=>{const t=T[r.team];t.w=r.w;t.l=r.l;t.sd=r.sd||0});ORDER=s.map(r=>r.team);TOP=T[ORDER[0]];LIVE_ST=hm(LIVE.updated).slice(0,5)}
+function showUpd(){const u=document.getElementById('upd');const t=[CHK,LIVE&&LIVE.updated].filter(Boolean).sort().pop();if(u&&t)u.textContent='업데이트 '+hm(t)}
+async function pull(){try{fetch('data/checked.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(c&&c.t&&c.t!==CHK){CHK=c.t;showUpd();if(cur==='matches'&&LIVE)V.innerHTML=VIEWS[cur]()}}).catch(()=>{});
+ const r=await fetch('data/live.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+ if(LIVE&&j.updated===LIVE.updated)return;LIVE=j;addTeams(j.teams);if(cy())applyStandings();showUpd();
+ if(cur==='matches'||cur==='table')V.innerHTML=VIEWS[cur]()}catch(e){}}
+pull();setInterval(()=>{if(!document.hidden)pull()},60000);
+/* 당겨서 새로고침 (홈 화면 앱에는 새로고침 버튼이 없어서) */
+(()=>{const ptr=document.createElement('div');ptr.className='ptr';document.body.appendChild(ptr);let y0=null,dy=0;
+ const top=()=>(document.scrollingElement||document.documentElement).scrollTop<=0;
+ addEventListener('touchstart',e=>{y0=(!document.body.classList.contains('lock')&&top())?e.touches[0].clientY:null;dy=0},{passive:true});
+ addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy<=0||!top()){ptr.style.opacity=0;return}
+  const d=Math.min(dy,110);ptr.style.opacity=Math.min(d/70,1);ptr.style.transform=`translate(-50%,${d*.6}px)`;ptr.textContent=dy>80?'놓으면 새로고침':'당겨서 새로고침'},{passive:true});
+ addEventListener('touchend',()=>{if(y0!==null&&dy>80&&top()){ptr.textContent='새로고침 중…';ptr.style.opacity=1;setTimeout(()=>location.reload(),150)}else{ptr.style.opacity=0;ptr.style.transform='translate(-50%,0)'}y0=null},{passive:true});
+ const u=document.getElementById('upd');if(u){u.style.cursor='pointer';u.addEventListener('click',()=>location.reload())}})();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+loadYear();seasonHead();go(location.hash.slice(1)||'matches',false);
+}
+</script>
+</body>
+</html>

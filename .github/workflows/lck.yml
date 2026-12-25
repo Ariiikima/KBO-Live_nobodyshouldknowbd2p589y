@@ -1,0 +1,83 @@
+name: LCK 경기 업데이트
+
+on:
+  schedule:
+    # 시즌(1~11월) 경기 시간대: 한국 15:00~다음날 00:59 → 5분마다 (KBO 업데이트와 겹치지 않게 2분 뒤)
+    - cron: '2-59/5 6-15 * 1-11 *'
+    # 그 밖의 시간(비시즌 포함)에는 매시 43분 — 소식·일정·이적 소식 확인
+    - cron: '43 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['lck/**', '.github/workflows/lck.yml']
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: lck-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.fetch.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 경기 결과 가져오기
+        id: fetch
+        run: |
+          python3 lck/scripts/fetch_lol.py
+          # 소식은 매시 한 번이면 충분
+          if [ "$(date -u +%M)" -lt 5 ] || [ "${{ github.event.schedule }}" != "2-59/5 6-15 * 1-11 *" ]; then python3 lck/scripts/fetch_news.py || true; fi
+          # 선수단은 하루 한 번 (한국 오전 9시대) 또는 직접 실행할 때
+          if [ "${{ github.event_name }}" != "schedule" ] || [ "$(date -u +%H)" = "00" ]; then python3 lck/scripts/fetch_lol.py rosters || true; fi
+          # 휴대폰 알림 (ntfy) — 새 소식·경기 소식만
+          python3 lck/scripts/notify.py || true
+          # 비시즌에 자동 실행이 꺼지지 않도록 매달 1일 한 번 기록을 남김
+          if [ "$(date -u +%d)" = "01" ] && [ "$(date -u +%H)" = "00" ]; then date -u +%FT%TZ > lck/data/heartbeat.txt; fi
+          # 새 소식이 없어도 '마지막 확인 시각'은 남김 (화면 위 업데이트 시각)
+          if [ -n "$(git status --porcelain lck/data)" ] || [ "${{ github.event_name }}" != "push" ]; then TZ=Asia/Seoul date '+{"t":"%Y-%m-%dT%H:%M:%S+09:00"}' > lck/data/checked.json; fi
+          if [ -n "$(git status --porcelain lck/data)" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; else echo "changed=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: 바뀐 데이터 저장
+        if: steps.fetch.outputs.changed == 'true'
+        run: |
+          git config user.name "lck-live-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lck/data
+          git commit -m "LCK 경기 데이터 업데이트 $(TZ=Asia/Seoul date '+%m-%d %H:%M')"
+          git pull --rebase -X theirs --quiet || { git rebase --abort; git pull --no-rebase -X ours --quiet --no-edit; }
+          git push
+
+  deploy:
+    needs: update
+    if: >-
+      github.event_name == 'push' ||
+      needs.update.outputs.changed == 'true' ||
+      github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy1.outputs.page_url || steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      # GitHub 쪽 일시 오류로 배포가 실패할 때가 있어 한 번 더 시도
+      - id: deploy1
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - if: steps.deploy1.outcome == 'failure'
+        run: sleep 45
+      - id: deploy
+        if: steps.deploy1.outcome == 'failure'
+        uses: actions/deploy-pages@v4
