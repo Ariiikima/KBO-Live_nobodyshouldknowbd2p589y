@@ -59,6 +59,36 @@
 "body": "Nongshim RedForce vs Hanwha Life Esports 2–0 | LCK Cup 2026 Week 1",
 "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQVXdKb0paYmlWMUZyUDNSUnlNRFlWdzdraG9IYTZNZU9odjl2UTJTVTlCQUtfalRHY3dRZGtZQnM4S3YzTmNTanJVRGpSYXlhdHNRUFJ5SXdickNRWjd4aUhwV2ZwQTgzSkExcUJ1R3lqeTBETlFLRDBwLThwNnhjaUQxWXU5QkFsNDFPcXNjS3lrWWJn?oc=5",
 "t": "2026-12-25T18:22:29+09:00"
+},
+{
+"id": "demo:1225:1",
+"topics": [
+"news"
+],
+"title": "[예시] 이적·계약 소식",
+"body": "여기에 기사 제목이 나와요. 누르면 기사가 열려요.",
+"url": "https://ariiikima.github.io/KBO-Live_nobodyshouldknowbd2p589y/vfd2b76a3a47d7d31aa/",
+"t": "2026-12-25T18:48:00+09:00"
+},
+{
+"id": "demo:1225:2",
+"topics": [
+"news"
+],
+"title": "[예시] 경기 시작 · T1 vs 젠지",
+"body": "LCK컵 경기가 시작됐어요.",
+"url": "https://ariiikima.github.io/KBO-Live_nobodyshouldknowbd2p589y/vfd2b76a3a47d7d31aa/",
+"t": "2026-12-25T18:48:00+09:00"
+},
+{
+"id": "demo:1225:3",
+"topics": [
+"news"
+],
+"title": "[예시] 경기 종료 · T1 2 : 1 젠지",
+"body": "T1 승리",
+"url": "https://ariiikima.github.io/KBO-Live_nobodyshouldknowbd2p589y/vfd2b76a3a47d7d31aa/",
+"t": "2026-12-25T18:48:00+09:00"
 }
 ]
 }
