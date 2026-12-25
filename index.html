@@ -1038,7 +1038,24 @@ function vTableY(y){const st=yStand(y);
  <section class="card"><div class="ch">승률 한눈에 보기</div><div class="bars">
  ${st.map(r=>{const p=r.w/Math.max(1,r.w+r.l);return `<div class="brow"><span>${T[r.team].k}</span><div class="btrack"><div style="width:${max?p/max*100:0}%;background:${T[r.team].bc||T[r.team].c}"></div></div><b>${r.w+r.l?f3(p):'-'}</b></div>`}).join('')}
  </div></section><p class="disc">${y} 시즌 KBO 공식 기록이에요. 팀 상세 정보는 지금(2026 시즌 뒤) 기준이에요.</p>`}
-function vStatsY(y){const seg=`<div class="seg" role="group" aria-label="기록 구분"><button data-st="bat" aria-pressed="${statTab==='bat'}">타자</button><button data-st="pit" aria-pressed="${statTab!=='bat'}">투수</button><button data-st="pl" aria-pressed="false">선수 찾기</button></div>`;
+/* 2026 외 연도의 수상 (2026은 AW) */
+const AWY={2025:{when:'MVP·신인상 11월 24일, 골든글러브 12월 9일 시상식',
+ mvp:['폰세','hh','125표 중 96표 · 투수 4관왕'],roy:['안현민','kt','타율 .334 · 22홈런'],
+ gg:[['투수','폰세','hh'],['포수','양의지','ds'],['1루수','디아즈','ss'],['2루수','신민재','lg'],['3루수','송성문','kw'],['유격수','김주원','nc'],['외야수','구자욱','ss'],['외야수','안현민','kt'],['외야수','레이예스','lt'],['지명타자','최형우','ss','수상 당시 소속']],
+ etc:[['올해의 감독상 (신설)','염경엽','lg','통합 우승'],['페어플레이상','노경은','ssg',''],['골든포토상','박해민','lg','']]}};
+function awRow(lab,n,k,ex){const at=findPlayer(k,n)||`data-team="${k}"`;return `<button class="lrow" ${at}>${bd(k)}<span class="nm">${n}<small>${lab} · ${T[k].k}${ex?' · '+ex:''}</small></span><span class="chev">›</span></button>`}
+function vAwardsY(y,seg){const a=AWY[y];
+ if(!a){const none=(h,when)=>`<section class="card"><div class="ch">${h}<small>${when}</small></div><div class="lvempty">아직 없음 · 시즌이 끝난 뒤 발표돼요.</div></section>`;
+  return `${seg}<div class="grid">${none('정규시즌 MVP','11월 시상식')}${none('신인상','11월 시상식')}</div>
+  <div style="margin-top:12px">${none('골든글러브','12월 시상식')}${none('KBO 수비상','11월 시상식')}${none('특별상','12월 시상식')}</div>
+  <p class="disc">${y} 시즌 수상자는 아직 없어요. 발표되면 이 자리에 채워져요.</p>`}
+ const big=(h,[n,k,ex])=>`<section class="card"><div class="ch">${h}</div>${awRow(h,n,k,ex).replace('class="nm"','class="nm" style="font-size:18px"')}</section>`;
+ return `${seg}<div class="grid">${big('정규시즌 MVP',a.mvp)}${big('신인상',a.roy)}</div>
+ <section class="card" style="margin-top:12px"><div class="ch">골든글러브<small>수상 당시 소속</small></div>${a.gg.map(([p,n,k,e])=>awRow(p,n,k,e)).join('')}</section>
+ <section class="card"><div class="ch">특별상</div>${a.etc.map(([p,n,k,e])=>awRow(p,n,k,e)).join('')}</section>
+ <p class="disc">${a.when} 결과예요. 선수 프로필은 지금 소속 기준이에요.</p>`}
+function vStatsY(y){const seg=`<div class="seg" role="group" aria-label="기록 구분"><button data-st="bat" aria-pressed="${statTab==='bat'}">타자</button><button data-st="pit" aria-pressed="${statTab==='pit'}">투수</button><button data-st="aw" aria-pressed="${statTab==='aw'}">수상</button><button data-st="pl" aria-pressed="false">선수 찾기</button></div>`;
+ if(statTab==='aw')return vAwardsY(y,seg);
  const o=SEAS[y]||{},L=o.leaders&&o.leaders[statTab==='bat'?'bat':'pit'];
  if(!L||!Object.keys(L).length)return `${seg}${emptyCard(`${y} ${statTab==='bat'?'타자':'투수'} 기록`,y===SYEAR?'아직 개막 전이라 기록이 없어요. 시즌이 시작되면 부문별 1~4위가 자동으로 나와요.':'기록을 불러오는 중이에요…')}`;
  return `${seg}<div class="grid">${Object.entries(L).map(([k,l])=>`<section class="card"><div class="ch">${k==='승리'?'다승':k}<small>TOP 4</small></div>${l.slice(0,4).map((x,i)=>lrow(x,i===0)).join('')}</section>`).join('')}</div>
@@ -1047,7 +1064,7 @@ const ybtn=document.getElementById('ybtn'),ymenu=document.getElementById('ymenu'
 loadYear(YR);setTimeout(seasonHead,0);
 function ymenuSet(open){ymenu.hidden=!open;ybtn.setAttribute('aria-expanded',open);
  if(open)ymenu.innerHTML=YEARS.map(y=>`<button data-year="${y}" aria-current="${y===YR}"><span>${y}년<small>${y===SYEAR?(ddays()!==null&&ddays()>0?'개막 전 · 일정':'시즌 진행 중'):'시즌 종료'}</small></span>${y===YR?'<i>✓</i>':''}</button>`).join('')}
-function setYear(y){YR=y;yrPicked=true;try{localStorage.setItem('kbo-year',String(y))}catch(e){}if(statTab==='aw'&&y!==2026)statTab='bat';loadYear(y);ymenuSet(false);seasonHead();go(cur,false);window.scrollTo(0,0)}
+function setYear(y){YR=y;yrPicked=true;try{localStorage.setItem('kbo-year',String(y))}catch(e){}loadYear(y);ymenuSet(false);seasonHead();go(cur,false);window.scrollTo(0,0)}
 const ddays=()=>{if(!SCHED||!SCHED.length)return null;const t=todayStr(),o=SCHED[0].date;return Math.round((Date.UTC(+o.slice(0,4),+o.slice(5,7)-1,+o.slice(8,10))-Date.UTC(+t.slice(0,4),+t.slice(5,7)-1,+t.slice(8,10)))/864e5)};
 function seasonHead(){const el=document.getElementById('sea'),yn=document.getElementById('yname');if(yn)yn.textContent=YR;if(!el)return;
  if(YR!==SYEAR){el.textContent=`${YR} 시즌 종료`;return}
