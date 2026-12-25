@@ -42,11 +42,20 @@ def main():
         if rows:
             out[side][title] = rows
     print("타자", list(out["bat"]), "\n투수", list(out["pit"]))
+    if not out["bat"] and not out["pit"]:
+        print("기록이 아직 없음 — 저장하지 않음")
+        return
+    k = time.localtime(time.time() + 9 * 3600 - time.timezone)
+    season = k.tm_year if k.tm_mon >= 3 else k.tm_year - 1
+    out["season"] = season
+    global OUT
+    if season != 2026:  # 2026 기록은 leaders.json, 그 뒤 시즌은 leaders-YYYY.json
+        OUT = os.path.join(os.path.dirname(OUT), f"leaders-{season}.json")
     try:
         old = json.load(open(OUT, encoding="utf-8"))
     except Exception:  # noqa: BLE001
         old = {}
-    if {k: old.get(k) for k in ("bat", "pit")} == out:
+    if {k: old.get(k) for k in ("bat", "pit", "season")} == out:
         print("변경 없음")
         return
     out["updated"] = time.strftime("%Y-%m-%d")

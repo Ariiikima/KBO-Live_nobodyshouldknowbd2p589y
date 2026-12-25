@@ -282,6 +282,17 @@ def main():
         "standings": standings,
         "source": src or "",
     }
+    # 시즌별 순위도 따로 보관 (연도 선택 화면용)
+    if standings and len(standings) == 10:
+        sp = os.path.join(os.path.dirname(OUT), f"standings-{new['season']}.json")
+        try:
+            prev = json.load(open(sp, encoding="utf-8")).get("standings")
+        except Exception:  # noqa: BLE001
+            prev = None
+        if prev != standings:
+            with open(sp, "w", encoding="utf-8") as f:
+                json.dump({"season": new["season"], "standings": standings,
+                           "updated": now.strftime("%Y-%m-%dT%H:%M:%S+09:00")}, f, ensure_ascii=False, separators=(",", ":"))
     body = {k: v for k, v in old.items() if k != "updated"}
     if body == new:
         print("변경 없음")

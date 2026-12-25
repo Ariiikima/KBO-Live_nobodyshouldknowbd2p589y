@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       year:
-        description: '포스트시즌 연도'
+        description: '시즌 연도 (최종 순위·기록·포스트시즌)'
         default: '2026'
 
 permissions:
@@ -25,6 +25,7 @@ jobs:
       - uses: actions/checkout@v4
       - id: f
         run: |
+          python3 scripts/fetch_season.py "${{ inputs.year }}" || true
           python3 scripts/fetch_games.py post "${{ inputs.year }}"
           if [ -n "$(git status --porcelain data)" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; else echo "changed=false" >> "$GITHUB_OUTPUT"; fi
       - if: steps.f.outputs.changed == 'true'

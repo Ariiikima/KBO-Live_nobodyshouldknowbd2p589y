@@ -111,9 +111,8 @@ def leaders(year, url, cats):
         for r in rows:
             if ci is None or len(r) <= ci or r[2] not in TEAM:
                 continue
-            top.append({"r": int(r[0]) if r[0].isdigit() else len(top) + 1, "n": r[1], "t": TEAM[r[2]], "v": r[ci]})
-            if len(top) >= 4:
-                break
+            top.append({"r": int(r[0]) if r[0].isdigit() else 999, "n": r[1], "t": TEAM[r[2]], "v": r[ci]})
+        top = sorted(top, key=lambda x: x["r"])[:4]
         print(name, top)
         if top:
             out[name] = top
