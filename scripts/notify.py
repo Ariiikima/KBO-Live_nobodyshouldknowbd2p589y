@@ -68,6 +68,42 @@ def save_events():
         json.dump({"events": (old + EVENTS)[-40:]}, f, ensure_ascii=False, indent=0)
 
 
+
+# ---------- 같은 소식 다시 보내지 않기 ----------
+import re as _re
+from datetime import datetime as _dt, timedelta as _td, timezone as _tz
+_KST = _tz(_td(hours=9))
+_TEAMW = {"KT","kt","삼성","KIA","LG","두산","SSG","롯데","NC","한화","키움","라이온즈","타이거즈","트윈스","베어스","랜더스","자이언츠","다이노스","이글스","히어로즈","위즈"}
+_GENERIC = {"프로야구", "오피셜", "공식발표", "단독", "속보", "영입", "계약", "재계약", "완료", "연봉", "역대", "최고", "최고액", "구단",
+            "외국인", "선수", "투수", "타자", "포수", "내야수", "외야수", "감독", "코치", "트레이드", "이적", "결별", "합류", "만에", "올해", "내년",
+            "시즌", "금액", "대우", "기록", "확정", "발표", "공식", "결국", "모두", "이번", "우승", "주역", "새로", "깜짝", "것", "있다", "없다"}
+
+
+def _toks(t):
+    out = set()
+    for w in _re.findall(r"[가-힣A-Za-z0-9.]{2,}", t):
+        if len(w) > 2 and w[-1] in "은는이가을를과와의도에로만":
+            w = w[:-1]
+        out.add(w)
+    return out
+
+
+def same_story(a, b):
+    A, B = _toks(a), _toks(b)
+    shared = A & B
+    key = {w for w in shared if w not in _GENERIC and w not in _TEAMW}
+    if key and len(shared) >= 2:
+        return True
+    return bool(A and B) and len(shared) / min(len(A), len(B)) >= 0.5
+
+
+def recent(d, days=1):
+    """기사 날짜(YYYY-MM-DD)가 오늘 또는 어제(한국 시각)인지"""
+    try:
+        return d >= (_dt.now(_KST) - _td(days=days)).strftime("%Y-%m-%d")
+    except Exception:  # noqa: BLE001
+        return False
+
 def main():
     first = not os.path.exists(STATE)
     st = load("notified.json", {})
@@ -77,21 +113,35 @@ def main():
 
     # 1) 새 스토브리그 소식 (오래된 것부터 보냄)
     items = (load("stove-news.json", {}) or {}).get("items") or []
+    told = st.get("told")  # 이미 알린 소식 제목 (같은 소식의 다른 기사도 다시 안 보냄)
+    if told is None:  # 이 기능을 처음 켤 때: 지금까지의 소식은 모두 이미 알린 것으로
+        told = [x["t"] for x in items] + [x["t"] for x in (load("kbo-news.json", {}) or load("lck-news.json", {}) or {}).get("items", [])]
     fresh = [x for x in items if x.get("u") and x["u"] not in sent_news and x.get("t") not in sent_news]
+    news_new = []
+    for x in fresh:
+        if not recent(x.get("d", "")) or any(same_story(x["t"], t) for t in told + [y["t"] for y in news_new]):
+            continue
+        news_new.append(x)
     if first:
         out_news = [x["u"] for x in items]  # 처음 켤 때 이미 있던 소식은 보내지 않음
     else:
-        for x in reversed(fresh[:MAX_NEWS]):  # 최신 몇 건만, 오래된 것부터
+        for x in reversed(news_new[:MAX_NEWS]):  # 새 소식 몇 건만, 오래된 것부터
             emit(["news"], "스토브리그 소식", x["t"], x["u"], "n:" + x["u"][-40:])
         out_news = [x["u"] for x in fresh]
+        told = told + [x["t"] for x in news_new[:MAX_NEWS]]
 
     # 1-2) 새 KBO 공식 소식 (공지·보도자료)
     kitems = (load("kbo-news.json", {}) or {}).get("items") or []
     seeded = "kbo" in st
     sent_kbo = set(st.get("kbo", []))
     kfresh = [x for x in kitems if x.get("u") and x["u"] not in sent_kbo]
+    kfresh_send = []
+    for x in kfresh:
+        if recent(x.get("d", "")) and not any(same_story(x["t"], t) for t in told + [y["t"] for y in kfresh_send]):
+            kfresh_send.append(x)
     if seeded and not first:
-        for x in reversed(kfresh[:MAX_NEWS]):
+        told = told + [x["t"] for x in kfresh_send[:MAX_NEWS]]
+        for x in reversed(kfresh_send[:MAX_NEWS]):
             emit(["news"], "KBO 공식 소식", x["t"], x["u"], "k:" + x["u"][-40:])
     out_kbo = [x["u"] for x in kfresh]
 
@@ -136,13 +186,13 @@ def main():
                 out_game.append(key)
 
     save_events()
-    if not first and seeded and not out_news and not out_game and not out_kbo:
+    if not first and seeded and "told" in st and not out_news and not out_game and not out_kbo:
         print("새 알림 없음")
         return
     keep_news = (list(sent_news) + out_news)[-300:]
     keep_game = (list(sent_game) + out_game)[-600:]
     with open(STATE, "w", encoding="utf-8") as f:
-        json.dump({"news": keep_news, "games": keep_game, "kbo": (list(sent_kbo) + out_kbo)[-300:]}, f, ensure_ascii=False, indent=0)
+        json.dump({"news": keep_news, "games": keep_game, "kbo": (list(sent_kbo) + out_kbo)[-300:], "told": told[-150:]}, f, ensure_ascii=False, indent=0)
     print("보낸 기록 저장", len(out_news), len(out_game))
 
 
