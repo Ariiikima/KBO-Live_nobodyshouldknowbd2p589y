@@ -157,7 +157,7 @@ body.lock{position:fixed;left:0;right:0;overflow:hidden}
 .pinfo dd{margin:0;padding:9px 0;border-top:1px solid var(--line);font-weight:600;font-size:14px}
 .pinfo dt:first-of-type,.pinfo dd:first-of-type{border-top:0}
 .pinfo .arr{color:var(--sub);font-weight:400;margin:0 4px}
-a.nrow{color:inherit;text-decoration:none;grid-template-columns:44px minmax(0,1fr)}
+a.nrow{color:inherit;text-decoration:none;grid-template-columns:54px minmax(0,1fr)}
 .nsrc{display:block;font-size:12px;color:var(--sub);margin-top:2px}
 .sech{font-size:15px;margin:18px 4px 10px}.sech small{color:var(--sub);font-weight:600;font-size:12px;margin-left:4px}
 .rrow .no{width:34px;text-align:center;font-weight:800;color:var(--sub);font-variant-numeric:tabular-nums;flex:none}
@@ -577,17 +577,23 @@ function vMatches(){if(setOf(YR).empty)return vNow();
 
 /* ---------- 소식 ---------- */
 let KN=null,SN=null;
-for(const [f,set] of [['lck-news',v=>KN=v],['stove-news',v=>SN=v]])
+for(const [f,set] of [['lck-news',v=>KN=v.filter(n=>!/ vs .*\d[–-]\d/.test(n.t))],['stove-news',v=>SN=v]])
  fetch(`data/${f}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.items){set(j.items);if(cur==='news')V.innerHTML=VIEWS[cur]()}}).catch(()=>{});
 const nwords=t=>new Set((t.match(/[가-힣A-Za-z0-9]{2,}/g)||[]).filter(w=>!['LCK','LoL','롤','계약','영입','재계약','오피셜','공식'].includes(w)));
 const nsame=(a,b)=>{const A=nwords(a),B=nwords(b);if(!A.size||!B.size)return false;let n=0;A.forEach(w=>{if(B.has(w))n++});return n/Math.min(A.size,B.size)>=.5};
 function stoveList(){const now=NEWS.map(([d,m,u])=>({d:'2026-'+d.replace('.','-'),t:m,u}));
  const auto=(SN||[]).filter(a=>!now.some(c=>nsame(a.t,c.t)));
  return [...auto,...now].sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0).slice(0,30)}
-const nrow=n=>`<a class="nrow" href="${esc(n.u)}" target="_blank" rel="noopener"><span class="md">${n.d.slice(5).replace('-','.')}</span><span>${esc(n.t)}</span></a>`;
-const yIn=x=>x.d.slice(0,4)===String(YR);
-function vNews(){if(CMP!=='lck'||YR!==2026)return cNews();const k=(KN||[]).filter(yIn);return `<section class="card"><div class="ch">이적 · 계약 소식<small>자동 업데이트</small></div>${stoveList().filter(yIn).map(nrow).join('')}</section>${k.length?`<section class="card"><div class="ch">LCK 소식<small>자동 업데이트</small></div>${k.slice(0,15).map(nrow).join('')}</section>`:''}
- <p class="disc">소식을 누르면 기사가 새 창으로 열려요.</p>`}
+const nyr=String(new Date(Date.now()+9*3600e3).getUTCFullYear());
+const nrow=n=>`<a class="nrow" href="${esc(n.u)}" target="_blank" rel="noopener"><span class="md">${(n.d.slice(0,4)===nyr?n.d.slice(5):n.d.slice(2)).replace(/-/g,'.')}</span><span>${esc(n.t)}</span></a>`;
+/* 소식은 위에서 고른 연도와 상관없이 늘 같은 목록을 최신순으로 보여줌 */
+const nuniq=l=>{const s=new Set();return l.filter(n=>!s.has(n.u+n.t)&&s.add(n.u+n.t)).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0)};
+const seasonNews=id=>Object.keys(SETS).flatMap(y=>SETS[y].comps.filter(c=>c.id===id).flatMap(c=>c.news.map(([d,t,u])=>({d:y+'-'+d.replace('.','-'),t,u}))));
+const ncard=(h,l,auto)=>l.length?`<section class="card"><div class="ch">${h}${auto?'<small>자동 업데이트</small>':''}</div>${l.map(nrow).join('')}</section>`:'';
+function vNews(){const st=stoveList(),k=KN||[],c=CP(CMP);let top='',old='';
+ if(CMP==='lck'){const seen=new Set([...st,...k].map(n=>n.u));old=ncard('지난 시즌 소식',nuniq(seasonNews('lck')).filter(n=>!seen.has(n.u)))}
+ else top=ncard(c.n+' 소식',nuniq([...[...st,...k].filter(n=>c.re.test(n.t)),...seasonNews(CMP)]).slice(0,30),1);
+ return top+ncard('이적 · 계약 소식',st,1)+ncard('LCK 소식',k.slice(0,15),1)+old+'<p class="disc">연도를 바꿔도 소식은 항상 최신순으로 보여요. 소식을 누르면 기사가 새 창으로 열려요.</p>'}
 
 /* ---------- 순위 ---------- */
 let rdTab='all';
@@ -835,10 +841,6 @@ function cStats(){const c=CP(CMP),p=c.mvp&&pidOf(c.mvp[1]),lk=c.place.filter(([,
  ${c.ros?`<section class="card"><div class="ch">${c.ros[0]==='kor'?'국가대표 명단':'우승 로스터'}<small>${TT(c.ros[0]).k}</small></div>${c.ros[1].map((n,i)=>{const q=PL[pidOf(n)];if(!q)return `<div class="lrow ru"><span class="lrk">${PAB[POS[i]][0]}</span><span class="nm">${n}<small>${POS[i]}</small></span></div>`;return `<button class="lrow ru" data-pl="${q.id}"><span class="lrk">${PAB[q.pos][0]}</span><span class="nm">${n}<small>${q.pos}</small></span><span class="sub2">2027 ${T[q.t].k}</span><span class="chev">›</span></button>`}).join('')}</section>`:''}
  ${lk.length?`<section class="card"><div class="ch">LCK 팀 성적</div>${lk.map(([r,k,n])=>`<button class="lrow ru" data-team="${k}">${bd(k)}<span class="nm">${T[k].k}<small>${n}</small></span><span class="v">${r==='-'?'':r+'위'}</span></button>`).join('')}</section>`:''}
  <p class="disc">선수나 팀을 누르면 자세한 정보가 열려요.</p>`}
-function cNews(){const c=CP(CMP),D=l=>l.map(([d,t,u])=>({d:YR+'-'+d.replace('.','-'),t,u}));
- const l=[...(SN||[]),...(KN||[])].filter(x=>yIn(x)&&(CMP==='lck'||c.re.test(x.t))),own=[...D(c.news),...(YR===2026?D(NEWS).filter(n=>c.re.test(n.t)&&!c.news.some(m=>m[2]===n.u)):[])];
- const all=[...l,...own].sort((a,b)=>a.d<b.d?1:-1).slice(0,30);if(!all.length)return noData('아직 모인 소식이 없어요.');
- return `<section class="card"><div class="ch">${YR} ${c.n} 소식${cy()?'<small>자동 업데이트</small>':''}</div>${all.map(nrow).join('')}</section><p class="disc">소식을 누르면 기사가 새 창으로 열려요.</p>`}
 function teamGames(k){return COMPS.map(c=>{const l=c.ser.flatMap(s=>s.g.filter(g=>g.a===k||g.h===k).map(g=>({...g,no:s.g.length>1&&g.no&&g.no!==s.n?s.n+' '+g.no:s.n})));return l.length?`<section class="card"><div class="ch">${YR} ${c.n}<small>${l.length}경기</small></div>${l.map(mrow).join('')}</section>`:''}).join('')}
 function xTeamSheet(k){const t=X[k];if(!t)return;open(`<div class="shh" style="background:${t.c};color:#fff">${bd(k,'xl')}<button class="x" aria-label="닫기" style="color:#fff">×</button><h2>${t.n}</h2><p>${t.r}</p></div><div class="shb">${teamGames(k)||'<section class="card"><div class="lvempty">정리된 경기가 아직 없어요.</div></section>'}</div>`)}
 const cbtn=document.getElementById('cbtn'),cmenu=document.getElementById('cmenu');
