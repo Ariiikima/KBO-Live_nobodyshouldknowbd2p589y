@@ -17,7 +17,7 @@ import urllib.request
 PREFIX = os.environ.get("NTFY_PREFIX") or "lcklive-7hq2vm4xke"
 SERVER = "https://ntfy.sh"
 _REPO = (os.environ.get("GITHUB_REPOSITORY") or "ariiikima/LCK-Live").split("/")
-SITE = os.environ.get("LCK_SITE") or f"https://{_REPO[0].lower()}.github.io/{_REPO[1]}/lck/"
+SITE = os.environ.get("LCK_SITE") or f"https://{_REPO[0].lower()}.github.io/{_REPO[1]}/vfd2b76a3a47d7d31aa/"
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 STATE = os.path.join(ROOT, "data", "notified.json")
 TEAMS = {"gen": "젠지", "hle": "한화생명", "t1": "T1", "dk": "디플러스", "kt": "kt",

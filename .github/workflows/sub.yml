@@ -1,4 +1,4 @@
-name: LCK 경기 업데이트
+name: 보조 업데이트
 
 on:
   schedule:
@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['lck/**', '.github/workflows/lck.yml']
+    paths: ['vfd2b76a3a47d7d31aa/**', '.github/workflows/sub.yml']
 
 permissions:
   contents: write
@@ -17,7 +17,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: lck-update
+  group: sub-update
   cancel-in-progress: false
 
 jobs:
@@ -31,26 +31,26 @@ jobs:
       - name: 경기 결과 가져오기
         id: fetch
         run: |
-          python3 lck/scripts/fetch_lol.py
+          python3 vfd2b76a3a47d7d31aa/scripts/fetch_lol.py
           # 소식은 매시 한 번이면 충분
-          if [ "$(date -u +%M)" -lt 5 ] || [ "${{ github.event.schedule }}" != "2-59/5 6-15 * 1-11 *" ]; then python3 lck/scripts/fetch_news.py || true; fi
+          if [ "$(date -u +%M)" -lt 5 ] || [ "${{ github.event.schedule }}" != "2-59/5 6-15 * 1-11 *" ]; then python3 vfd2b76a3a47d7d31aa/scripts/fetch_news.py || true; fi
           # 선수단은 하루 한 번 (한국 오전 9시대) 또는 직접 실행할 때
-          if [ "${{ github.event_name }}" != "schedule" ] || [ "$(date -u +%H)" = "00" ]; then python3 lck/scripts/fetch_lol.py rosters || true; fi
+          if [ "${{ github.event_name }}" != "schedule" ] || [ "$(date -u +%H)" = "00" ]; then python3 vfd2b76a3a47d7d31aa/scripts/fetch_lol.py rosters || true; fi
           # 휴대폰 알림 (ntfy) — 새 소식·경기 소식만
-          python3 lck/scripts/notify.py || true
+          python3 vfd2b76a3a47d7d31aa/scripts/notify.py || true
           # 비시즌에 자동 실행이 꺼지지 않도록 매달 1일 한 번 기록을 남김
-          if [ "$(date -u +%d)" = "01" ] && [ "$(date -u +%H)" = "00" ]; then date -u +%FT%TZ > lck/data/heartbeat.txt; fi
+          if [ "$(date -u +%d)" = "01" ] && [ "$(date -u +%H)" = "00" ]; then date -u +%FT%TZ > vfd2b76a3a47d7d31aa/data/heartbeat.txt; fi
           # 새 소식이 없어도 '마지막 확인 시각'은 남김 (화면 위 업데이트 시각)
-          if [ -n "$(git status --porcelain lck/data)" ] || [ "${{ github.event_name }}" != "push" ]; then TZ=Asia/Seoul date '+{"t":"%Y-%m-%dT%H:%M:%S+09:00"}' > lck/data/checked.json; fi
-          if [ -n "$(git status --porcelain lck/data)" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; else echo "changed=false" >> "$GITHUB_OUTPUT"; fi
+          if [ -n "$(git status --porcelain vfd2b76a3a47d7d31aa/data)" ] || [ "${{ github.event_name }}" != "push" ]; then TZ=Asia/Seoul date '+{"t":"%Y-%m-%dT%H:%M:%S+09:00"}' > vfd2b76a3a47d7d31aa/data/checked.json; fi
+          if [ -n "$(git status --porcelain vfd2b76a3a47d7d31aa/data)" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; else echo "changed=false" >> "$GITHUB_OUTPUT"; fi
 
       - name: 바뀐 데이터 저장
         if: steps.fetch.outputs.changed == 'true'
         run: |
-          git config user.name "lck-live-bot"
+          git config user.name "kbo-live-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add lck/data
-          git commit -m "LCK 경기 데이터 업데이트 $(TZ=Asia/Seoul date '+%m-%d %H:%M')"
+          git add vfd2b76a3a47d7d31aa/data
+          git commit -m "데이터 업데이트 $(TZ=Asia/Seoul date '+%m-%d %H:%M')"
           git pull --rebase -X theirs --quiet || { git rebase --abort; git pull --no-rebase -X ours --quiet --no-edit; }
           git push
 
