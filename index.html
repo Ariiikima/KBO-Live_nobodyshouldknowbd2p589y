@@ -45,6 +45,12 @@ main{padding:12px}
 .sub{color:var(--sub)}
 .nch{display:flex;align-items:center;gap:10px;padding:11px 16px;border-top:1px solid var(--line)}.nch .nm{flex:1;min-width:0;font-weight:700;font-size:14.5px}.nch .nm small{display:block;font-weight:500;color:var(--sub);font-size:12px;margin-top:2px;word-break:break-all}.nch .nsub{font-weight:500;color:var(--sub);font-size:12px}.chb{width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;font-weight:800;font-size:15px;text-align:left;cursor:pointer}.card>.chb:last-child{border-bottom:0}.chb small{display:flex;align-items:center;gap:8px}.chb .tw{font-size:20px;line-height:1;transition:transform .15s;display:inline-block}.chb .tw.op{transform:rotate(90deg)}.onb{background:#16a34a;color:#fff;font-size:11.5px;padding:2px 8px;border-radius:99px}
 .sub2{color:var(--sub);font-size:12px;font-weight:500}
+button.pill{border:0;font:inherit;color:var(--ink);cursor:pointer}
+.pill.yr{min-height:38px;display:flex;align-items:center;gap:5px;padding-inline:12px;font-size:14px;font-weight:700}.pill.yr svg{width:10px;height:7px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}.pill.yr[aria-expanded=true] svg{transform:rotate(180deg)}
+.cmenu{position:absolute;right:12px;top:calc(100% + 6px);width:190px;max-height:70vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.35);padding:6px;z-index:20}
+.cmenu button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:7px 12px;border:0;background:none;color:var(--ink);font:inherit;border-radius:11px;text-align:left;font-weight:700;cursor:pointer}.cmenu button:hover{background:var(--card2)}.cmenu small{display:block;font-weight:500;font-size:12px;color:var(--sub)}.cmenu [aria-current=true]{color:var(--acc);background:var(--card2)}.cmenu i{font-style:normal;font-weight:800}
+.ybn{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.ybn b{font-size:15px}.ybn small{display:block;color:var(--sub);font-size:12.5px;font-weight:500;margin-top:2px}.ybn .chev{margin-left:auto}
+.champ{display:flex;align-items:center;gap:14px;padding:18px 16px}.champ b{font-size:19px}.champ small{display:block;color:var(--sub);font-size:13px;font-weight:500;margin-top:3px}
 .pbtn{border:0;background:#16a34a;color:#fff;font:inherit;font-size:13.5px;font-weight:800;padding:8px 14px;border-radius:99px;cursor:pointer;flex:none}.pbtn.on{background:var(--card2);color:var(--ink)}
 .cpy{border:0;background:var(--card2);color:var(--ink);font:inherit;font-size:13px;font-weight:700;padding:7px 12px;border-radius:99px;cursor:pointer;flex:none}.ln.sub{color:var(--sub);font-size:13px}
 .ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translate(-50%,0);z-index:60;opacity:0;pointer-events:none;background:var(--card,#222);color:var(--sub,#aaa);font-size:12.5px;font-weight:600;padding:7px 14px;border-radius:99px;box-shadow:0 2px 10px rgba(0,0,0,.25);transition:opacity .15s}
@@ -267,7 +273,8 @@ nav button[aria-current=page]{color:var(--acc)}
   <header class="bar">
     <div class="lg"><img src="icons/logo.svg" alt="KBO" width="44" height="44"></div>
     <div><h1>KBO 리그</h1><p><span id="sea">2026 시즌 종료</span> · <span id="upd">데이터 기준 2026.12.21</span></p></div>
-    <span class="pill">2026</span>
+    <button class="pill yr" id="ybtn" aria-haspopup="true" aria-expanded="false" aria-controls="ymenu" aria-label="연도 선택"><span id="yname">2026</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.5 6 6l4.5-4.5"/></svg></button>
+    <div class="cmenu ym" id="ymenu" aria-label="연도 선택" hidden></div>
   </header>
   <main id="v"></main>
 </div>
@@ -729,8 +736,9 @@ function mrow(g){const aw=g.as>g.hs;return `<button class="mrow" data-game="${g.
  <span class="sc"><span class="${aw?'':'lo'}">${g.as}</span> - <span class="${aw?'lo':''}">${g.hs}</span></span>
  <span class="tm ${aw?'los':'win'}">${bd(g.h)}${T[g.h].k}</span></button>`}
 function vMatches(){
+ if(YR!==2026)return YR===SYEAR?vMatchesNext():vMatchesPast(YR);
  const g=GAMES.ks5;
- return `${liveCard()}${upcomingCard()}<section class="card"><button class="hero" data-game="ks5" style="width:100%">
+ return `${nextBanner()}<section class="card"><button class="hero" data-game="ks5" style="width:100%">
   <div class="hero-top"><span>한국시리즈 · ${g.no}</span><span>${g.d} · 대구</span></div>
   <div class="hrow"><div class="ht">${bd('kt','lgb')}${T.kt.k}</div>
    <div><div class="hs"><span class="lo">${g.as}</span><i>:</i><span>${g.hs}</span></div><span class="ft">경기 종료</span></div>
@@ -757,6 +765,7 @@ function vNews(){const st=stoveList(),last=st.length?st[0].d:'';return `<section
 
 /* ---------- 순위 ---------- */
 function vTable(){
+ if(YR!==2026)return vTableY(YR);
  const max=pct(TOP);
  return `<section class="card"><div class="ch">${LIVE_ST?`정규시즌 순위<small>${LIVE_ST} 기준</small>`:'정규시즌 최종 순위<small>144경기</small>'}</div>
  <div class="legend"><span><i style="background:var(--acc)"></i>한국시리즈 직행</span><span><i style="background:#3b82f6"></i>플레이오프</span><span><i style="background:#f59e0b"></i>준플레이오프</span><span><i style="background:#14b8a6"></i>와일드카드</span></div>
@@ -782,7 +791,7 @@ function lcard(x){const side=BAT.includes(x)?'bat':'pit',l=LEAD&&LEAD[side]&&LEA
  <button class="lrow" ${pidOf(x.p,x.t)!==null?`data-pl="${pidOf(x.p,x.t)}"`:`data-team="${x.t}"`}>${bd(x.t)}<span class="nm">${x.p}<small>${T[x.t].n}</small></span><span class="v">${x.v}</span></button>
  ${x.r?`<button class="lrow ru" ${pidOf(x.r.p,x.r.t)!==null?`data-pl="${pidOf(x.r.p,x.r.t)}"`:`data-team="${x.r.t}"`}>${bd(x.r.t)}<span class="nm">${x.r.p}<small>${T[x.r.t].n}</small></span><span class="v">${x.r.v}</span></button>`:''}
  ${x.tag?`<span class="tag">${x.tag}</span>`:''}</section>`}
-function vStats(){const seg=`<div class="seg" role="group" aria-label="기록 구분"><button data-st="bat" aria-pressed="${statTab==='bat'}">타자</button><button data-st="pit" aria-pressed="${statTab==='pit'}">투수</button><button data-st="aw" aria-pressed="${statTab==='aw'}">수상</button><button data-st="pl" aria-pressed="${statTab==='pl'}">선수 찾기</button></div>`;
+function vStats(){if(YR!==2026&&statTab!=='pl')return vStatsY(YR);const seg=`<div class="seg" role="group" aria-label="기록 구분"><button data-st="bat" aria-pressed="${statTab==='bat'}">타자</button><button data-st="pit" aria-pressed="${statTab==='pit'}">투수</button><button data-st="aw" aria-pressed="${statTab==='aw'}">수상</button><button data-st="pl" aria-pressed="${statTab==='pl'}">선수 찾기</button></div>`;
  if(statTab==='aw'){const row=(lab,n,k,ex)=>{const id=pidOf(n);const p=id!==null?PL[id]:null;return `<button class="lrow" ${id!==null?`data-pl="${id}"`:`data-team="${k}"`}>${p?`<span class="av">${jersey(Object.assign({},p,{t:k}))}</span>`:bd(k)}<span class="nm">${n}<small>${lab} · ${T[k].k}${ex?' · '+ex:''}</small></span><span class="chev">›</span></button>`};
   const big=(h,[n,k,ex])=>{const id=pidOf(n);const p=PL[id];return `<section class="card"><div class="ch">${h}</div><button class="lrow" data-pl="${id}"><span class="av">${jersey(Object.assign({},p,{t:k}))}</span><span class="nm" style="font-size:18px">${n}<small>${T[k].n} · ${ex}</small></span><span class="chev">›</span></button></section>`};
   return `${seg}<div class="grid">${big('정규시즌 MVP',AW.mvp)}${big('신인상',AW.roy)}</div>
@@ -843,7 +852,11 @@ function notiCard(mine){const ks=mine.length?mine:[];
   ${ks.length?'':'<div class="ln sub">팀을 팔로우하면 그 팀 경기 알림 채널도 여기 나와요.</div>'}</section>`}
 function vFollow(){
  const mine=ORDER.filter(k=>fol.includes(k));
- return `${mine.length?mine.map(k=>{const t=T[k],i=ORDER.indexOf(k);return `<section class="card"><button class="lrow" data-team="${k}">${bd(k,'lgb')}<span class="nm" style="font-size:17px">${t.n}<small>${i+1}위 · ${t.w}승 ${t.d}무 ${t.l}패 · 승률 ${f3(pct(t))}</small></span>${t.champ?CUP:''}</button>
+ return `${mine.length?mine.map(k=>{const t=T[k],i=ORDER.indexOf(k);
+  if(YR!==2026){const st=yStand(YR),r=st&&st.find(x=>x.team===k),ps=YR===SYEAR?'':psResult(YR,k);
+   return `<section class="card"><button class="lrow" data-team="${k}">${bd(k,'lgb')}<span class="nm" style="font-size:17px">${t.n}<small>${YR}년 · ${r?`${r.rank}위 · ${r.w}승 ${r.d}무 ${r.l}패${r.w+r.l?` · 승률 ${f3(r.w/(r.w+r.l))}`:''}`:'개막 전 · 아직 경기 기록이 없어요'}</small></span>${ps==='한국시리즈 우승'?CUP:''}</button>
+   ${YR===SYEAR?'':`<div class="xnote">${ps||'가을야구 진출 실패'}</div>`}${YR===SYEAR?folSched(k):''}</section>`}
+  return `<section class="card"><button class="lrow" data-team="${k}">${bd(k,'lgb')}<span class="nm" style="font-size:17px">${t.n}<small>${i+1}위 · ${t.w}승 ${t.d}무 ${t.l}패 · 승률 ${f3(pct(t))}</small></span>${t.champ?CUP:''}</button>
   <div class="xnote">${t.ps||'가을야구 진출 실패'}</div>${folSched(k)}</section>`}).join(''):`<section class="card"><div class="empty">응원하는 팀에 별을 눌러 팔로우하면<br>여기서 바로 모아볼 수 있어요.</div></section>`}
  <section class="card"><div class="ch">전체 팀</div><div class="tgrid">${ORDER.map(k=>`<button class="tt ${fol.includes(k)?'on':''}" data-fol="${k}" aria-pressed="${fol.includes(k)}">${bd(k)}${T[k].k}${STAR}</button>`).join('')}</div></section>
  ${notiCard(mine)}`}
@@ -945,10 +958,10 @@ function boxHtml(b,tab){
 function gameSheet(id,tab='away'){
  let gid=id,meta=null;
  if(GAMES[id]){meta=GAMES[id];gid=gidOf(meta)}
- const pg=PS&&PS.find(g=>g.id===gid),lv=LIVE&&(LIVE.games||[]).find(g=>g.id===gid);
+ const pg=(PS&&PS.find(g=>g.id===gid))||Object.values(SEAS).map(x=>(x.ps||[]).find(g=>g.id===gid)).find(Boolean),lv=LIVE&&(LIVE.games||[]).find(g=>g.id===gid);
  const head=(b)=>{const a=b?b.away.team:pg?pg.away:lv?lv.away:meta.a,h=b?b.home.team:pg?pg.home:lv?lv.home:meta.h;
   const as=b?b.away.r:pg?pg.as:lv?lv.as:meta.as,hs=b?b.home.r:pg?pg.hs:lv?lv.hs:meta.hs,aw=as>hs;
-  const si=pg?scInfo(pg.sc):null,title=meta?`${meta.ser.n} · ${meta.no}`:si&&si.ser?`${(SER.find(s=>s.id===si.ser)||{}).n||''} · ${si.no}`:'정규시즌';
+  const si=pg?scInfo(pg.sc):null,title=meta?`${meta.ser.n} · ${meta.no}`:si&&si.ser?`${pg.date.slice(0,4)} ${SERN[si.ser]||''} · ${si.no}`:'정규시즌';
   const d=(b&&b.date)||(pg&&pg.date)||(lv&&lv.date)||'';
   const st=lv&&lv.state==='진행'?`<span class="ft"><b class="lvdot">LIVE</b> ${lv.inning||''}</span>`:'<span class="ft">경기 종료</span>';
   return `<div class="shh"><button class="x" aria-label="닫기">×</button><p class="sub">${title}${d?' · '+d.replace(/-/g,'.'):''}</p>
@@ -966,11 +979,76 @@ function gameSheet(id,tab='away'){
 const kst=()=>new Date(Date.now()+9*3600e3);
 const SYEAR=(()=>{const k=kst();return k.getUTCMonth()>=10?k.getUTCFullYear()+1:k.getUTCFullYear()})();
 let SCHED=null;
-fetch(`data/schedule-${SYEAR}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.games){SCHED=j.games.filter(g=>T[g.away]&&T[g.home]);seasonHead();if(cur==='matches'||cur==='following')V.innerHTML=VIEWS[cur]()}}).catch(()=>{});
+fetch(`data/schedule-${SYEAR}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.games){SCHED=j.games.filter(g=>T[g.away]&&T[g.home]);if(!yrPicked&&ddays()!==null&&ddays()<=0){YR=SYEAR;loadYear(YR)}seasonHead();if(cur==='matches'||cur==='following')V.innerHTML=VIEWS[cur]()}}).catch(()=>{});
 const todayStr=()=>kst().toISOString().slice(0,10);
-function seasonHead(){if(!SCHED||!SCHED.length)return;const t=todayStr(),o=SCHED[0].date,el=document.getElementById('sea'),pill=document.querySelector('.bar .pill');if(!el)return;
- if(t<o){const dd=Math.round((Date.UTC(+o.slice(0,4),+o.slice(5,7)-1,+o.slice(8,10))-Date.UTC(+t.slice(0,4),+t.slice(5,7)-1,+t.slice(8,10)))/864e5);el.textContent=`${SYEAR} 개막 D-${dd}`}
- else{el.textContent=`${SYEAR} 시즌 진행 중`;if(pill)pill.textContent=SYEAR}}
+/* ---------- 연도 선택 ---------- */
+const YEARS=[SYEAR,SYEAR-1,SYEAR-2];
+let YR=SYEAR-1,yrPicked=false;
+const SEAS={};const SERN={wc:'와일드카드 결정전',spo:'준플레이오프',po:'플레이오프',ks:'한국시리즈'};
+const getJ=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
+function loadYear(y){if(y===2026||SEAS[y])return;const o=SEAS[y]={};const re=()=>{if(YR===y)V.innerHTML=VIEWS[cur]()};
+ getJ(`data/season-${y}.json`).then(j=>{if(j){o.standings=j.standings;o.leaders=j.leaders}re()});
+ getJ(`data/standings-${y}.json`).then(j=>{if(j&&j.standings&&!o.standings)o.standings=j.standings;re()});
+ getJ(`data/leaders-${y}.json`).then(j=>{if(j&&(!o.leaders||!Object.keys(o.leaders.bat||{}).length))o.leaders=j;re()});
+ getJ(`data/postseason-${y}.json`).then(j=>{if(j&&j.games)o.ps=j.games;re()})}
+function yStand(y){if(y===SYEAR&&LIVE&&LIVE.season===y&&(LIVE.standings||[]).length===10)return LIVE.standings.map((r,i)=>({...r,rank:r.rank||i+1}));
+ const o=SEAS[y];return o&&o.standings&&o.standings.length===10?o.standings:null}
+function series(y){const l=(SEAS[y]&&SEAS[y].ps)||[];const out=[];
+ for(const id of ['ks','po','spo','wc']){const g=l.filter(x=>scInfo(x.sc).ser===id);if(!g.length)continue;
+  const f=g.find(x=>x.state!=='취소')||g[0],a=f.away,h=f.home,w={};g.forEach(x=>{if(x.state!=='종료'||x.as===x.hs)return;const k=x.as>x.hs?x.away:x.home;w[k]=(w[k]||0)+1});
+  const need={ks:4,po:3,spo:3,wc:2}[id];const win=Object.keys(w).find(k=>w[k]+(id==='wc'&&k===h?1:0)>=need);
+  out.push({id,n:SERN[id],g,a,h,w,win})}
+ return out}
+function psResult(y,k){const S=series(y);const ks=S.find(s=>s.id==='ks');if(ks&&ks.win===k)return '한국시리즈 우승';
+ for(const s of S){if(s.a===k||s.h===k){return s.id==='ks'?'한국시리즈 준우승':`${s.n} ${s.win===k?'승리':'진출'}`}}return ''}
+function nextBanner(){const dd=ddays();if(dd===null)return '';const o=SCHED[0].date;
+ return `<section class="card"><button class="ybn" data-year="${SYEAR}">${bd(SCHED[0].home)}<span><b>${SYEAR} 시즌 ${dd>0?`개막 D-${dd}`:'진행 중'}</b><small>${+o.slice(5,7)}월 ${+o.slice(8,10)}일 개막 · 일정과 경기 예정 보기</small></span><span class="chev">›</span></button></section>`}
+function emptyCard(h,msg){return `<section class="card"><div class="ch">${h}</div><div class="lvempty">${msg}</div></section>`}
+function vMatchesNext(){const dd=ddays(),played=(SCHED||[]).some(g=>g.state==='종료')||(LIVE&&LIVE.season===SYEAR&&(LIVE.games||[]).length);
+ return `${LIVE&&LIVE.season===SYEAR?liveCard():''}${upcomingCard()}
+ ${played?'':emptyCard(`${SYEAR} 경기 결과`,`아직 치른 경기가 없어요.${dd!==null&&dd>0?` 개막(D-${dd})하면`:' 경기가 끝나면'} 결과와 상세 기록이 자동으로 이 자리에 쌓여요.`)}
+ ${emptyCard(`${SYEAR} 포스트시즌`,'정규시즌이 끝난 뒤 10월에 시작해요.')}
+ <p class="disc">${SYEAR} 시즌 정보는 KBO 발표에 맞춰 자동으로 업데이트돼요.</p>`}
+function vMatchesPast(y){const S=series(y),st=yStand(y),ks=S.find(s=>s.id==='ks');
+ if(!S.length&&!st)return emptyCard(`${y} 시즌`,'기록을 불러오는 중이에요…');
+ const ch=ks&&ks.win;
+ return `${ch?`<section class="card"><div class="champ">${bd(ch,'lgb')}<span><b>${T[ch].n}</b><small>${y} 한국시리즈 우승 · ${T[ks.a].k} ${ks.w[ks.a]||0} - ${ks.w[ks.h]||0} ${T[ks.h].k}</small></span>${CUP}</div>
+  ${st?`<div class="facts"><div><b>${T[st[0].team].k}</b><span>정규시즌 1위</span></div><div><b>${st[0].w}승</b><span>${st[0].l}패 ${st[0].d}무</span></div><div><b>${st.reduce((n,r)=>n+r.g,0)/2}</b><span>정규시즌 경기</span></div></div>`:''}</section>`:''}
+ ${S.map(s=>`<section class="card"><div class="ch">${s.n}<small>${{ks:'7전 4선승',po:'5전 3선승',spo:'5전 3선승',wc:'4위 1승 안고 시작'}[s.id]}</small></div>
+  ${s.win?`<div class="ser">${bd(s.win)}${T[s.win].k} 시리즈 승리 <span class="sub" style="margin-left:auto">${T[s.a].k} ${s.w[s.a]||0} - ${s.w[s.h]||0} ${T[s.h].k}</span></div>`:''}
+  ${s.g.map(g=>{const no=scInfo(g.sc).no,d=g.date.slice(5).replace('-','.');
+   if(g.state==='취소')return `<div class="mrow lrw"><span class="md">${d}<br>${no}</span><span class="tm r los">${T[g.away].k}${bd(g.away)}</span><span class="sc"><small>우천취소</small></span><span class="tm los">${bd(g.home)}${T[g.home].k}</span></div>`;
+   return mrow({id:g.id,d,no,a:g.away,h:g.home,as:g.as,hs:g.hs})}).join('')}</section>`).join('')}
+ <p class="disc">${y} 시즌 KBO 공식 기록이에요. 경기를 누르면 상세 기록이 열려요.</p>`}
+function vTableY(y){const st=yStand(y);
+ if(!st){const pre=y===SYEAR;if(!pre)return emptyCard(`${y} 정규시즌 순위`,'기록을 불러오는 중이에요…');
+  return `<section class="card"><div class="ch">${y} 정규시즌 순위<small>개막 전</small></div>
+  <table><thead><tr><th>#</th><th>팀</th><th class="hm">경기</th><th>승</th><th>무</th><th>패</th><th>승률</th><th>차</th></tr></thead><tbody>
+  ${ORDER.map(k=>`<tr class="tap" data-team="${k}"><td class="rk">-</td><td><span class="tn">${bd(k)}${T[k].k}</span></td><td class="hm">0</td><td>0</td><td>0</td><td>0</td><td>-</td><td>-</td></tr>`).join('')}
+  </tbody></table></section><p class="disc">아직 개막 전이라 모든 팀이 0경기예요. 순서는 지난 시즌(2026) 순위예요. 시즌이 시작되면 순위가 자동으로 바뀌어요.</p>`}
+ const done=y!==SYEAR||st.every(r=>r.g>=144),ch=done?(series(y).find(s=>s.id==='ks')||{}).win:null,top=st[0],max=Math.max(...st.map(r=>r.w/Math.max(1,r.w+r.l)));
+ return `<section class="card"><div class="ch">${y} 정규시즌 ${done?'최종 순위<small>144경기</small>':`순위<small>${LIVE_ST||''} 기준</small>`}</div>
+ ${done?'<div class="legend"><span><i style="background:var(--acc)"></i>한국시리즈 직행</span><span><i style="background:#3b82f6"></i>플레이오프</span><span><i style="background:#f59e0b"></i>준플레이오프</span><span><i style="background:#14b8a6"></i>와일드카드</span></div>':''}
+ <table><thead><tr><th>#</th><th>팀</th><th class="hm">경기</th><th>승</th><th>무</th><th>패</th><th>승률</th><th>차</th></tr></thead><tbody>
+ ${st.map((r,i)=>{const g=((top.w-r.w)+(r.l-top.l))/2;return `<tr class="tap" data-team="${r.team}"><td class="rk" style="--q:${done?(Q[i]||'transparent'):'transparent'}">${r.rank||i+1}</td>
+  <td><span class="tn">${bd(r.team)}${T[r.team].k}${ch===r.team?CUP:''}</span></td><td class="hm">${r.g}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td><b>${r.w+r.l?f3(r.w/(r.w+r.l)):'-'}</b></td><td>${i?g.toFixed(1):'-'}</td></tr>`}).join('')}
+ </tbody></table></section>
+ <section class="card"><div class="ch">승률 한눈에 보기</div><div class="bars">
+ ${st.map(r=>{const p=r.w/Math.max(1,r.w+r.l);return `<div class="brow"><span>${T[r.team].k}</span><div class="btrack"><div style="width:${max?p/max*100:0}%;background:${T[r.team].bc||T[r.team].c}"></div></div><b>${r.w+r.l?f3(p):'-'}</b></div>`}).join('')}
+ </div></section><p class="disc">${y} 시즌 KBO 공식 기록이에요. 팀 상세 정보는 지금(2026 시즌 뒤) 기준이에요.</p>`}
+function vStatsY(y){const seg=`<div class="seg" role="group" aria-label="기록 구분"><button data-st="bat" aria-pressed="${statTab==='bat'}">타자</button><button data-st="pit" aria-pressed="${statTab!=='bat'}">투수</button><button data-st="pl" aria-pressed="false">선수 찾기</button></div>`;
+ const o=SEAS[y]||{},L=o.leaders&&o.leaders[statTab==='bat'?'bat':'pit'];
+ if(!L||!Object.keys(L).length)return `${seg}${emptyCard(`${y} ${statTab==='bat'?'타자':'투수'} 기록`,y===SYEAR?'아직 개막 전이라 기록이 없어요. 시즌이 시작되면 부문별 1~4위가 자동으로 나와요.':'기록을 불러오는 중이에요…')}`;
+ return `${seg}<div class="grid">${Object.entries(L).map(([k,l])=>`<section class="card"><div class="ch">${k==='승리'?'다승':k}<small>TOP 4</small></div>${l.slice(0,4).map((x,i)=>lrow(x,i===0)).join('')}</section>`).join('')}</div>
+ <p class="disc">${y} 정규시즌 부문별 1~4위예요(KBO 공식 기록). 선수 프로필은 지금 소속 기준이에요.</p>`}
+const ybtn=document.getElementById('ybtn'),ymenu=document.getElementById('ymenu');
+function ymenuSet(open){ymenu.hidden=!open;ybtn.setAttribute('aria-expanded',open);
+ if(open)ymenu.innerHTML=YEARS.map(y=>`<button data-year="${y}" aria-current="${y===YR}"><span>${y}년<small>${y===SYEAR?(ddays()!==null&&ddays()>0?'개막 전 · 일정':'시즌 진행 중'):'시즌 종료'}</small></span>${y===YR?'<i>✓</i>':''}</button>`).join('')}
+function setYear(y){YR=y;yrPicked=true;if(statTab==='aw'&&y!==2026)statTab='bat';loadYear(y);ymenuSet(false);seasonHead();go(cur,false);window.scrollTo(0,0)}
+const ddays=()=>{if(!SCHED||!SCHED.length)return null;const t=todayStr(),o=SCHED[0].date;return Math.round((Date.UTC(+o.slice(0,4),+o.slice(5,7)-1,+o.slice(8,10))-Date.UTC(+t.slice(0,4),+t.slice(5,7)-1,+t.slice(8,10)))/864e5)};
+function seasonHead(){const el=document.getElementById('sea'),yn=document.getElementById('yname');if(yn)yn.textContent=YR;if(!el)return;
+ if(YR!==SYEAR){el.textContent=`${YR} 시즌 종료`;return}
+ const dd=ddays();el.textContent=dd===null?`${SYEAR} 시즌`:dd>0?`${SYEAR} 개막 D-${dd}`:`${SYEAR} 시즌 진행 중`}
 function schedNext(){if(!SCHED)return [];const t=todayStr(),l=SCHED.filter(g=>g.date>=t&&g.state==='예정');const ds=[...new Set(l.map(g=>g.date))].slice(0,1);return l.filter(g=>ds.includes(g.date))}
 function schedSheet(month,team){if(!SCHED)return;
  const months=[...new Set(SCHED.map(g=>+g.date.slice(5,7)))];
@@ -1053,6 +1131,9 @@ function go(v,push=true){if(!VIEWS[v])v='matches';cur=v;V.innerHTML=VIEWS[v]();
 function toggleFol(k){fol=fol.includes(k)?fol.filter(x=>x!==k):[...fol,k];saveFol()}
 document.addEventListener('click',e=>{
  const q=s=>e.target.closest(s);let el;
+ if(q('#ybtn'))return ymenuSet(ymenu.hidden);
+ if(el=q('[data-year]'))return setYear(+el.dataset.year);
+ if(!ymenu.hidden&&!q('#ymenu'))ymenuSet(false);
  if(el=q('[data-go]'))return go(el.dataset.go);
  if(e.target===scrim||q('.x'))return close();
  if(el=q('[data-ttab]')){const y=sheet.scrollTop;teamSheet(el.dataset.k,el.dataset.ttab);sheet.scrollTop=y;return}
@@ -1088,9 +1169,8 @@ function liveCard(){if(!LIVE)return '';const gs=(LIVE.games||[]).filter(g=>T[g.a
  if(!gs.length)return `<section class="card"><div class="ch">실시간 경기<small>${up?up+' 업데이트':''}</small></div><div class="lvempty">지금은 열리는 경기가 없어요. 시즌이 시작되면 이 자리에서 점수가 자동으로 바뀌어요.</div></section>`;
  const d=LIVE.gameDay.slice(5).replace('-','.');
  return `<section class="card"><div class="ch">${LIVE.isToday?'오늘 경기':'최근 경기 · '+d}<small>${up} 업데이트</small></div>${gs.map(liveRow).join('')}</section>`}
-function applyStandings(){const s=LIVE&&LIVE.standings;if(!s||s.length!==10||!s.every(r=>T[r.team]))return;
- if(s.every(r=>r.g>=144)&&LIVE.season<=2026)return; /* 2026 최종 순위는 페이지 데이터 그대로 */
- s.forEach(r=>{const t=T[r.team];t.w=r.w;t.l=r.l;t.d=r.d});ORDER=s.map(r=>r.team);TOP=T[ORDER[0]];LIVE_ST=hm(LIVE.updated).slice(0,5)}
+function applyStandings(){/* 2026 최종 순위는 페이지 데이터 그대로. 그 뒤 시즌 순위는 연도별 화면(yStand)에서 씀 */
+ const s=LIVE&&LIVE.standings;if(!s||s.length!==10||!s.every(r=>T[r.team]))return;LIVE_ST=hm(LIVE.updated).slice(0,5)}
 function showUpd(){const u=document.getElementById('upd');const t=[CHK,LIVE&&LIVE.updated].filter(Boolean).sort().pop();if(u&&t)u.textContent='업데이트 '+hm(t)}
 async function pull(){try{fetch('data/checked.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(c&&c.t&&c.t!==CHK){CHK=c.t;showUpd();if(cur==='matches'&&LIVE)V.innerHTML=VIEWS[cur]()}}).catch(()=>{});
  const r=await fetch('data/live.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
