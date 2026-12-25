@@ -984,6 +984,8 @@ const todayStr=()=>kst().toISOString().slice(0,10);
 /* ---------- 연도 선택 ---------- */
 const YEARS=[SYEAR,SYEAR-1,SYEAR-2];
 let YR=SYEAR-1,yrPicked=false;
+/* 고른 연도는 기억해 두고 새로고침해도 그대로 (데이터는 계속 새로 받아옴) */
+try{const sv=+localStorage.getItem('kbo-year');if(YEARS.includes(sv)){YR=sv;yrPicked=true}}catch(e){}
 const SEAS={};const SERN={wc:'와일드카드 결정전',spo:'준플레이오프',po:'플레이오프',ks:'한국시리즈'};
 const getJ=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
 function loadYear(y){if(y===2026||SEAS[y])return;const o=SEAS[y]={};const re=()=>{if(YR===y)V.innerHTML=VIEWS[cur]()};
@@ -1042,9 +1044,10 @@ function vStatsY(y){const seg=`<div class="seg" role="group" aria-label="기록 
  return `${seg}<div class="grid">${Object.entries(L).map(([k,l])=>`<section class="card"><div class="ch">${k==='승리'?'다승':k}<small>TOP 4</small></div>${l.slice(0,4).map((x,i)=>lrow(x,i===0)).join('')}</section>`).join('')}</div>
  <p class="disc">${y} 정규시즌 부문별 1~4위예요(KBO 공식 기록). 선수 프로필은 지금 소속 기준이에요.</p>`}
 const ybtn=document.getElementById('ybtn'),ymenu=document.getElementById('ymenu');
+loadYear(YR);setTimeout(seasonHead,0);
 function ymenuSet(open){ymenu.hidden=!open;ybtn.setAttribute('aria-expanded',open);
  if(open)ymenu.innerHTML=YEARS.map(y=>`<button data-year="${y}" aria-current="${y===YR}"><span>${y}년<small>${y===SYEAR?(ddays()!==null&&ddays()>0?'개막 전 · 일정':'시즌 진행 중'):'시즌 종료'}</small></span>${y===YR?'<i>✓</i>':''}</button>`).join('')}
-function setYear(y){YR=y;yrPicked=true;if(statTab==='aw'&&y!==2026)statTab='bat';loadYear(y);ymenuSet(false);seasonHead();go(cur,false);window.scrollTo(0,0)}
+function setYear(y){YR=y;yrPicked=true;try{localStorage.setItem('kbo-year',String(y))}catch(e){}if(statTab==='aw'&&y!==2026)statTab='bat';loadYear(y);ymenuSet(false);seasonHead();go(cur,false);window.scrollTo(0,0)}
 const ddays=()=>{if(!SCHED||!SCHED.length)return null;const t=todayStr(),o=SCHED[0].date;return Math.round((Date.UTC(+o.slice(0,4),+o.slice(5,7)-1,+o.slice(8,10))-Date.UTC(+t.slice(0,4),+t.slice(5,7)-1,+t.slice(8,10)))/864e5)};
 function seasonHead(){const el=document.getElementById('sea'),yn=document.getElementById('yname');if(yn)yn.textContent=YR;if(!el)return;
  if(YR!==SYEAR){el.textContent=`${YR} 시즌 종료`;return}
