@@ -898,18 +898,37 @@ function liveRow(g){const on=g.state==='진행'||g.state==='종료',a=g.as??0,h=
  <span class="sc">${sc}</span>
  <span class="tm ${on?(hw?'win':'los'):''}">${bd(g.home)}${TT(g.home).k}</span></${Tg}>`}
 function liveCard(){if(!LIVE)return '';const gs=(LIVE.games||[]).filter(g=>ofC(g)&&TT(g.away)&&TT(g.home)),up=hm([CHK,LIVE.updated].filter(Boolean).sort().pop());
- if(!gs.length)return `<section class="card"><div class="ch">실시간 경기<small>${up?up+' 업데이트':''}</small></div><div class="lvempty">지금은 열리는 경기가 없어요. 시즌이 시작되면 이 자리에서 세트 점수가 자동으로 바뀌어요.</div></section>`;
+ if(!gs.length)return `<section class="card"><div class="ch">실시간 경기<small class="lup">${up?up+' 업데이트':''}</small></div><div class="lvempty">지금은 열리는 경기가 없어요. 시즌이 시작되면 이 자리에서 세트 점수가 자동으로 바뀌어요.</div></section>`;
  const d=gs[0].date.slice(5).replace('-','.'),td=gs[0].date===todayStr();
- return `<section class="card"><div class="ch">${td?'오늘 경기':'최근 경기 · '+d}<small>${up} 업데이트</small></div>${gs.map(liveRow).join('')}</section>`}
+ return `<section class="card"><div class="ch">${td?'오늘 경기':'최근 경기 · '+d}<small class="lup">${up} 업데이트</small></div>${gs.map(liveRow).join('')}</section>`}
 function applyStandings(){const s=LIVE&&LIVE.standings&&LIVE.standings.lck&&LIVE.standings.lck.rows;if(!s||s.length!==10||!s.every(r=>T[r.team]))return;
  if(!s.some(r=>r.w+r.l)||LIVE.season!==YR)return;
  s.forEach(r=>{const t=T[r.team];t.w=r.w;t.l=r.l;t.sd=r.sd||0});ORDER=s.map(r=>r.team);TOP=T[ORDER[0]];LIVE_ST=hm(LIVE.updated).slice(0,5)}
-function showUpd(){const u=document.getElementById('upd');const t=[CHK,LIVE&&LIVE.updated].filter(Boolean).sort().pop();if(u&&t)u.textContent='업데이트 '+hm(t)}
+function showUpd(){const u=document.getElementById('upd');const t=[CHK,LIVE&&LIVE.updated].filter(Boolean).sort().pop();if(u&&t){u.textContent='업데이트 '+hm(t);document.querySelectorAll('.lup').forEach(e=>e.textContent=hm(t)+' 업데이트')}}
 async function pull(){try{fetch('data/checked.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(c&&c.t&&c.t!==CHK){CHK=c.t;showUpd();if(cur==='matches'&&LIVE)V.innerHTML=VIEWS[cur]()}}).catch(()=>{});
  const r=await fetch('data/live.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
- if(LIVE&&j.updated===LIVE.updated)return;LIVE=j;addTeams(j.teams);if(cy())applyStandings();showUpd();
- if(cur==='matches'||cur==='table')V.innerHTML=VIEWS[cur]()}catch(e){}}
-pull();setInterval(()=>{if(!document.hidden)pull()},60000);
+ if(BASE&&j.updated===BASE.updated)return;BASE=j;addTeams(j.teams);mix(true)}catch(e){}}
+/* ---------- 실시간 점수: 알림 서버(/live)가 LoL Esports에서 바로 받아 온 것을 위 데이터에 덮어씀 ----------
+   경기 중이거나 곧 시작하면 20초마다, 아니면 5분마다 확인. 서버가 안 되면 live.json만으로 그대로 동작 */
+let BASE=null,RT=null,rtSig='',rtAt=0,rtBusy=false;
+const RK={예정:0,진행:1,취소:2,종료:2};
+function mix(force){if(!BASE)return;const t=todayStr(),by={},put=g=>{const o=by[g.id];
+  if(!o){by[g.id]={...g};return}
+  if((RK[g.state]??0)<(RK[o.state]??0)||(g.as+g.hs)<((o.as||0)+(o.hs||0)))return; /* 더 옛 점수로 되돌리지 않음 */
+  Object.assign(o,{state:g.state,as:g.as,hs:g.hs,date:g.date,time:g.time,inning:g.inning})};
+ [...(BASE.upcoming||[]),...(BASE.games||[])].forEach(put);
+ (RT&&RT.games||[]).filter(g=>g.date.slice(0,4)===String(SYEAR)).forEach(g=>{const s=(SCHED||[]).find(x=>x.id===g.id);if(!by[g.id]&&s)by[g.id]={...s};put(g);if(s)Object.assign(s,by[g.id])});
+ const all=Object.values(by),games=[],up=[];
+ for(const c of new Set(all.map(g=>g.comp||'lck'))){const l=all.filter(g=>(g.comp||'lck')===c),past=l.filter(g=>g.date<t&&g.state!=='예정').map(g=>g.date).sort();
+  const day=l.some(g=>g.date===t)?t:past.pop()||'';games.push(...l.filter(g=>g.date===day||g.state==='진행'));up.push(...l.filter(g=>g.state==='예정'&&g.date!==day&&g.date>=t))}
+ const so=(a,b)=>(a.date+a.time).localeCompare(b.date+b.time);games.sort(so);up.sort(so);
+ LIVE={...BASE,games,upcoming:up,updated:[BASE.updated,RT&&RT.t].filter(Boolean).sort().pop()};
+ const sig=JSON.stringify([games,up]);if(cy())applyStandings();
+ if((force||sig!==rtSig)&&(cur==='matches'||cur==='table'))V.innerHTML=VIEWS[cur]();rtSig=sig;showUpd()}
+const rtHot=()=>[...(RT&&RT.games||[]),...(BASE&&BASE.games||[])].some(g=>g.state==='진행'||(g.state==='예정'&&Math.abs(Date.parse(g.date+'T'+(g.time||'00:00')+':00+09:00')-Date.now())<36e5));
+async function pullRT(now){if(!PUSH||rtBusy||document.hidden||(!now&&Date.now()-rtAt<(rtHot()?19e3:3e5)))return;rtBusy=true;rtAt=Date.now();
+ try{const r=await fetch(PUSH+'/live',{cache:'no-store'}),j=r.ok?await r.json():null;if(j&&j.ok){RT=j;addTeams(j.teams);mix()}}catch(e){}rtBusy=false}
+pull();setInterval(()=>{if(!document.hidden)pull()},60000);setInterval(pullRT,5000);
 /* 당겨서 새로고침 (홈 화면 앱에는 새로고침 버튼이 없어서) */
 (()=>{const ptr=document.createElement('div');ptr.className='ptr';document.body.appendChild(ptr);let y0=null,dy=0;
  const top=()=>(document.scrollingElement||document.documentElement).scrollTop<=0;
@@ -918,7 +937,7 @@ pull();setInterval(()=>{if(!document.hidden)pull()},60000);
   const d=Math.min(dy,110);ptr.style.opacity=Math.min(d/70,1);ptr.style.transform=`translate(-50%,${d*.6}px)`;ptr.textContent=dy>80?'놓으면 새로고침':'당겨서 새로고침'},{passive:true});
  addEventListener('touchend',()=>{if(y0!==null&&dy>80&&top()){ptr.textContent='새로고침 중…';ptr.style.opacity=1;setTimeout(()=>location.reload(),150)}else{ptr.style.opacity=0;ptr.style.transform='translate(-50%,0)'}y0=null},{passive:true});
  const u=document.getElementById('upd');if(u){u.style.cursor='pointer';u.addEventListener('click',()=>location.reload())}})();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){pull();pullRT(true)}});
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 loadYear();seasonHead();go(location.hash.slice(1)||'matches',false);
 }
