@@ -25,7 +25,8 @@ KEY = os.environ.get("LOLESPORTS_KEY") or "0TvQnueqKa5mxJntVWt0w4LpLfEkrV1Ta8rQB
 LCK = "98767991310872058"
 # 대회(앱의 카테고리) ← lolesports 리그 이름. LCK컵은 LCK 리그 안에서 날짜로 나눔
 SLUGS = {"lck": ("lck", LCK), "msi": ("msi", "98767991325878492"), "worlds": ("wor", "98767975604431411"),
-         "first_stand": ("fst", "113464388705111224")}
+         "first_stand": ("fst", "113464388705111224"),
+         "ewc_lol": ("ewc", "116838530616006090"), "kespa_cup": ("kespa", "116929044967296666")}
 CODES = {"GEN": "gen", "HLE": "hle", "T1": "t1", "DK": "dk", "KT": "kt", "BRO": "bro", "HJB": "bro", "HBRO": "bro",
          "NS": "ns", "BFX": "bfx", "FOX": "bfx", "KRX": "krx", "DRX": "krx", "DNS": "dns", "DNF": "dns"}
 NAMES = [("gen.g", "gen"), ("hanwha", "hle"), ("dplus", "dk"), ("rolster", "kt"), ("brion", "bro"), ("nongshim", "ns"),
@@ -322,7 +323,7 @@ def boxes(games):
 
 def leaders(games, year):
     out = {}
-    for c, n in (("lck", "LCK"), ("cup", "LCK컵"), ("fst", "퍼스트 스탠드"), ("msi", "MSI"), ("wor", "롤드컵")):
+    for c, n in (("lck", "LCK"), ("cup", "LCK컵"), ("fst", "퍼스트 스탠드"), ("msi", "MSI"), ("wor", "롤드컵"), ("ewc", "EWC"), ("kespa", "KeSPA컵")):
         items = leader_items([g for g in games if g["comp"] == c])
         if items:
             out[c] = {"label": f"{year} {n}.", "items": items}

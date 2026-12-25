@@ -99,7 +99,7 @@ def main():
     # 2) 경기: 경기 시작 · 경기 종료
     live = load("live.json", {}) or {}
     names = {k: v.get("s") or k for k, v in (live.get("teams") or {}).items()}
-    comps = {"cup": "LCK컵", "msi": "MSI", "wor": "롤드컵", "fst": "퍼스트 스탠드"}
+    comps = {"cup": "LCK컵", "msi": "MSI", "wor": "롤드컵", "fst": "퍼스트 스탠드", "ewc": "EWC", "kespa": "KeSPA컵"}
     games = {}
     for g in (live.get("upcoming") or []) + (live.get("games") or []):
         if g.get("id"):
