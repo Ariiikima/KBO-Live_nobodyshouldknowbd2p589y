@@ -49,7 +49,8 @@ class Page:
         r = urllib.request.Request(self.url, data=body, headers=h)
         return self.op.open(r, timeout=30).read().decode("utf-8", "replace")
 
-    def post(self, target, **fields):
+    def post(self, target, fields=None, **kw):
+        fields = dict(fields or {}, **kw)
         d = form(self.s)
         for m in re.finditer(r'<select[^>]*name="([^"]+)"[^>]*>(.*?)</select>', self.s, re.S):
             sel = re.search(r'<option[^>]*selected="selected"[^>]*value="([^"]*)"', m.group(2)) or \
@@ -90,7 +91,11 @@ def standings(year):
 
 def leaders(year, url, cats):
     pg = Page(url)
-    pg.post(P + "ddlSeason", ddlSeason=str(year), ddlSeries="0")
+    pg.post(P + "ddlSeason$ddlSeason", {"ddlSeason$ddlSeason": str(year), "ddlSeries$ddlSeries": "0"})
+    got = re.findall(r'<option selected="selected" value="(\d{4})"', pg.s)
+    print("시즌 선택", got[:1])
+    if str(year) not in got:
+        raise SystemExit(f"{year} 시즌으로 바꾸지 못함")
     m = re.search(r"function sort\(colName\).*?__doPostBack\('([^']+)'", pg.s, re.S)
     target = m.group(1) if m else P + "btnSort"
     out = {}
