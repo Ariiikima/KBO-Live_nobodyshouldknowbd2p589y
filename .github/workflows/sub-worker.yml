@@ -70,6 +70,7 @@ jobs:
       - name: 앱에 서버 주소 알려주기
         if: steps.tok.outputs.ok == 'true'
         run: |
+          git checkout -- vfd2b76a3a47d7d31aa/worker   # 배포용으로 바꾼 주소는 되돌림
           if [ -n "$(git status --porcelain vfd2b76a3a47d7d31aa/data/push.json)" ]; then
             git config user.name "kbo-live-bot"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
