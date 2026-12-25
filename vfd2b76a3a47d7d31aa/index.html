@@ -588,12 +588,11 @@ const nyr=String(new Date(Date.now()+9*3600e3).getUTCFullYear());
 const nrow=n=>`<a class="nrow" href="${esc(n.u)}" target="_blank" rel="noopener"><span class="md">${(n.d.slice(0,4)===nyr?n.d.slice(5):n.d.slice(2)).replace(/-/g,'.')}</span><span>${esc(n.t)}</span></a>`;
 /* 소식은 위에서 고른 연도와 상관없이 늘 같은 목록을 최신순으로 보여줌 */
 const nuniq=l=>{const s=new Set();return l.filter(n=>!s.has(n.u+n.t)&&s.add(n.u+n.t)).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0)};
-const seasonNews=id=>Object.keys(SETS).flatMap(y=>SETS[y].comps.filter(c=>c.id===id).flatMap(c=>c.news.map(([d,t,u])=>({d:y+'-'+d.replace('.','-'),t,u}))));
+const seasonNews=id=>Object.keys(SETS).sort().slice(-1).flatMap(y=>SETS[y].comps.filter(c=>c.id===id).flatMap(c=>c.news.map(([d,t,u])=>({d:y+'-'+d.replace('.','-'),t,u}))));
 const ncard=(h,l,auto)=>l.length?`<section class="card"><div class="ch">${h}${auto?'<small>자동 업데이트</small>':''}</div>${l.map(nrow).join('')}</section>`:'';
-function vNews(){const st=stoveList(),k=KN||[],c=CP(CMP);let top='',old='';
- if(CMP==='lck'){const seen=new Set([...st,...k].map(n=>n.u));old=ncard('지난 시즌 소식',nuniq(seasonNews('lck')).filter(n=>!seen.has(n.u)))}
- else top=ncard(c.n+' 소식',nuniq([...[...st,...k].filter(n=>c.re.test(n.t)),...seasonNews(CMP)]).slice(0,30),1);
- return top+ncard('이적 · 계약 소식',st,1)+ncard('LCK 소식',k.slice(0,15),1)+old+'<p class="disc">연도를 바꿔도 소식은 항상 최신순으로 보여요. 소식을 누르면 기사가 새 창으로 열려요.</p>'}
+function vNews(){const st=stoveList(),k=KN||[],c=CP(CMP);let top='';
+ if(CMP!=='lck')top=ncard(c.n+' 소식',nuniq([...[...st,...k].filter(n=>c.re.test(n.t)),...seasonNews(CMP)]).slice(0,30),1);
+ return top+ncard('이적 · 계약 소식',st,1)+ncard('LCK 소식',k.slice(0,15),1)+'<p class="disc">연도를 바꿔도 소식은 항상 최신순으로 보여요. 소식을 누르면 기사가 새 창으로 열려요.</p>'}
 
 /* ---------- 순위 ---------- */
 let rdTab='all';
