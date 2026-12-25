@@ -92,7 +92,7 @@ def main():
     sent_kbo = set(st.get("lck", []))
     kfresh = [x for x in kitems if x.get("u") and x["u"] not in sent_kbo]
     if seeded and not first:
-        for x in reversed(kfresh[:MAX_NEWS]):
+        for x in reversed(kfresh[:2]):
             emit(["news"], "LCK 소식", x["t"], x["u"], "k:" + x["u"][-40:])
     out_kbo = [x["u"] for x in kfresh]
 

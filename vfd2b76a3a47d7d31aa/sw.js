@@ -24,7 +24,7 @@ self.addEventListener('notificationclick', e => {
   const url = (e.notification.data && e.notification.data.url) || './';
   e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => {
     const same = new URL(url, self.location.href).origin === self.location.origin;
-    if (same) { for (const w of ws) { if ('focus' in w) return w.focus(); } }
+    if (same) { for (const w of ws) { if (w.url.startsWith(self.registration.scope) && 'focus' in w) return w.focus(); } }
     return clients.openWindow(url);
   }));
 });

@@ -641,6 +641,8 @@ const NTFY='lcklive-7hq2vm4xke';
 /* 앱 알림 (아이폰 홈 화면 앱 · Cloudflare 알림 서버) */
 let PUSH='',pushOn=false,pushBusy=false;try{pushOn=localStorage.getItem('lck-push')==='1'}catch(e){}
 fetch('data/push.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.url&&j.url.replace(/\/$/,'')!==PUSH){PUSH=j.url.replace(/\/$/,'');if(cur==='following')V.innerHTML=VIEWS[cur]()}pushSync()}).catch(()=>{});
+/* 같은 주소의 다른 앱과 섞이지 않게 이 앱의 서비스워커만 씀 */
+const swReady=async()=>{const r=await navigator.serviceWorker.register('sw.js');if(!r.active)await new Promise(ok=>{const w=r.installing||r.waiting;if(!w)return ok();w.addEventListener('statechange',()=>{if(w.state==='activated')ok()})});return r};
 const pushOK=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window&&location.protocol==='https:';
 const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -649,20 +651,20 @@ const setPushOn=v=>{pushOn=v;try{localStorage.setItem('lck-push',v?'1':'0')}catc
 const pushPost=(path,body)=>fetch(PUSH+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 async function pushEnable(){if(pushBusy||!PUSH)return;pushBusy=true;const rr=()=>{pushBusy=false;if(cur==='following')V.innerHTML=VIEWS[cur]()};
  try{const perm=await Notification.requestPermission();if(perm!=='granted'){rr();return}
-  const reg=await navigator.serviceWorker.ready;const key=(await (await fetch(PUSH+'/vapid')).json()).key;
+  const reg=await swReady();const key=(await (await fetch(PUSH+'/vapid')).json()).key;
   let s=await reg.pushManager.getSubscription();if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(key)});
   const r=await pushPost('/subscribe',{sub:s.toJSON(),topics:['news',...fol],hello:true});if(!r.ok)throw 0;setPushOn(true)}
  catch(e){alert('알림을 켜지 못했어요. 잠시 뒤 다시 눌러 주세요.')}rr()}
-async function pushDisable(){if(pushBusy)return;pushBusy=true;try{const reg=await navigator.serviceWorker.ready;const s=await reg.pushManager.getSubscription();
+async function pushDisable(){if(pushBusy)return;pushBusy=true;try{const reg=await swReady();const s=await reg.pushManager.getSubscription();
  if(s){if(PUSH)await pushPost('/unsubscribe',{sub:{endpoint:s.endpoint}}).catch(()=>{});await s.unsubscribe()}}catch(e){}setPushOn(false);pushBusy=false;if(cur==='following')V.innerHTML=VIEWS[cur]()}
-async function pushSync(){if(!pushOn||!PUSH||!pushOK())return;try{const reg=await navigator.serviceWorker.ready;const s=await reg.pushManager.getSubscription();
+async function pushSync(){if(!pushOn||!PUSH||!pushOK())return;try{const reg=await swReady();const s=await reg.pushManager.getSubscription();
  if(!s||Notification.permission!=='granted'){setPushOn(false);return}await pushPost('/subscribe',{sub:s.toJSON(),topics:['news',...fol]})}catch(e){}}
 function pushBlock(mine){if(!PUSH)return '';const teams=mine.length?mine.map(k=>T[k].k).join('·')+' 경기':'팔로잉한 팀 경기';
  let act;if(!pushOK())act=`<div class="ln sub">${isIOS()&&!standalone()?'홈 화면에 추가한 LCK 라이브 앱에서 열면 켤 수 있어요. (iOS 16.4 이상)':'이 브라우저에서는 앱 알림을 쓸 수 없어요.'}</div>`;
  else if(Notification.permission==='denied')act=`<div class="ln sub">알림이 막혀 있어요. 아이폰 설정 › 알림 › LCK 라이브에서 허용해 주세요.</div>`;
  else act='';
  const btn=pushOK()&&Notification.permission!=='denied'?`<button class="pbtn ${pushOn?'on':''}" data-push="${pushOn?'off':'on'}">${pushBusy?'잠시만요…':pushOn?'알림 끄기':'알림 켜기'}</button>`:'';
- return `<div class="nch"><span class="nm">LCK 라이브 앱 알림<small>이적·계약 소식 · LCK 소식 · ${teams} (시작·종료)</small></span>${btn}</div>${act}`}
+ return `<div class="nch"><span class="nm">LCK 라이브 앱 알림<small>이적·계약 소식 · LCK 소식 · ${teams} (시작·결과)</small></span>${btn}</div>${act}`}
 let notiOpen=false;try{notiOpen=localStorage.getItem('lck-noti-open')==='1'}catch(e){}
 function notiCard(mine){const ks=mine.length?mine:[];
  const head=`<button class="ch chb" data-noti aria-expanded="${notiOpen}">휴대폰 알림<small>${pushOn?'<b class="onb">켜짐</b>':''}<span class="tw ${notiOpen?'op':''}">›</span></small></button>`;

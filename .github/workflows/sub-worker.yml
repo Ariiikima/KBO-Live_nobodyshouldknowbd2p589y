@@ -1,0 +1,83 @@
+name: 보조 알림 서버 배포
+
+on:
+  push:
+    branches: [main]
+    paths: ['vfd2b76a3a47d7d31aa/worker/**', '.github/workflows/sub-worker.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: lck-worker
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 토큰 확인
+        id: tok
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::GitHub 설정에 CLOUDFLARE_API_TOKEN이 아직 없어요. 넣은 뒤 이 작업을 다시 실행해 주세요."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.tok.outputs.ok == 'true'
+        with:
+          node-version: 20
+      - name: 저장 공간(KV) 준비 · 배포
+        if: steps.tok.outputs.ok == 'true'
+        working-directory: vfd2b76a3a47d7d31aa/worker
+        run: |
+          W="npx --yes wrangler@3"
+          API=https://api.cloudflare.com/client/v4; AUTH="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          ACC=$(curl -s -H "$AUTH" "$API/accounts" | jq -r '.result[0].id')
+          kvid() { curl -s -H "$AUTH" "$API/accounts/$ACC/storage/kv/namespaces?per_page=100" | jq -r '.result[] | select(.title=="lck-push-SUBS") | .id' | head -1; }
+          ID=$(kvid)
+          if [ -z "$ID" ]; then
+            curl -s -X POST -H "$AUTH" -H "Content-Type: application/json" -d '{"title":"lck-push-SUBS"}' "$API/accounts/$ACC/storage/kv/namespaces" | jq -c '{success, errors}'
+            ID=$(kvid)
+          fi
+          echo "KV: $ID"
+          test -n "$ID"
+          sed -i "s#__SITE__#https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/vfd2b76a3a47d7d31aa/#" src/index.js
+          sed "s/__KV_ID__/$ID/" wrangler.template.toml > wrangler.toml
+          # workers.dev 주소 이름이 없으면 하나 등록
+          SUB=$(curl -s -H "$AUTH" "$API/accounts/$ACC/workers/subdomain" | jq -r '.result.subdomain // empty')
+          if [ -z "$SUB" ]; then
+            for name in lcklive-7hq2vm lcklive-7hq2vm4x lcklive-push-7hq2vm; do
+              R=$(curl -s -X PUT -H "$AUTH" -H "Content-Type: application/json" -d "{\"subdomain\":\"$name\"}" "$API/accounts/$ACC/workers/subdomain")
+              echo "$R" | jq -c '{success, errors}'
+              if [ "$(echo "$R" | jq -r .success)" = "true" ]; then SUB=$name; break; fi
+            done
+            sleep 5
+          fi
+          echo "subdomain: $SUB"
+          $W deploy | tee /tmp/deploy.txt
+          URL=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' /tmp/deploy.txt | head -1)
+          echo "URL: $URL"
+          test -n "$URL"
+          echo "{\"url\":\"$URL\"}" > ../data/push.json
+      - name: 앱에 서버 주소 알려주기
+        if: steps.tok.outputs.ok == 'true'
+        run: |
+          if [ -n "$(git status --porcelain vfd2b76a3a47d7d31aa/data/push.json)" ]; then
+            git config user.name "kbo-live-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add vfd2b76a3a47d7d31aa/data/push.json
+            git commit -m "알림 서버 주소 저장"
+            git pull --rebase --quiet
+            git push
+            gh workflow run sub.yml --ref main   # 사이트에 바로 반영
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
