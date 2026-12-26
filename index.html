@@ -831,7 +831,7 @@ const u8=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';ret
 const setPushOn=v=>{pushOn=v;try{localStorage.setItem('kbo-push',v?'1':'0')}catch(e){}};
 const pushPost=(path,body)=>fetch(PUSH+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 async function pushEnable(){if(pushBusy||!PUSH)return;pushBusy=true;const rr=()=>{pushBusy=false;if(cur==='following')V.innerHTML=VIEWS[cur]()};
- try{const perm=await Notification.requestPermission();if(perm!=='granted'){rr();return}
+ try{const perm=await Notification.requestPermission();if(perm!=='granted'){pushMsg=perm==='denied'?'':'알림 허용 창에서 \'허용\'을 눌러야 켜져요. 창이 안 뜨면 잠시 뒤 다시 눌러 주세요.';rr();return}
   const reg=await navigator.serviceWorker.ready;const key=(await (await fetch(PUSH+'/vapid')).json()).key;
   let s=await reg.pushManager.getSubscription();if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(key)});
   const r=await pushPost('/subscribe',{sub:s.toJSON(),topics:['news',...fol],hello:true});if(!r.ok)throw 0;setPushOn(true);

@@ -1,5 +1,5 @@
 // 네트워크 먼저, 안 되면 저장해 둔 화면을 보여 준다 (오프라인 대비)
-const C = 'kbo-live-v13';
+const C = 'kbo-live-v14';
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
