@@ -445,7 +445,11 @@ const FUT={comps:C27,ap:[],aw:{big:[],etc:[]},rd:'',n:0,empty:1};
 const setOf=y=>SETS[y]||FUT;
 const GAMES={};for(const y in SETS)SETS[y].comps.forEach(c=>c.ser.forEach(s=>s.g.forEach(g=>GAMES[g.id]={...g,ser:s,comp:c,y:+y})));
 const YEARS=[SYEAR,SYEAR-1,SYEAR-2];
-let YR=SETS[SYEAR-1]?SYEAR-1:SYEAR,yrPicked=false,COMPS=setOf(YR).comps,AP=setOf(YR).ap,AW=setOf(YR).aw;
+/* 고른 연도를 기억해서 새로고침해도 그대로 둠. 지난 해를 골라 둔 채 새 시즌이 시작되면 그때 한 번만 새 시즌으로 넘어감 */
+let YR=SETS[SYEAR-1]?SYEAR-1:SYEAR,yrPicked=false;
+try{const v=JSON.parse(localStorage.getItem('lck-year'));if(v&&YEARS.includes(v.y)){YR=v.y;yrPicked=v.y===SYEAR||v.on===SYEAR}}catch(e){}
+const yrSave=on=>{try{localStorage.setItem('lck-year',JSON.stringify({y:YR,on:on?SYEAR:0}))}catch(e){}};
+let COMPS=setOf(YR).comps,AP=setOf(YR).ap,AW=setOf(YR).aw;
 const cy=()=>YR===SYEAR; /* 지금 시즌(자동 업데이트되는 해)인지 */
 const CP=id=>COMPS.find(c=>c.id===id)||COMPS[0];
 let CMP='lck';try{CMP=CP(localStorage.getItem('lck-comp')).id}catch(e){}
@@ -577,8 +581,12 @@ function vMatches(){if(setOf(YR).empty)return vNow();
 
 /* ---------- 소식 ---------- */
 let KN=null,SN=null;
-for(const [f,set] of [['lck-news',v=>KN=v.filter(n=>!/ vs .*\d[–-]\d/.test(n.t))],['stove-news',v=>SN=v]])
- fetch(`data/${f}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.items){set(j.items);if(cur==='news')V.innerHTML=VIEWS[cur]()}}).catch(()=>{});
+/* 같은 파일을 다시 받아도 내용이 바뀌었을 때만 화면을 새로 그림 */
+const JT={},getJ=(f,fn)=>fetch('data/'+f+'.json',{cache:'no-cache'}).then(r=>r.ok?r.text():null).then(t=>{if(t&&t!==JT[f]){const j=JSON.parse(t);JT[f]=t;if(j)fn(j)}}).catch(()=>{});
+const typing=()=>/^(INPUT|SELECT)$/.test((document.activeElement||{}).tagName||'');
+const loadNews=()=>{for(const [f,set] of [['lck-news',v=>KN=v.filter(n=>!/ vs .*\d[–-]\d/.test(n.t))],['stove-news',v=>SN=v]])
+ getJ(f,j=>{if(j.items){set(j.items);if(cur==='news')V.innerHTML=VIEWS[cur]()}})};
+loadNews();
 const nwords=t=>new Set((t.match(/[가-힣A-Za-z0-9]{2,}/g)||[]).filter(w=>!['LCK','LoL','롤','계약','영입','재계약','오피셜','공식'].includes(w)));
 const nsame=(a,b)=>{const A=nwords(a),B=nwords(b);if(!A.size||!B.size)return false;let n=0;A.forEach(w=>{if(B.has(w))n++});return n/Math.min(A.size,B.size)>=.5};
 function stoveList(){const now=NEWS.map(([d,m,u])=>({d:'2026-'+d.replace('.','-'),t:m,u}));
@@ -617,7 +625,7 @@ let statTab='pos',plF='all',plQ='';
 const plFilt=()=>{const q=plQ.trim().toLowerCase();return PL.filter(p=>(plF==='all'||p.pos===plF||p.tags.includes(plF))&&(!q||[p.n,p.en,p.rn,T[p.t].k,T[p.t].n,T[p.t].s].some(x=>x.toLowerCase().includes(q))))};
 const plList=l=>l.length?l.map(p=>plRow(p,true)).join(''):'<div class="empty">찾는 선수가 없어요.</div>';
 let LEAD=null;
-fetch('data/leaders.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.comps){LEAD=j;if(cur==='stats')V.innerHTML=VIEWS[cur]()}}).catch(()=>{});
+const loadLead=()=>getJ('leaders',j=>{if(j.comps){LEAD=j;if(cur==='stats'&&!typing())V.innerHTML=VIEWS[cur]()}});loadLead();
 function findPl(team,n){const q=String(n||'').toLowerCase();return PL.find(p=>(p.n===n||p.en.toLowerCase()===q)&&p.t===team)||PL.find(p=>p.n===n||p.en.toLowerCase()===q)}
 const findPlayer=(team,n)=>{const p=findPl(team,n);return p?`data-pl="${p.id}"`:''};
 const pname=(team,n)=>{const p=findPl(team,n);return p?p.n:esc(n)};
@@ -713,7 +721,7 @@ function teamSheet(k,tab='info'){
   <h2>${t.n}</h2><p>LCK${YR>=2027?` · ${t.coach} 감독`:` · ${YR} 시즌`}</p></div>
   <div class="shb"><div class="seg" role="group" aria-label="팀 정보"><button data-ttab="info" data-k="${k}" aria-pressed="${tab==='info'}">개요</button><button data-ttab="ro" data-k="${k}" aria-pressed="${tab==='ro'}">선수단</button></div>
   ${tab==='ro'?ros:info}</div>`)}
-let SA=[];fetch('data/stove-archive.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.items)SA=j.items}).catch(()=>{});
+let SA=[];const loadSA=()=>getJ('stove-archive',j=>{if(j.items)SA=j.items});loadSA();
 /* 선수 이름이 들어간 기사 */
 function pnews(n,t){const seen=new Set(),out=[];const short=n.length<=2,tk=T[t]?T[t].k:'';
  for(const x of [...stoveList(),...SA,...(KN||[])]){if(!x||!x.t||!x.u||seen.has(x.u+x.t))continue;seen.add(x.u+x.t);
@@ -770,7 +778,12 @@ function gameSheet(id,tab){
 /* ---------- 시즌 전체 일정 ---------- */
 const kst=()=>new Date(Date.now()+9*3600e3);
 let SCHED=null;
-fetch(`data/schedule-${SYEAR}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.games){addTeams(j.teams);SCHED=j.games.filter(g=>TT(g.away)&&TT(g.home));if(!yrPicked&&SCHED.some(g=>g.date<=todayStr()))YR=SYEAR;loadYear();seasonHead();V.innerHTML=VIEWS[cur]()}}).catch(()=>{});
+const loadSched=()=>getJ('schedule-'+SYEAR,j=>{if(!j.games)return;addTeams(j.teams);SCHED=j.games.filter(g=>TT(g.away)&&TT(g.home));
+ if(!yrPicked&&YR!==SYEAR&&SCHED.some(g=>g.date<=todayStr())){YR=SYEAR;yrPicked=true;yrSave(true);loadYear()}
+ seasonHead();mix(true);if(cur!=='stats'||!typing())V.innerHTML=VIEWS[cur]()});
+loadSched();
+/* 화면을 켜 둔 동안 서버가 새로 확인할 때마다(업데이트 시각이 바뀌면) 나머지도 다시 받음 */
+const reloadAll=()=>{loadSched();loadNews();loadLead();loadSA();loadRO()};
 const todayStr=()=>kst().toISOString().slice(0,10);
 function seasonHead(){const c=CP(CMP),t=todayStr(),l=cy()?(SCHED||[]).filter(ofC):[],el=document.getElementById('sea');
  document.getElementById('ttl').textContent=c.n;document.getElementById('cname').textContent=c.n;document.getElementById('yname').textContent=YR;
@@ -822,7 +835,7 @@ function upSheet(id,fromS){const g=upList().find(x=>x.id===id)||(SCHED||[]).find
   <section class="card"><div class="ch">주전 맞대결<small>2027 로스터 기준</small></div><div class="lus">${lu(g.away)}${lu(g.home)}</div></section>
   <p class="disc">당일 선발은 바뀔 수 있어요. 선수 이름을 누르면 선수 정보가 열려요.</p></div>`)}
 let RO=null;
-fetch('data/rosters.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.teams)RO=j.teams}).catch(()=>{});
+const loadRO=()=>getJ('rosters',j=>{if(j.teams)RO=j.teams});loadRO();
 
 /* ---------- 대회 선택 · 대회별 화면 ---------- */
 const league=k=>T[k]?'LCK':(TT(k).r||'').split(' · ')[0];
@@ -848,7 +861,7 @@ function menu(w){cmenu.hidden=w!=='c';ymenu.hidden=w!=='y';cbtn.setAttribute('ar
  if(w==='c')cmenu.innerHTML=COMPS.map(c=>`<button data-comp="${c.id}" aria-current="${c.id===CMP}"><span>${c.n}<small>${c.d}</small></span>${cy()&&(LIVE&&LIVE.games||[]).some(g=>(g.comp||'lck')===c.id&&g.state==='진행')?'<b class="lvdot">LIVE</b>':c.id===CMP?'<i>✓</i>':''}</button>`).join('');
  if(w==='y')ymenu.innerHTML=YEARS.map(y=>`<button data-year="${y}" aria-current="${y===YR}"><span>${y}년<small>${y===SYEAR?(SCHED&&SCHED.length?'일정 · 실시간':'시즌 시작 전'):'시즌 종료'}</small></span>${y===YR?'<i>✓</i>':''}</button>`).join('')}
 function setComp(id){CMP=CP(id).id;try{localStorage.setItem('lck-comp',CMP)}catch(e){}menu();seasonHead();if(statTab!=='pl')statTab='pos';go(cur,false);cbtn.focus({preventScroll:true})}
-function setYear(y){YR=y;yrPicked=true;rdTab='all';if(statTab!=='pl')statTab='pos';loadYear();menu();seasonHead();go(cur,false);ybtn.focus({preventScroll:true})}
+function setYear(y){YR=y;yrPicked=true;yrSave((SCHED||[]).some(g=>g.date<=todayStr()));rdTab='all';if(statTab!=='pl')statTab='pos';loadYear();menu();seasonHead();go(cur,false);ybtn.focus({preventScroll:true})}
 
 /* ---------- 라우팅 & 이벤트 ---------- */
 const VIEWS={matches:vMatches,table:vTable,stats:vStats,news:vNews,following:vFollow};
@@ -904,7 +917,7 @@ function applyStandings(){const s=LIVE&&LIVE.standings&&LIVE.standings.lck&&LIVE
  if(!s.some(r=>r.w+r.l)||LIVE.season!==YR)return;
  s.forEach(r=>{const t=T[r.team];t.w=r.w;t.l=r.l;t.sd=r.sd||0});ORDER=s.map(r=>r.team);TOP=T[ORDER[0]];LIVE_ST=hm(LIVE.updated).slice(0,5)}
 function showUpd(){const u=document.getElementById('upd');const t=[CHK,LIVE&&LIVE.updated].filter(Boolean).sort().pop();if(u&&t){u.textContent='업데이트 '+hm(t);document.querySelectorAll('.lup').forEach(e=>e.textContent=hm(t)+' 업데이트')}}
-async function pull(){try{fetch('data/checked.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(c&&c.t&&c.t!==CHK){CHK=c.t;showUpd();if(cur==='matches'&&LIVE)V.innerHTML=VIEWS[cur]()}}).catch(()=>{});
+async function pull(){try{fetch('data/checked.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(c&&c.t&&c.t!==CHK){if(CHK)reloadAll();CHK=c.t;showUpd();if(cur==='matches'&&LIVE)V.innerHTML=VIEWS[cur]()}}).catch(()=>{});
  const r=await fetch('data/live.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
  if(BASE&&j.updated===BASE.updated)return;BASE=j;addTeams(j.teams);mix(true)}catch(e){}}
 /* ---------- 실시간 점수: 알림 서버(/live)가 LoL Esports에서 바로 받아 온 것을 위 데이터에 덮어씀 ----------
