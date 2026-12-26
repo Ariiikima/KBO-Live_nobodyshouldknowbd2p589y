@@ -22,54 +22,45 @@ button:disabled{opacity:.5}
 </head>
 <body>
 <main>
-<form id="set" hidden><h1>비밀번호 정하기</h1><p>이 기기에서 열 때 쓸 비밀번호예요. 한 번 정하면 다음부터는 이 비밀번호로 열어요.</p>
-<label>새 비밀번호 (6자 이상)<input id="a" type="password" minlength="6" required autocomplete="new-password"></label>
-<label>한 번 더<input id="b" type="password" required autocomplete="new-password"></label><button>정하고 열기</button></form>
-<form id="in" hidden><h1>잠겨 있어요</h1><label>비밀번호<input id="p" type="password" required autocomplete="current-password"></label><button>열기</button><button type="button" id="f" class="t">비밀번호를 잊었어요</button></form>
-<form id="key" hidden><h1>처음 여는 기기예요</h1><p>처음 받은 전체 링크를 붙여 넣으면 이 기기에서 쓸 비밀번호를 정할 수 있어요.</p>
-<label>전체 링크<input id="k" type="text" required autocomplete="off" autocapitalize="off" spellcheck="false"></label><button>다음</button></form>
+<form id="in" hidden><h1>잠겨 있어요</h1><p>정해 둔 비밀번호를 한 번만 넣으면 다음부터는 바로 열려요.</p><label>비밀번호<input id="p" type="password" required autocomplete="current-password"></label><button>열기</button><button type="button" id="f" class="t">비밀번호를 잊었어요</button></form>
+<form id="key" hidden><h1>처음 여는 기기예요</h1><p>처음 받은 전체 링크를 한 번만 붙여 넣으면 다음부터는 바로 열려요.</p>
+<label>전체 링크<input id="k" type="text" required autocomplete="off" autocapitalize="off" spellcheck="false"></label><button>열기</button></form>
 <p id="e" role="alert"></p>
 </main>
 <script>{
-const $=i=>document.getElementById(i),N='memo-lock-v1',T=new TextEncoder(),C=crypto.subtle;
+// 한 번 연 기기는 열쇠(KEY)를 기억해 바로 엶. OLD는 예전 비밀번호 방식으로 잠근 기기용
+const $=i=>document.getElementById(i),KEY='memo-key-v1',OLD='memo-lock-v1',T=new TextEncoder(),C=crypto.subtle;
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
 const un=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-const get=(s,n)=>{try{return s.getItem(n)}catch{return null}};
-const show=i=>{for(const f of['set','in','key'])$(f).hidden=f!=i;$('e').textContent='';$(i).querySelector('input').focus()};
+const get=n=>{try{return localStorage.getItem(n)}catch{return null}};
 const say=t=>$('e').textContent=t;
+const show=i=>{for(const f of['in','key'])$(f).hidden=f!=i;say('');$(i).querySelector('input').focus()};
 const pick=s=>(s.match(/#k=([\w-]{43})\s*$/)||[])[1];
-const wrapKey=async(p,salt)=>C.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},await C.importKey('raw',T.encode(p.normalize('NFC')),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
-let key='';
 async function open(k){
- const r=await fetch('d.bin',{cache:'no-cache'});if(!r.ok)throw Error('net');
+ const r=await fetch('d.bin',{cache:'no-cache'}).catch(()=>null);if(!r?.ok)throw Error('net');
  const d=new Uint8Array(await r.arrayBuffer());
  let x;try{x=await C.decrypt({name:'AES-GCM',iv:d.slice(0,12)},await C.importKey('raw',un(k),'AES-GCM',false,['decrypt']),d.slice(12))}catch{throw Error('key')}
- return new TextDecoder().decode(x);
+ try{localStorage.setItem(KEY,k);localStorage.removeItem(OLD);sessionStorage.removeItem(OLD)}catch{}
+ window.__link=location.href.split('#')[0]+'#k='+k;document.open();document.write(new TextDecoder().decode(x));document.close();
 }
-function enter(html,k){try{sessionStorage.setItem(N,k)}catch{}window.__link=location.href.split('#')[0]+'#k='+k;document.open();document.write(html);document.close()}
-const why=e=>e.message=='key'?'링크가 맞지 않아요. 전체 링크를 다시 확인해 주세요.':'불러오지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.';
+const why=e=>e.message=='key'?'링크가 맞지 않아요. 전체 링크를 다시 확인해 주세요.':'불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.';
 const form=(i,f)=>$(i).onsubmit=async e=>{e.preventDefault();const b=$(i).querySelector('button');b.disabled=true;say('');try{await f()}catch(x){say(why(x))}b.disabled=false};
-form('set',async()=>{
- const p=$('a').value;if(p.length<6)return say('6자 이상으로 정해 주세요.');if(p!=$('b').value)return say('두 비밀번호가 달라요.');
- const h=await open(key),s=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),w=await C.encrypt({name:'AES-GCM',iv},await wrapKey(p,s),un(key));
- try{localStorage.setItem(N,JSON.stringify({s:b64(s),iv:b64(iv),w:b64(w)}))}catch{return say('이 브라우저에는 저장할 수 없어요. 개인정보 보호 모드를 끄고 다시 열어 주세요.')}
- enter(h,key);
-});
 form('in',async()=>{
- const o=JSON.parse(get(localStorage,N));let k;
- try{k=b64(await C.decrypt({name:'AES-GCM',iv:un(o.iv)},await wrapKey($('p').value,un(o.s)),un(o.w)))}catch{$('p').select();return say('비밀번호가 맞지 않아요.')}
- try{enter(await open(k),k)}catch(e){if(e.message!='key')throw e;show('key');say('주소가 바뀌었어요. 새 링크를 넣어 주세요.')}
+ let k;
+ try{
+  const o=JSON.parse(get(OLD)),w=await C.deriveKey({name:'PBKDF2',salt:un(o.s),iterations:600000,hash:'SHA-256'},await C.importKey('raw',T.encode($('p').value.normalize('NFC')),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['decrypt']);
+  k=b64(await C.decrypt({name:'AES-GCM',iv:un(o.iv)},w,un(o.w)));
+ }catch{$('p').select();return say('비밀번호가 맞지 않아요.')}
+ await open(k);
 });
-form('key',async()=>{const k=pick($('k').value);if(!k)return say('#k= 뒤까지 들어 있는 전체 링크를 넣어 주세요.');await open(k);key=k;show('set')});
-const lock=()=>show(get(localStorage,N)?'in':'key');
+form('key',async()=>{const k=pick($('k').value);if(!k)return say('#k= 뒤까지 들어 있는 전체 링크를 넣어 주세요.');await open(k)});
+$('f').onclick=()=>show('key');
 (async()=>{
- const k=pick(location.hash);
+ const h=pick(location.hash),was=get(KEY);let err;
  if(location.hash)history.replaceState(null,'',location.pathname);
- $('f').onclick=()=>show(key?'set':'key');
- if(k){try{await open(k);key=k;return get(localStorage,N)&&get(sessionStorage,N)==k?enter(await open(k),k):get(localStorage,N)?show('in'):show('set')}catch(e){lock();return say(why(e))}}
- const t=get(sessionStorage,N);
- if(t&&get(localStorage,N))try{return enter(await open(t),t)}catch{}
- lock();
+ for(const k of new Set([h,was]))if(k)try{return await open(k)}catch(e){err=e}
+ show(!was&&get(OLD)?'in':'key');
+ if(err)say(h?why(err):err.message=='key'?'링크가 새로 바뀌었어요. 새 전체 링크를 넣어 주세요.':why(err));
 })();
 }</script>
 </body>
