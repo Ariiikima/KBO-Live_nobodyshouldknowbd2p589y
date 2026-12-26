@@ -7,44 +7,68 @@
 <meta name="referrer" content="no-referrer">
 <title>메모</title>
 <style>
-body{margin:0;background:#ffd21f;color:#1b1510;font:16px/1.5 -apple-system,"Apple SD Gothic Neo",sans-serif;word-break:keep-all}
-main{max-width:760px;margin:auto;padding:24px 16px 48px}
-h1{font-size:26px;line-height:1.2;margin:0 0 8px}
-#r{font-weight:700;margin:0 0 16px}
-ul{list-style:none;margin:0 0 20px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
-.c{aspect-ratio:63/88;border-radius:9px;background:#0002;display:grid;place-items:center;text-align:center;overflow:hidden}
-.c img{width:100%;height:100%;object-fit:contain}
-li p{margin:6px 0 0;font-weight:700}
-#s{background:#fff;border-radius:12px;padding:14px 16px;margin:0}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#ffd21f;color:#1b1510;font:16px/1.55 -apple-system,"Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+main{width:min(400px,100%);box-sizing:border-box;padding:24px}
+h1{font-size:30px;line-height:1.2;margin:0 0 8px}p{margin:0 0 16px}
+label{display:block;font-weight:700;margin-bottom:12px}
+input{display:block;box-sizing:border-box;width:100%;height:52px;border:3px solid #1b1510;border-radius:12px;background:#fff;color:#1b1510;font:inherit;padding:0 14px;margin-top:4px}
+button{width:100%;min-height:52px;border:0;border-radius:12px;background:#1b1510;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid #2b6fe0;outline-offset:2px}
+#e{color:#a80f18;font-weight:700;min-height:1.55em;margin:12px 0 0}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-<h1>이미지 시험</h1>
-<p id="r" role="status">불러오는 중</p>
-<ul id="l"></ul>
-<p id="s" role="status">다른 카드도 확인하는 중</p>
+<form id="set" hidden><h1>비밀번호 정하기</h1><p>이 기기에서 열 때 쓸 비밀번호예요. 잊어버리면 처음 받은 링크로 다시 정할 수 있어요.</p>
+<label>새 비밀번호 (6자 이상)<input id="a" type="password" minlength="6" required autocomplete="new-password"></label>
+<label>한 번 더<input id="b" type="password" required autocomplete="new-password"></label><button>정하고 열기</button></form>
+<form id="in" hidden><h1>잠겨 있어요</h1><label>비밀번호<input id="p" type="password" required autocomplete="current-password"></label><button>열기</button></form>
+<form id="key" hidden><h1>처음 여는 기기예요</h1><p>처음 받은 전체 링크를 붙여 넣으면 이 기기에서 쓸 비밀번호를 정할 수 있어요.</p>
+<label>전체 링크<input id="k" type="text" required autocomplete="off" autocapitalize="off" spellcheck="false"></label><button>다음</button></form>
+<p id="e" role="alert"></p>
 </main>
 <script>{
-const T=[['SV2a','201','리자몽 ex'],['SV2a','205','뮤 ex'],['SV2a','173','피카츄'],['SV11B','174','제크로무 ex'],['SV11B','169','제크로무 ex']];
-// 도감에 있는 카드 번호
-const NEED={SV2a:['151','094 025 201 205 202 200 204 149 054 208 129 093 203 150 079 130 206 092 185 173'],SV11B:['블랙볼트','174 169 109 173 168 167 172 170 097 102 087 153 156']};
-const $=i=>document.getElementById(i),get=u=>fetch(u,{referrerPolicy:'no-referrer'}).then(r=>{if(!r.ok)throw 0;return r.json()});
-let ok=0,no=0;
-const done=y=>{y?ok++:no++;$('r').textContent=ok+no<T.length?'불러오는 중':`${T.length}장 중 ${ok}장이 나왔어요.`};
-for(const [s,n,k] of T){
- const li=document.createElement('li'),c=document.createElement('div'),p=document.createElement('p');
- c.className='c';c.textContent='불러오는 중';p.textContent=k+' '+n;li.append(c,p);$('l').append(li);
- const fail=()=>{c.textContent='이미지 없음';done(false)};
- get(`https://api.tcgdex.net/v2/ja/cards/${s}-${n}`).then(d=>{
-  if(typeof d.image!='string'||!d.image.startsWith('https://assets.tcgdex.net/'))return fail();
-  const i=new Image();i.alt=k;i.referrerPolicy='no-referrer';i.onload=()=>{c.replaceChildren(i);done(true)};i.onerror=fail;i.src=d.image+'/high.webp';
- }).catch(fail);
+const $=i=>document.getElementById(i),N='memo-lock-v1',T=new TextEncoder(),C=crypto.subtle;
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+const un=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const get=(s,n)=>{try{return s.getItem(n)}catch{return null}};
+const show=i=>{for(const f of['set','in','key'])$(f).hidden=f!=i;$('e').textContent='';$(i).querySelector('input').focus()};
+const say=t=>$('e').textContent=t;
+const pick=s=>(s.match(/#k=([\w-]{43})\s*$/)||[])[1];
+const wrapKey=async(p,salt)=>C.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},await C.importKey('raw',T.encode(p.normalize('NFC')),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+let key='';
+async function open(k){
+ const r=await fetch('d.bin',{cache:'no-cache'});if(!r.ok)throw Error('net');
+ const d=new Uint8Array(await r.arrayBuffer());
+ let x;try{x=await C.decrypt({name:'AES-GCM',iv:d.slice(0,12)},await C.importKey('raw',un(k),'AES-GCM',false,['decrypt']),d.slice(12))}catch{throw Error('key')}
+ return new TextDecoder().decode(x);
 }
-Promise.all(Object.entries(NEED).map(([s,[k,l]])=>get(`https://api.tcgdex.net/v2/ja/sets/${s}`).then(d=>{
- const h=new Set((d.cards||[]).filter(c=>c.image).map(c=>String(c.localId).padStart(3,'0'))),a=l.split(' ');
- return `${k} ${a.length}장 중 ${a.filter(n=>h.has(n)).length}장`;
-}).catch(()=>k+' 확인 실패'))).then(a=>$('s').textContent='이미지가 등록된 카드: '+a.join(', '));
+function enter(html,k){try{sessionStorage.setItem(N,k)}catch{}window.__link=location.href.split('#')[0]+'#k='+k;document.open();document.write(html);document.close()}
+const why=e=>e.message=='key'?'링크가 맞지 않아요. 전체 링크를 다시 확인해 주세요.':'불러오지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.';
+const form=(i,f)=>$(i).onsubmit=async e=>{e.preventDefault();const b=$(i).querySelector('button');b.disabled=true;say('');try{await f()}catch(x){say(why(x))}b.disabled=false};
+form('set',async()=>{
+ const p=$('a').value;if(p.length<6)return say('6자 이상으로 정해 주세요.');if(p!=$('b').value)return say('두 비밀번호가 달라요.');
+ const h=await open(key),s=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),w=await C.encrypt({name:'AES-GCM',iv},await wrapKey(p,s),un(key));
+ try{localStorage.setItem(N,JSON.stringify({s:b64(s),iv:b64(iv),w:b64(w)}))}catch{return say('이 브라우저에는 저장할 수 없어요. 개인정보 보호 모드를 끄고 다시 열어 주세요.')}
+ enter(h,key);
+});
+form('in',async()=>{
+ const o=JSON.parse(get(localStorage,N));let k;
+ try{k=b64(await C.decrypt({name:'AES-GCM',iv:un(o.iv)},await wrapKey($('p').value,un(o.s)),un(o.w)))}catch{$('p').select();return say('비밀번호가 맞지 않아요.')}
+ try{enter(await open(k),k)}catch(e){if(e.message!='key')throw e;show('key');say('주소가 바뀌었어요. 새 링크를 넣어 주세요.')}
+});
+form('key',async()=>{const k=pick($('k').value);if(!k)return say('#k= 뒤까지 들어 있는 전체 링크를 넣어 주세요.');await open(k);key=k;show('set')});
+const lock=()=>show(get(localStorage,N)?'in':'key');
+(async()=>{
+ const k=pick(location.hash);
+ if(location.hash)history.replaceState(null,'',location.pathname);
+ if(k){try{await open(k);key=k;return show('set')}catch(e){lock();return say(why(e))}}
+ const t=get(sessionStorage,N);
+ if(t&&get(localStorage,N))try{return enter(await open(t),t)}catch{}
+ lock();
+})();
 }</script>
 </body>
 </html>
