@@ -773,11 +773,11 @@ function vNews(){const st=stoveList(),last=st.length?st[0].d:'';return `<section
 function vTable(){
  if(YR!==2026)return vTableY(YR);
  const max=pct(TOP);
- return `<section class="card"><div class="ch">${LIVE_ST?`정규시즌 순위<small>${LIVE_ST} 기준</small>`:'정규시즌 최종 순위<small>144경기</small>'}</div>
+ return `<section class="card"><div class="ch">2026 정규시즌 최종 순위<small>144경기</small></div>
  <div class="legend"><span><i style="background:var(--acc)"></i>한국시리즈 직행</span><span><i style="background:#3b82f6"></i>플레이오프</span><span><i style="background:#f59e0b"></i>준플레이오프</span><span><i style="background:#14b8a6"></i>와일드카드</span></div>
  <table><thead><tr><th>#</th><th>팀</th><th class="hm">경기</th><th>승</th><th>무</th><th>패</th><th>승률</th><th>차</th></tr></thead><tbody>
  ${ORDER.map((k,i)=>{const t=T[k];return `<tr class="tap" data-team="${k}"><td class="rk" style="--q:${Q[i]||'transparent'}">${i+1}</td>
-  <td><span class="tn">${bd(k)}${t.k}${t.champ&&!LIVE_ST?CUP:''}</span></td><td class="hm">${t.w+t.l+t.d}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td><td><b>${f3(pct(t))}</b></td><td>${i?gb(t).toFixed(1):'-'}</td></tr>`}).join('')}
+  <td><span class="tn">${bd(k)}${t.k}${t.champ?CUP:''}</span></td><td class="hm">${t.w+t.l+t.d}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td><td><b>${f3(pct(t))}</b></td><td>${i?gb(t).toFixed(1):'-'}</td></tr>`}).join('')}
  </tbody></table></section>
  <section class="card"><div class="ch">승률 한눈에 보기</div><div class="bars">
  ${ORDER.map(k=>`<div class="brow"><span>${T[k].k}</span><div class="btrack"><div style="width:${pct(T[k])/max*100}%;background:${T[k].bc||T[k].c}"></div></div><b>${f3(pct(T[k]))}</b></div>`).join('')}
