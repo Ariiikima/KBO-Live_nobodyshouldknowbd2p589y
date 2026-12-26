@@ -45,6 +45,9 @@ main{padding:12px}
 .sub{color:var(--sub)}
 .nch{display:flex;align-items:center;gap:10px;padding:11px 16px;border-top:1px solid var(--line)}.nch .nm{flex:1;min-width:0;font-weight:700;font-size:14.5px}.nch .nm small{display:block;font-weight:500;color:var(--sub);font-size:12px;margin-top:2px;word-break:break-all}.nch .nsub{font-weight:500;color:var(--sub);font-size:12px}.chb{width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;font-weight:800;font-size:15px;text-align:left;cursor:pointer}.card>.chb:last-child{border-bottom:0}.chb small{display:flex;align-items:center;gap:8px}.chb .tw{font-size:20px;line-height:1;transition:transform .15s;display:inline-block}.chb .tw.op{transform:rotate(90deg)}.onb{background:#16a34a;color:#fff;font-size:11.5px;padding:2px 8px;border-radius:99px}
 .sub2{color:var(--sub);font-size:12px;font-weight:500}
+.bar>div:not(.lg){min-width:0;flex:1}.bar h1{white-space:nowrap}.bar p{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:370px){.updw{display:none}}
+@media (max-width:440px){.uw{display:none}.bar p{font-size:12px;white-space:nowrap}.bar h1{font-size:19px}.pill.yr{padding-inline:10px}}
 .bell{position:relative;flex:none;width:38px;height:38px;border:0;border-radius:99px;background:var(--chip);color:var(--ink);display:grid;place-items:center;cursor:pointer}.bell svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.bell i{position:absolute;top:7px;right:8px;width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px var(--bg)}
 .nlog{display:flex;gap:12px;align-items:flex-start;width:100%;padding:13px 16px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.nlog:first-of-type{border-top:0}.nlog .ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--card2);font-size:17px}.nlog b{display:block;font-size:14.5px}.nlog span.bd2{display:block;color:var(--ink);font-size:13.5px;margin-top:3px;line-height:1.45}.nlog small{display:block;color:var(--sub);font-size:12px;margin-top:4px}.nlog.new b::after{content:'NEW';margin-left:6px;font-size:10.5px;font-weight:800;color:#fff;background:#ef4444;border-radius:5px;padding:1px 5px;vertical-align:2px}
 button.pill{border:0;font:inherit;color:var(--ink);cursor:pointer}
@@ -274,7 +277,7 @@ nav button[aria-current=page]{color:var(--acc)}
 <div class="app">
   <header class="bar">
     <div class="lg"><img src="icons/logo.svg" alt="KBO" width="44" height="44"></div>
-    <div><h1>KBO 리그</h1><p><span id="sea">2026 시즌 종료</span> · <span id="upd">데이터 기준 2026.12.21</span></p></div>
+    <div><h1>KBO 리그</h1><p><span id="sea">2026 시즌 종료</span><span class="updw"> · <span id="upd">데이터 기준 2026.12.21</span></span></p></div>
     <button class="pill yr" id="ybtn" aria-haspopup="true" aria-expanded="false" aria-controls="ymenu" aria-label="연도 선택"><span id="yname">2026</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.5 6 6l4.5-4.5"/></svg></button>
     <button class="bell" id="bell" aria-label="받은 알림"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9"/><path d="M10 19a2 2 0 0 0 4 0"/></svg><i id="bdot" hidden></i></button>
     <div class="cmenu ym" id="ymenu" aria-label="연도 선택" hidden></div>
@@ -819,7 +822,7 @@ function folSched(k){if(!SCHED)return '';const t=todayStr(),l=SCHED.filter(g=>(g
  <button class="morebtn" data-sched="${m}|${k}">${T[k].k} 전체 일정 보기 <span class="chev">›</span></button>`}
 const NTFY='kbolive-r59ai8szq6';
 /* 앱 알림 (아이폰 홈 화면 앱 · Cloudflare 알림 서버) */
-let PUSH='https://kbo-push.kbolive-r59ai8.workers.dev',pushOn=false,pushBusy=false;try{pushOn=localStorage.getItem('kbo-push')==='1'}catch(e){}
+let pushMsg='',PUSH='https://kbo-push.kbolive-r59ai8.workers.dev',pushOn=false,pushBusy=false;try{pushOn=localStorage.getItem('kbo-push')==='1'}catch(e){}
 fetch('data/push.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.url&&j.url.replace(/\/$/,'')!==PUSH){PUSH=j.url.replace(/\/$/,'');if(cur==='following')V.innerHTML=VIEWS[cur]()}pushSync()}).catch(()=>{});
 const pushOK=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window&&location.protocol==='https:';
 const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -831,16 +834,17 @@ async function pushEnable(){if(pushBusy||!PUSH)return;pushBusy=true;const rr=()=
  try{const perm=await Notification.requestPermission();if(perm!=='granted'){rr();return}
   const reg=await navigator.serviceWorker.ready;const key=(await (await fetch(PUSH+'/vapid')).json()).key;
   let s=await reg.pushManager.getSubscription();if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(key)});
-  const r=await pushPost('/subscribe',{sub:s.toJSON(),topics:['news',...fol],hello:true});if(!r.ok)throw 0;setPushOn(true)}
+  const r=await pushPost('/subscribe',{sub:s.toJSON(),topics:['news',...fol],hello:true});if(!r.ok)throw 0;setPushOn(true);
+  const j=await r.json().catch(()=>({}));pushMsg=j.hello>=200&&j.hello<300?'켜졌어요. 확인용 알림을 보냈어요.':`켜졌어요. 다만 확인용 알림 전송이 실패했어요 (${j.hello||'응답 없음'}).`}
  catch(e){alert('알림을 켜지 못했어요. 잠시 뒤 다시 눌러 주세요.')}rr()}
 async function pushDisable(){if(pushBusy)return;pushBusy=true;try{const reg=await navigator.serviceWorker.ready;const s=await reg.pushManager.getSubscription();
- if(s){if(PUSH)await pushPost('/unsubscribe',{sub:{endpoint:s.endpoint}}).catch(()=>{});await s.unsubscribe()}}catch(e){}setPushOn(false);pushBusy=false;if(cur==='following')V.innerHTML=VIEWS[cur]()}
+ if(s){if(PUSH)await pushPost('/unsubscribe',{sub:{endpoint:s.endpoint}}).catch(()=>{});await s.unsubscribe()}}catch(e){}setPushOn(false);pushMsg='';pushBusy=false;if(cur==='following')V.innerHTML=VIEWS[cur]()}
 async function pushSync(){if(!pushOn||!PUSH||!pushOK())return;try{const reg=await navigator.serviceWorker.ready;const s=await reg.pushManager.getSubscription();
  if(!s||Notification.permission!=='granted'){setPushOn(false);return}await pushPost('/subscribe',{sub:s.toJSON(),topics:['news',...fol]})}catch(e){}}
 function pushBlock(mine){if(!PUSH)return '';const teams=mine.length?mine.map(k=>T[k].k).join('·')+' 경기':'팔로잉한 팀 경기';
- let act;if(!pushOK())act=`<div class="ln sub">${isIOS()&&!standalone()?'홈 화면에 추가한 KBO 라이브 앱에서 열면 켤 수 있어요. (iOS 16.4 이상)':'이 브라우저에서는 앱 알림을 쓸 수 없어요.'}</div>`;
- else if(Notification.permission==='denied')act=`<div class="ln sub">알림이 막혀 있어요. 아이폰 설정 › 알림 › KBO 라이브에서 허용해 주세요.</div>`;
- else act='';
+ let act;if(!pushOK())act=`<div class="ln sub">${isIOS()&&!standalone()?'홈 화면에 추가한 KBO 라이브 앱에서 열면 켤 수 있어요. (iOS 16.4 이상)':/Android/.test(navigator.userAgent)?'이 브라우저에서는 알림을 쓸 수 없어요. Chrome이나 삼성 인터넷에서 열어 주세요.':'이 브라우저에서는 앱 알림을 쓸 수 없어요.'}</div>`;
+ else if(Notification.permission==='denied')act=`<div class="ln sub">알림이 막혀 있어요. ${isIOS()?'아이폰 설정 › 알림 › KBO 라이브에서 허용해 주세요.':/Android/.test(navigator.userAgent)?'휴대폰 설정 › 애플리케이션 › KBO 라이브(또는 Chrome·삼성 인터넷) › 알림에서 허용해 주세요. 브라우저에서 보는 중이면 주소창 왼쪽 아이콘 › 권한 › 알림을 허용으로 바꿔도 돼요.':'브라우저 주소창 왼쪽 아이콘 › 사이트 설정에서 알림을 허용해 주세요.'}</div>`;
+ else act=pushMsg?`<div class="ln sub">${pushMsg}</div>`:'';
  const btn=pushOK()&&Notification.permission!=='denied'?`<button class="pbtn ${pushOn?'on':''}" data-push="${pushOn?'off':'on'}">${pushBusy?'잠시만요…':pushOn?'알림 끄기':'알림 켜기'}</button>`:'';
  return `<div class="nch"><span class="nm">KBO 라이브 앱 알림<small>새 스토브리그 소식 · KBO 공식 소식 · ${teams} (선발 발표·시작·종료)</small></span>${btn}</div>${act}`}
 let notiOpen=false;try{notiOpen=localStorage.getItem('kbo-noti-open')==='1'}catch(e){}
@@ -1209,7 +1213,7 @@ function liveCard(){if(!LIVE)return '';const gs=(LIVE.games||[]).filter(g=>T[g.a
  return `<section class="card"><div class="ch">${LIVE.isToday?'오늘 경기':'최근 경기 · '+d}<small>${up} 업데이트</small></div>${gs.map(liveRow).join('')}</section>`}
 function applyStandings(){/* 2026 최종 순위는 페이지 데이터 그대로. 그 뒤 시즌 순위는 연도별 화면(yStand)에서 씀 */
  const s=LIVE&&LIVE.standings;if(!s||s.length!==10||!s.every(r=>T[r.team]))return;LIVE_ST=hm(LIVE.updated).slice(0,5)}
-function showUpd(){const u=document.getElementById('upd');const t=[CHK,LIVE&&LIVE.updated].filter(Boolean).sort().pop();if(u&&t)u.textContent='업데이트 '+hm(t)}
+function showUpd(){const u=document.getElementById('upd');const t=[CHK,LIVE&&LIVE.updated].filter(Boolean).sort().pop();if(u&&t)u.innerHTML='<span class="uw">업데이트 </span>'+hm(t)}
 async function pull(){try{fetch('data/checked.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(c&&c.t&&c.t!==CHK){CHK=c.t;showUpd();if(cur==='matches'&&LIVE)V.innerHTML=VIEWS[cur]()}}).catch(()=>{});
  const r=await fetch('data/live.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
  if(LIVE&&j.updated===LIVE.updated)return;LIVE=j;applyStandings();showUpd();

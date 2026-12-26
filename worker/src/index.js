@@ -121,11 +121,13 @@ async function handle(req, env) {
     if (!sub.keys || !sub.keys.p256dh || !sub.keys.auth) return json({ ok: false }, 400);
     const topics = [...new Set((b.topics || []).filter((t) => typeof t === "string" && TOPIC.test(t)))].slice(0, 12);
     await env.SUBS.put(key, JSON.stringify({ sub: { endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth } }, topics, t: Date.now() }));
+    let hello = null;
     if (b.hello) {
       const v = await vapidKeys(env.SUBS);
-      await push(sub, { title: "KBO 라이브 알림이 켜졌어요", body: "새 소식과 팔로잉한 팀 경기 소식을 알려드릴게요 ⚾", url: SITE }, v).catch(() => {});
+      const r = await push(sub, { title: "KBO 라이브 알림이 켜졌어요", body: "새 소식과 팔로잉한 팀 경기 소식을 알려드릴게요 ⚾", url: SITE }, v).catch(() => null);
+      hello = r ? r.status : 0; // 201·200이면 휴대폰 알림 서버(애플·구글)가 받아 줬다는 뜻
     }
-    return json({ ok: true, topics });
+    return json({ ok: true, topics, hello });
   }
   if (url.pathname === "/") return json({ ok: true, name: "KBO 라이브 알림 서버" });
   return json({ ok: false }, 404);

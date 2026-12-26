@@ -3,6 +3,7 @@
  "short_name": "KBO 라이브",
  "description": "KBO 리그 경기·순위·기록을 한눈에",
  "lang": "ko",
+ "id": "./",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

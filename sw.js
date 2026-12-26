@@ -1,5 +1,5 @@
 // 네트워크 먼저, 안 되면 저장해 둔 화면을 보여 준다 (오프라인 대비)
-const C = 'kbo-live-v12';
+const C = 'kbo-live-v13';
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
@@ -16,7 +16,7 @@ self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: 'KBO 라이브', body: e.data ? e.data.text() : '' }; }
   e.waitUntil(self.registration.showNotification(d.title || 'KBO 라이브', {
-    body: d.body || '', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: d.url || './' },
+    body: d.body || '', icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', tag: d.tag || undefined, renotify: !!d.tag, data: { url: d.url || './' },
   }));
 });
 self.addEventListener('notificationclick', e => {
