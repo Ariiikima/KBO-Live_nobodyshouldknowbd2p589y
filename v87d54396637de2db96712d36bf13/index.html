@@ -13,6 +13,7 @@ h1{font-size:30px;line-height:1.2;margin:0 0 8px}p{margin:0 0 16px}
 label{display:block;font-weight:700;margin-bottom:12px}
 input{display:block;box-sizing:border-box;width:100%;height:52px;border:3px solid #1b1510;border-radius:12px;background:#fff;color:#1b1510;font:inherit;padding:0 14px;margin-top:4px}
 button{width:100%;min-height:52px;border:0;border-radius:12px;background:#1b1510;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.t{background:none;color:inherit;text-decoration:underline;margin-top:6px}
 button:disabled{opacity:.5}
 :focus-visible{outline:3px solid #2b6fe0;outline-offset:2px}
 #e{color:#a80f18;font-weight:700;min-height:1.55em;margin:12px 0 0}
@@ -21,10 +22,10 @@ button:disabled{opacity:.5}
 </head>
 <body>
 <main>
-<form id="set" hidden><h1>비밀번호 정하기</h1><p>이 기기에서 열 때 쓸 비밀번호예요. 잊어버리면 처음 받은 링크로 다시 정할 수 있어요.</p>
+<form id="set" hidden><h1>비밀번호 정하기</h1><p>이 기기에서 열 때 쓸 비밀번호예요. 한 번 정하면 다음부터는 이 비밀번호로 열어요.</p>
 <label>새 비밀번호 (6자 이상)<input id="a" type="password" minlength="6" required autocomplete="new-password"></label>
 <label>한 번 더<input id="b" type="password" required autocomplete="new-password"></label><button>정하고 열기</button></form>
-<form id="in" hidden><h1>잠겨 있어요</h1><label>비밀번호<input id="p" type="password" required autocomplete="current-password"></label><button>열기</button></form>
+<form id="in" hidden><h1>잠겨 있어요</h1><label>비밀번호<input id="p" type="password" required autocomplete="current-password"></label><button>열기</button><button type="button" id="f" class="t">비밀번호를 잊었어요</button></form>
 <form id="key" hidden><h1>처음 여는 기기예요</h1><p>처음 받은 전체 링크를 붙여 넣으면 이 기기에서 쓸 비밀번호를 정할 수 있어요.</p>
 <label>전체 링크<input id="k" type="text" required autocomplete="off" autocapitalize="off" spellcheck="false"></label><button>다음</button></form>
 <p id="e" role="alert"></p>
@@ -64,7 +65,8 @@ const lock=()=>show(get(localStorage,N)?'in':'key');
 (async()=>{
  const k=pick(location.hash);
  if(location.hash)history.replaceState(null,'',location.pathname);
- if(k){try{await open(k);key=k;return show('set')}catch(e){lock();return say(why(e))}}
+ $('f').onclick=()=>show(key?'set':'key');
+ if(k){try{await open(k);key=k;return get(localStorage,N)&&get(sessionStorage,N)==k?enter(await open(k),k):get(localStorage,N)?show('in'):show('set')}catch(e){lock();return say(why(e))}}
  const t=get(sessionStorage,N);
  if(t&&get(localStorage,N))try{return enter(await open(t),t)}catch{}
  lock();
