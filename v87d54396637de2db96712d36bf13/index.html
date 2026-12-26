@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="referrer" content="no-referrer">
+<title>메모</title>
+<style>
+body{margin:0;background:#ffd21f;color:#1b1510;font:16px/1.5 -apple-system,"Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+main{max-width:760px;margin:auto;padding:24px 16px 48px}
+h1{font-size:26px;line-height:1.2;margin:0 0 8px}
+#r{font-weight:700;margin:0 0 16px}
+ul{list-style:none;margin:0 0 20px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.c{aspect-ratio:63/88;border-radius:9px;background:#0002;display:grid;place-items:center;text-align:center;overflow:hidden}
+.c img{width:100%;height:100%;object-fit:contain}
+li p{margin:6px 0 0;font-weight:700}
+#s{background:#fff;border-radius:12px;padding:14px 16px;margin:0}
+</style>
+</head>
+<body>
+<main>
+<h1>이미지 시험</h1>
+<p id="r" role="status">불러오는 중</p>
+<ul id="l"></ul>
+<p id="s" role="status">다른 카드도 확인하는 중</p>
+</main>
+<script>{
+const T=[['SV2a','201','리자몽 ex'],['SV2a','205','뮤 ex'],['SV2a','173','피카츄'],['SV11B','174','제크로무 ex'],['SV11B','169','제크로무 ex']];
+// 도감에 있는 카드 번호
+const NEED={SV2a:['151','094 025 201 205 202 200 204 149 054 208 129 093 203 150 079 130 206 092 185 173'],SV11B:['블랙볼트','174 169 109 173 168 167 172 170 097 102 087 153 156']};
+const $=i=>document.getElementById(i),get=u=>fetch(u,{referrerPolicy:'no-referrer'}).then(r=>{if(!r.ok)throw 0;return r.json()});
+let ok=0,no=0;
+const done=y=>{y?ok++:no++;$('r').textContent=ok+no<T.length?'불러오는 중':`${T.length}장 중 ${ok}장이 나왔어요.`};
+for(const [s,n,k] of T){
+ const li=document.createElement('li'),c=document.createElement('div'),p=document.createElement('p');
+ c.className='c';c.textContent='불러오는 중';p.textContent=k+' '+n;li.append(c,p);$('l').append(li);
+ const fail=()=>{c.textContent='이미지 없음';done(false)};
+ get(`https://api.tcgdex.net/v2/ja/cards/${s}-${n}`).then(d=>{
+  if(typeof d.image!='string'||!d.image.startsWith('https://assets.tcgdex.net/'))return fail();
+  const i=new Image();i.alt=k;i.referrerPolicy='no-referrer';i.onload=()=>{c.replaceChildren(i);done(true)};i.onerror=fail;i.src=d.image+'/high.webp';
+ }).catch(fail);
+}
+Promise.all(Object.entries(NEED).map(([s,[k,l]])=>get(`https://api.tcgdex.net/v2/ja/sets/${s}`).then(d=>{
+ const h=new Set((d.cards||[]).filter(c=>c.image).map(c=>String(c.localId).padStart(3,'0'))),a=l.split(' ');
+ return `${k} ${a.length}장 중 ${a.filter(n=>h.has(n)).length}장`;
+}).catch(()=>k+' 확인 실패'))).then(a=>$('s').textContent='이미지가 등록된 카드: '+a.join(', '));
+}</script>
+</body>
+</html>
