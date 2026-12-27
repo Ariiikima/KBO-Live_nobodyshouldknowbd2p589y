@@ -73,7 +73,14 @@ def collect(qs, ok, n):
     for x in sorted(items, key=lambda x: x["ts"], reverse=True):
         if LOL.search(x["t"]) and not SKIP.search(x["t"]) and ok(x["t"]) and not any(same(x, p) for p in out):
             out.append(x)
-    return [{k: x[k] for k in ("d", "t", "u")} for x in out[:n]]
+    import gnews  # 구글 뉴스 링크 → 실제 기사 주소 (휴대폰 앱에서 바로 기사로 열리게)
+    res = []
+    for x in out[:n]:
+        u = gnews.resolve(x["u"])
+        if not re.search(r"dosyahaber|newsbreak|flipboard", u, re.I):
+            res.append({"d": x["d"], "t": x["t"], "u": u})
+    gnews.save()
+    return res
 
 
 def main():
@@ -81,10 +88,14 @@ def main():
     save("stove-news.json", mv)
     save("lck-news.json", collect(LCK_Q, lambda t: not MOVE.search(t), 40))
     arc = load("stove-archive.json")
+    import gnews
+    for a in arc[:200]:
+        if "news.google.com" in a.get("u", ""):
+            a["u"] = gnews.resolve(a["u"])
+    gnews.save()
     have = {a["u"] for a in arc}
     add = [x for x in mv if x["u"] not in have]
-    if add:
-        save("stove-archive.json", sorted(arc + add, key=lambda x: x["d"], reverse=True)[:800])
+    save("stove-archive.json", sorted(arc + add, key=lambda x: x["d"], reverse=True)[:800])
 
 
 if __name__ == "__main__":

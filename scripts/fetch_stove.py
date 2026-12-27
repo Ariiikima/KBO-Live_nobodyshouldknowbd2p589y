@@ -143,6 +143,15 @@ def main():
     for p in picked:
         for k in ("ts", "_n", "_t"):
             p.pop(k, None)
+    # 구글 뉴스 링크 → 실제 기사 주소 (휴대폰 앱에서 바로 기사로 열리게)
+    import gnews
+    BAD = re.compile(r"dosyahaber|newsbreak|msn\.com/.*/ar-|flipboard", re.I)
+    keep = []
+    for p in picked:
+        p["u"] = gnews.resolve(p["u"])
+        if not BAD.search(p["u"]):
+            keep.append(p)
+    picked = keep
     print("이적·계약 소식", len(picked), "건")
     try:
         old = json.load(open(OUT, encoding="utf-8")).get("items")
@@ -154,10 +163,14 @@ def main():
         arc = json.load(open(arc_path, encoding="utf-8")).get("items", [])
     except Exception:  # noqa: BLE001
         arc = []
+    for a in arc[:200]:  # 예전에 저장한 구글 링크도 조금씩 바꿔 둠
+        if "news.google.com" in a.get("u", ""):
+            a["u"] = gnews.resolve(a["u"])
+    gnews.save()
     have = {a["u"] for a in arc}
     add = [x for x in picked if x["u"] not in have]
-    if add:
-        arc = sorted(arc + add, key=lambda x: x["d"], reverse=True)[:800]
+    arc = sorted(arc + add, key=lambda x: x["d"], reverse=True)[:800]
+    if True:
         with open(arc_path, "w", encoding="utf-8") as f:
             json.dump({"items": arc}, f, ensure_ascii=False, separators=(",", ":"))
     if not picked or old == picked:

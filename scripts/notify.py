@@ -52,6 +52,11 @@ EVENTS = []  # 앱 알림(Cloudflare 알림 서버)이 가져가는 목록
 
 def emit(topics, title, message, click, eid):
     """ntfy로 보내고, 앱 알림용 목록에도 남김."""
+    try:
+        import gnews
+        click = gnews.resolve(click)
+    except Exception:  # noqa: BLE001
+        pass
     ok = all(send(t, title, message, click=click, tags=["baseball"]) for t in topics)
     from datetime import datetime, timezone, timedelta
     EVENTS.append({"id": eid, "topics": topics, "title": title, "body": message, "url": click,
@@ -60,10 +65,22 @@ def emit(topics, title, message, click, eid):
 
 
 def save_events():
-    if not EVENTS:
-        return
     path = os.path.join(ROOT, "data", "push-events.json")
     old = load("push-events.json", {}).get("events", [])
+    # 예전 알림의 구글 뉴스 링크도 실제 기사 주소로 (받은 알림 목록에서 바로 기사로 열리게)
+    fixed = False
+    try:
+        import gnews
+        for e in old + EVENTS:
+            if "news.google.com" in (e.get("url") or ""):
+                u = gnews.resolve(e["url"])
+                if u != e["url"]:
+                    e["url"], fixed = u, True
+        gnews.save()
+    except Exception as ex:  # noqa: BLE001
+        print("기사 주소 바꾸기 건너뜀:", ex)
+    if not EVENTS and not fixed:
+        return
     with open(path, "w", encoding="utf-8") as f:
         json.dump({"events": (old + EVENTS)[-40:]}, f, ensure_ascii=False, indent=0)
 
