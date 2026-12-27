@@ -1169,10 +1169,18 @@ function go(v,push=true){if(!VIEWS[v])v='matches';cur=v;V.innerHTML=VIEWS[v]();
  if(push&&location.hash!=='#'+v){try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}}
  window.scrollTo(0,0)}
 function toggleFol(k){fol=fol.includes(k)?fol.filter(x=>x!==k):[...fol,k];saveFol();nDot()}
+/* 바깥 기사 링크: 홈 화면 앱에서는 같은 창으로(새 창이 막히는 경우가 있어서), 브라우저에서는 새 탭으로 */
+const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function openOut(url){if(isApp()){location.href=url;return}
+ /* 주의: 이 페이지의 open()은 상세 창 함수라 window.open 대신 링크를 만들어 엶 */
+ const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.dataset.raw='1';document.body.appendChild(a);a.click();a.remove()}
+document.addEventListener('click',e=>{if(!isApp())return;const a=e.target.closest&&e.target.closest('a[href]');if(!a||a.dataset.raw||e.defaultPrevented)return;
+ let u;try{u=new URL(a.href,location.href)}catch(_){return}if(u.origin===location.origin||!/^https?:/.test(u.protocol))return;
+ e.preventDefault();location.href=u.href},true);
 document.addEventListener('click',e=>{
  const q=s=>e.target.closest(s);let el;
  if(q('#bell')){ymenuSet(false);return nlogSheet()}
- if(el=q('[data-nlog]')){const e=nMine()[+el.dataset.nlog];if(!e)return;if(e.url&&!e.url.startsWith(location.origin)){window.open(e.url,'_blank','noopener')}else{close();go(/경기|선발/.test(e.title)?'matches':'news')}return}
+ if(el=q('[data-nlog]')){const e=nMine()[+el.dataset.nlog];if(!e)return;if(e.url&&!e.url.startsWith(location.origin)){openOut(e.url)}else{close();go(/경기|선발/.test(e.title)?'matches':'news')}return}
  if(q('#ybtn'))return ymenuSet(ymenu.hidden);
  if(el=q('[data-year]'))return setYear(+el.dataset.year);
  if(!ymenu.hidden&&!q('#ymenu'))ymenuSet(false);
