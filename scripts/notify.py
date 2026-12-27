@@ -76,6 +76,8 @@ def save_events():
                 u = gnews.resolve(e["url"])
                 if u != e["url"]:
                     e["url"], fixed = u, True
+            if __import__("re").search(r"dosyahaber|newsbreak|flipboard", e.get("url") or ""):
+                e["url"], fixed = SITE + "#news", True  # 믿기 어려운 사이트면 앱의 소식 탭으로
         gnews.save()
     except Exception as ex:  # noqa: BLE001
         print("기사 주소 바꾸기 건너뜀:", ex)
