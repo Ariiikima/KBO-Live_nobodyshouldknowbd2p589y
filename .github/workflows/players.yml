@@ -27,6 +27,7 @@ jobs:
           python3 scripts/fetch_players.py
           python3 scripts/fetch_rosters.py
           python3 scripts/fetch_careers.py || true   # 선수 연도별 기록·최근 경기 (선수 페이지)
+          Y=$(TZ=Asia/Seoul date +%Y); python3 scripts/fetch_history.py $((Y-1)) $Y || true   # 역대 순위 (팀 페이지 그래프)
           python3 scripts/fetch_leaders.py
           python3 scripts/fetch_schedule.py
           if [ -n "$(git status --porcelain data)" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; else echo "changed=false" >> "$GITHUB_OUTPUT"; fi
