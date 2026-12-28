@@ -29,7 +29,7 @@ def main():
         time.sleep(1)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
-    print(json.dumps(out, ensure_ascii=False)[:300])
+    print("JSON", json.dumps(out, ensure_ascii=False, separators=(",", ":")))
 
 
 if __name__ == "__main__":
