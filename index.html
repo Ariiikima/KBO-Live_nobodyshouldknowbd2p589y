@@ -1120,10 +1120,11 @@ function playerPage(st){const d=pdata(st),t=T[d.t],c=d.rk&&CAR[d.rk]?CAR[d.rk][d
  const inner=`<div class="pgid"><span class="av xl">${jersey(fake)}</span><div><h2>${d.n}</h2><p><button class="pgtm" data-team="${d.t}">${bd(d.t)}${t.n}</button></p><p>${[d.pos,d.role,d.no?'No.'+d.no:''].filter(Boolean).join(' · ')}</p>${d.p?chips(d.p):''}</div></div>${qstats(c)}`;
  const body={prof:pProf,games:pGames,stats:pStats,car:pCar,news:pNews}[st.tab]||pProf;
  return pgHead(t.c,inner)+ptabs(PTABS,st.tab)+`<div class="pgc">${body(d,c)}</div>`}
+const fr=v=>/^0\.\d{3}$/.test(String(v))?String(v).slice(1):v??'-';
 const lastYr=c=>c&&c.yrs&&c.yrs.length?c.yrs[c.yrs.length-1][0]:'';
 function qstats(c){if(!c||!c.season)return '';const s=c.season,b=c.t==='bat';
  const l=b?[['타율',s.AVG],['홈런',s.HR],['타점',s.RBI],['OPS',s.OPS]]:[['평균자책',s.ERA],['승-패',`${s.W}-${s.L}`],[+s.SV>+s.HLD?'세이브':'홀드',+s.SV>+s.HLD?s.SV:s.HLD],['탈삼진',s.SO]];
- return `<div class="qst">${l.map(([k,v])=>`<div><b>${v??'-'}</b><span>${k}</span></div>`).join('')}<small>${lastYr(c)} 정규시즌</small></div>`}
+ return `<div class="qst">${l.map(([k,v])=>`<div><b>${fr(v)}</b><span>${k}</span></div>`).join('')}<small>${lastYr(c)} 정규시즌</small></div>`}
 function radar(d,c){if(!c||!c.season)return '';const b=c.t==='bat',ok=b?+c.season.PA>=150:ipN(c.season.IP)>=40;
  if(!ok)return card(b?'타격 특성':'투구 특성',`<div class="ln sub">${b?'150타석':'40이닝'} 이상 뛴 선수만 리그 선수들과 비교해요. ${b?`이번 시즌 ${c.season.PA||0}타석`:`이번 시즌 ${c.season.IP||0}이닝`}이라 아직 비교하지 않았어요.</div>`);
  if(!POOL){poolLoad().then(()=>{const st=PGS[PGS.length-1];if(st&&st.kind==='pl'&&(st.tab==='prof'||st.tab==='stats'))pgRender(PGE.scrollTop)});return card(b?'타격 특성':'투구 특성',empty('리그 선수들과 비교하는 중이에요…'))}
@@ -1154,14 +1155,14 @@ function pProf(d,c){const ns=newsSalary(pnews(d.n,d.t)),aw=awardsOf(d);
  <p class="disc">유니폼 그림은 팀 컬러와 등번호로 만든 아바타예요. 기록은 KBO 공식 기록실에서 자동으로 가져와요.</p>`}
 function loading(d){return d.rk&&!CAR[d.rk]?empty('기록을 불러오는 중이에요…'):empty('KBO 공식 기록이 아직 없어요.')}
 function pGames(d,c){if(!c)return loading(d);if(!c.recent||!c.recent.length)return empty(`${lastYr(c)||'이번'} 시즌 경기 기록이 없어요.`);
- const H=c.recentH||[],K={'일자':'날짜','구분':'','상대':'상대','결과':'결과','AVG1':'타율','PA':'타석','AB':'타수','R':'득점','H':'안타','2B':'2루타','3B':'3루타','HR':'홈런','RBI':'타점','SB':'도루','CS':'도실','BB':'볼넷','HBP':'사구','SO':'삼진','GDP':'병살','AVG2':'시즌','ERA1':'ERA','TBF':'타자','IP':'이닝','NP':'투구','ER':'자책','ERA2':'시즌'};
+ const H=c.recentH||[],K={'AVG':c.t==='pit'?'피안타율':'타율','일자':'날짜','구분':'','상대':'상대','결과':'결과','AVG1':'타율','PA':'타석','AB':'타수','R':'득점','H':'안타','2B':'2루타','3B':'3루타','HR':'홈런','RBI':'타점','SB':'도루','CS':'도실','BB':'볼넷','HBP':'사구','SO':'삼진','GDP':'병살','AVG2':'시즌','ERA1':'ERA','TBF':'타자','IP':'이닝','NP':'투구','ER':'자책','ERA2':'시즌'};
  const skip=new Set(['구분']);const idx=H.map((h,i)=>[h,i]).filter(([h])=>!skip.has(h));
  return card('최근 10경기',`<div class="scroll"><table class="bx rg10"><thead><tr>${idx.map(([h])=>`<th>${K[h]??h}</th>`).join('')}</tr></thead><tbody>
-  ${c.recent.map(r=>`<tr>${idx.map(([h,i])=>{let v=r[i]??'';if(h==='상대'){const tk=TNM[v];v=tk?`<span class="tn">${bd(tk)}${v}</span>`:v}if(h==='결과')v=`<b class="res r${v}">${v}</b>`;if(h==='일자')v=v.replace(/^\d{4}\./,'');return `<td>${v}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`,`${lastYr(c)} 정규시즌`)}
+  ${c.recent.map(r=>`<tr>${idx.map(([h,i])=>{let v=fr(r[i]??'');if(h==='상대'){const tk=TNM[v];v=tk?`<span class="tn">${bd(tk)}${v}</span>`:v}if(h==='결과')v=`<b class="res r${v}">${v}</b>`;if(h==='일자')v=v.replace(/^\d{4}\./,'');return `<td>${v}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`,`${lastYr(c)} 정규시즌`)}
 function pStats(d,c){if(!c)return loading(d);const s=c.season,b=c.t==='bat';
  const KB=[['AVG','타율'],['G','경기'],['PA','타석'],['AB','타수'],['H','안타'],['2B','2루타'],['3B','3루타'],['HR','홈런'],['RBI','타점'],['R','득점'],['SB','도루'],['BB','볼넷'],['SO','삼진'],['OBP','출루율'],['SLG','장타율'],['OPS','OPS'],['RISP','득점권 타율'],['GDP','병살타']];
  const KP=[['ERA','평균자책'],['G','경기'],['W','승'],['L','패'],['SV','세이브'],['HLD','홀드'],['IP','이닝'],['SO','탈삼진'],['BB','볼넷'],['H','피안타'],['HR','피홈런'],['WHIP','WHIP'],['AVG','피안타율'],['QS','퀄리티 스타트'],['WPCT','승률'],['NP','투구 수']];
- const grid=s?`<div class="sgr">${(b?KB:KP).filter(([k])=>s[k]!=null&&s[k]!=='').map(([k,n])=>`<div><b>${s[k]}</b><span>${n}</span></div>`).join('')}</div>`:empty(`${lastYr(c)?'':'이번 '}시즌 기록이 아직 없어요.`);
+ const grid=s?`<div class="sgr">${(b?KB:KP).filter(([k])=>s[k]!=null&&s[k]!=='').map(([k,n])=>`<div><b>${fr(s[k])}</b><span>${n}</span></div>`).join('')}</div>`:empty(`${lastYr(c)?'':'이번 '}시즌 기록이 아직 없어요.`);
  let bars='';if(s&&POOL){const ax=b?HAX:PAX,arr=b?POOL.bat:POOL.pit,m=b?hitM(s):pitM(s),ok=b?+s.PA>=150:ipN(s.IP)>=40;
   if(ok)bars=card('리그 비교',ax.map(([k,n])=>{const v=pctl(arr,k,m[k]);return `<div class="pbr"><span>${n}</span><div class="pbt"><i style="width:${v}%;background:${v>=70?'var(--acc)':v>=40?'#f59e0b':'#ef4444'}"></i></div><b>${v}</b></div>`}).join(''),'백분위')}
  else if(s&&!POOL)poolLoad().then(()=>{const st=PGS[PGS.length-1];if(st&&st.tab==='stats')pgRender(PGE.scrollTop)});
@@ -1172,15 +1173,19 @@ function stints(c){const o=[];for(const y of c.yrs||[]){const tm=y[1],last=o[o.l
 function stintSum(s,b){const R=s.rows;if(b){const H=R.reduce((a,r)=>a+nn(r[7]),0),AB=R.reduce((a,r)=>a+nn(r[5]),0),G=R.reduce((a,r)=>a+nn(r[3]),0),HR=R.reduce((a,r)=>a+nn(r[10]),0);return `${G}경기 · 타율 ${AB?(H/AB).toFixed(3).replace(/^0/,''):'-'} · ${HR}홈런`}
  const G=R.reduce((a,r)=>a+nn(r[3]),0),W=R.reduce((a,r)=>a+nn(r[4]),0),L=R.reduce((a,r)=>a+nn(r[5]),0),SV=R.reduce((a,r)=>a+nn(r[6]),0),IP=R.reduce((a,r)=>a+ipN(r[8]),0),ER=R.reduce((a,r)=>a+nn(r[14]),0);
  return `${G}경기 · ${W}승 ${L}패${SV?` ${SV}세이브`:''} · 평균자책 ${IP?(ER*9/IP).toFixed(2):'-'}`}
+const ipF=v=>{const w=Math.floor(v+1e-6),f=Math.round((v-w)*3);return w+(f?` ${f}/3`:'')};
+function careerTot(Y,b){const S=i=>Y.reduce((a,r)=>a+nn(r[i]),0),o=[];
+ if(b){[3,4,5,6,7,8,9,10,11,12,13,14].forEach(i=>o[i]=S(i));const ab=o[5];o[2]=ab?(o[7]/ab).toFixed(3).replace(/^0/,''):'-';o[15]=ab?((o[7]+o[8]+2*o[9]+3*o[10])/ab).toFixed(3).replace(/^0/,''):'-';o[16]='';return o}
+ [3,4,5,6,7,9,10,11,12,13,14].forEach(i=>o[i]=S(i));const ip=Y.reduce((a,r)=>a+ipN(r[8]),0);o[8]=ipF(ip);o[2]=ip?(o[14]*9/ip).toFixed(2):'-';return o}
 function pCar(d,c){const x=d.x||{},b=c?c.t==='bat':d.pos!=='투수';
  const path=x.career?x.career.split('-').filter(Boolean):[...(x.school||[]),...(x.teams||[])];
  const st=c?stints(c):[];
  const tl=st.length?card('KBO에서 뛴 팀',`<ol class="cst">${st.slice().reverse().map(s=>{const k=TNM[s.tm];return `<li>${k?bd(k):'<span class="bd"></span>'}<div><b>${s.tm}${k&&T[k].k!==s.tm?` <small class="sub2">(현 ${T[k].k})</small>`:''}</b><span>${s.from===s.to?s.from:`${s.from} – ${s.to}`} · ${stintSum(s,b)}</span></div></li>`}).join('')}</ol>`,`${st.length}개 팀 시기`):'';
  const cols=b?[['연도',0],['팀',1],['경기',3],['타율',2],['안타',7],['홈런',10],['타점',11],['도루',12],['출루',16],['장타',15]]:[['연도',0],['팀',1],['경기',3],['ERA',2],['승',4],['패',5],['세',6],['홀',7],['이닝',8],['삼진',12]];
- const tot=c&&c.tot?c.tot:null;
+ const tot=c&&c.yrs&&c.yrs.length>1?careerTot(c.yrs,b):null;
  const yt=c&&c.yrs&&c.yrs.length?card('연도별 기록',`<div class="scroll"><table class="bx cyr"><thead><tr>${cols.map(([h])=>`<th>${h}</th>`).join('')}</tr></thead><tbody>
   ${c.yrs.slice().reverse().map(r=>`<tr>${cols.map(([h,i])=>{let v=r[i]??'';if(i===1){const k=TNM[v];v=k?`<span class="tn">${bd(k)}${v}</span>`:v}return `<td>${v}</td>`}).join('')}</tr>`).join('')}
-  ${tot?`<tr class="tot">${cols.map(([h,i])=>`<td>${i===0?'통산':i===1?'':(tot[i-2]??'')}</td>`).join('')}</tr>`:''}</tbody></table></div>`,'KBO 1군'):'';
+  ${tot?`<tr class="tot">${cols.map(([h,i])=>`<td>${i===0?'통산':i===1?'':(tot[i]??'')}</td>`).join('')}</tr>`:''}</tbody></table></div>`,'KBO 1군'):'';
  return `${path.length?card('걸어온 길',`<div class="ln path">${chain(path)}</div>${x.draft?`<div class="ln"><b>신인 지명</b> ${yy(x.draft).replace(/\s+/g,' ')}</div>`:''}`,'학교 → 팀'):''}
  ${tl}${yt}${!c?loading(d):!st.length?empty('KBO 1군 기록이 아직 없어요.'):''}
  <p class="disc">해외 리그 기록은 빠져 있어요. 팀 이름은 그 시절 이름 그대로예요 (예: SK → 지금 SSG, 넥센 → 지금 키움).</p>`}
