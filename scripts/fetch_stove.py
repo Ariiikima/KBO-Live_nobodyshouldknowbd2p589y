@@ -97,8 +97,19 @@ def main():
             items += fetch(q)
         except Exception as e:  # noqa: BLE001
             print("실패", q, repr(e)[:120])
+    if not items:
+        return  # 구글 뉴스가 안 되면 지난 목록을 그대로 둠
+    import artdate  # 기사 페이지에 적힌 진짜 작성일
+    import gnews  # 구글 뉴스 링크 → 실제 기사 주소 (휴대폰 앱에서 바로 기사로 열리게)
+    BAD = re.compile(r"dosyahaber|newsbreak|msn\.com/.*/ar-|flipboard", re.I)
+    first = (datetime.now(KST) - timedelta(days=14)).strftime("%Y-%m-%d")
+
+    def real(a):
+        """기사에 적힌 날짜가 저장된 날짜와 사흘 넘게 다르면 옛날 기사"""
+        d = artdate.published(a["u"])
+        return not d or abs((datetime.fromisoformat(d) - datetime.fromisoformat(a["d"])).days) <= 3
     names = known_names()
-    items = [x for x in items if ACTION.search(x["t"]) and BASEBALL.search(x["t"]) and not SKIP.search(x["t"])]
+    items = [x for x in items if ACTION.search(x["t"]) and BASEBALL.search(x["t"]) and not SKIP.search(x["t"]) and not artdate.old_topic(x["t"])]
     for x in items:
         n, tm = tags(x["t"], names)
         x["_n"], x["_t"] = n, tm
@@ -132,26 +143,33 @@ def main():
                 return True
             return bool(words(a["t"]) & words(b_t)) and (not a["_n"] or not b_n)
         return False
-    picked = []
+    picked, tried = [], set()
     for x in items:
+        if len(picked) >= 30 or len(tried) >= 90:
+            break
+        if x["u"] in tried:
+            continue
         if any(dup(x, p["t"], p["d"], p["_n"], p["_t"]) for p in picked):
             continue
         if any(dup(x, m, d) for d, m in cur):
             continue
+        tried.add(x["u"])
+        # 구글은 몇 년 전 기사에 오늘 날짜를 붙여 줄 때가 있어서, 기사 페이지의 진짜 작성일을 확인
+        u = gnews.resolve(x["u"])
+        if BAD.search(u):
+            continue
+        d = artdate.published(u)
+        if not d or d < first or not real({"u": u, "d": x["d"]}):
+            print("뺌", d or "날짜 모름", "(구글 " + x["d"] + ")", x["t"][:50], u[:70])
+            continue
+        x["u"], x["d"] = u, d
+        if any(dup(x, m, c) for c, m in cur):
+            continue
         picked.append(x)
-    picked = sorted(picked, key=lambda x: x["ts"], reverse=True)[:30]
+    picked = sorted(picked, key=lambda x: (x["d"], x["ts"]), reverse=True)
     for p in picked:
         for k in ("ts", "_n", "_t"):
             p.pop(k, None)
-    # 구글 뉴스 링크 → 실제 기사 주소 (휴대폰 앱에서 바로 기사로 열리게)
-    import gnews
-    BAD = re.compile(r"dosyahaber|newsbreak|msn\.com/.*/ar-|flipboard", re.I)
-    keep = []
-    for p in picked:
-        p["u"] = gnews.resolve(p["u"])
-        if not BAD.search(p["u"]):
-            keep.append(p)
-    picked = keep
     print("이적·계약 소식", len(picked), "건")
     try:
         old = json.load(open(OUT, encoding="utf-8")).get("items")
@@ -166,14 +184,16 @@ def main():
     for a in arc[:200]:  # 예전에 저장한 구글 링크도 조금씩 바꿔 둠
         if "news.google.com" in a.get("u", ""):
             a["u"] = gnews.resolve(a["u"])
+    arc = [a for a in arc if not BAD.search(a["u"]) and real(a)]
     gnews.save()
+    artdate.save()
     have = {a["u"] for a in arc}
     add = [x for x in picked if x["u"] not in have]
     arc = sorted(arc + add, key=lambda x: x["d"], reverse=True)[:800]
     if True:
         with open(arc_path, "w", encoding="utf-8") as f:
             json.dump({"items": arc}, f, ensure_ascii=False, separators=(",", ":"))
-    if not picked or old == picked:
+    if old == picked:
         return
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump({"items": picked}, f, ensure_ascii=False, separators=(",", ":"))

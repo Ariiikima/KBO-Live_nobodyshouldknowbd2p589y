@@ -37,8 +37,10 @@ def main():
     if not items:
         return
     seen, out = set(), []
+    import artdate
+    start = artdate.season_start()  # 지난 시즌 소식은 빼기
     for it in sorted(items, key=lambda x: x["d"], reverse=True):
-        if it["u"] in seen:
+        if it["u"] in seen or it["d"] < start or artdate.old_topic(it["t"]):
             continue
         seen.add(it["u"])
         out.append(it)
