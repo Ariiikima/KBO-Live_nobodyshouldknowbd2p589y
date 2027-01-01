@@ -269,6 +269,7 @@ nav button[aria-current=page]{color:var(--acc)}
 .nlog{display:flex;gap:12px;align-items:flex-start;width:100%;padding:13px 16px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.nlog:first-of-type{border-top:0}.nlog .ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--card2);font-size:17px}.nlog b{display:block;font-size:14.5px}.nlog span.bd2{display:block;color:var(--ink);font-size:13.5px;margin-top:3px;line-height:1.45}.nlog small{display:block;color:var(--sub);font-size:12px;margin-top:4px}.nlog.new b::after{content:'NEW';margin-left:6px;font-size:10.5px;font-weight:800;color:#fff;background:#ef4444;border-radius:5px;padding:1px 5px;vertical-align:2px}
 .cbtn span{max-width:88px;overflow:hidden;text-overflow:ellipsis}.bar h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar>div:nth-child(2){min-width:0}a.nlog{text-decoration:none}
 @media (max-width:379px){.bar{gap:6px;padding-inline:12px}.cbtn span{max-width:60px}}
+.tt{padding:0!important;gap:0!important;cursor:default}.tt button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;min-height:48px;display:flex;align-items:center}.tti{flex:1;min-width:0;gap:8px;padding:0 0 0 10px;text-align:left;border-radius:12px 0 0 12px}.tts{flex:none;width:46px;justify-content:center;border-radius:0 12px 12px 0}.tts svg{margin:0!important}.tt button:active{background:var(--line)}
 .bar{gap:8px}.bar>div:nth-child(2){flex:1}.pill.yr{margin-left:0}
 .cbtn{display:flex;align-items:center;gap:6px;min-height:38px;background:var(--acc);color:var(--accink);font-weight:800;white-space:nowrap}.cbtn svg{width:11px;height:8px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}.cbtn[aria-expanded=true] svg{transform:rotate(180deg)}
 .pill.yr{min-height:38px;display:flex;align-items:center;gap:5px;padding-inline:11px}.pill.yr svg{width:10px;height:7px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}.pill.yr[aria-expanded=true] svg{transform:rotate(180deg)}.cmenu.ym{width:176px}.cbtn{padding-inline:11px}.lg{width:38px;height:38px}
@@ -711,7 +712,7 @@ function vFollow(){
  const mine=ORDER.filter(k=>fol.includes(k));
  return `${mine.length?mine.map(k=>{const t=T[k],i=ORDER.indexOf(k);return `<section class="card"><button class="lrow" data-team="${k}">${bd(k,'lgb')}<span class="nm" style="font-size:17px">${t.n}<small>${t.w+t.l?`${YR} ${i+1}위 · ${t.w}승 ${t.l}패 · 승률 ${f3(pct(t))}`:`${YR} 시즌 시작 전`}</small></span>${t.champ?CUP:''}</button>
   ${setOf(YR).empty?folSched(k)||'<div class="xnote">아직 잡힌 경기가 없어요</div>':`<div class="xnote">${YR} ${t.ps||'플레이오프 진출 실패'}</div>`}</section>`}).join(''):`<section class="card"><div class="empty">응원하는 팀에 별을 눌러 팔로우하면<br>여기서 바로 모아볼 수 있어요.</div></section>`}
- <section class="card"><div class="ch">전체 팀</div><div class="tgrid">${ORDER.map(k=>`<button class="tt ${fol.includes(k)?'on':''}" data-fol="${k}" aria-pressed="${fol.includes(k)}">${bd(k)}${T[k].k}${STAR}</button>`).join('')}</div></section>
+ <section class="card"><div class="ch">전체 팀<small>팀을 누르면 정보 · ★ 팔로우</small></div><div class="tgrid">${ORDER.map(k=>`<div class="tt ${fol.includes(k)?'on':''}"><button class="tti" data-team="${k}" aria-label="${T[k].n} 팀 정보">${bd(k)}${T[k].k}</button><button class="tts" data-fol="${k}" aria-pressed="${fol.includes(k)}" aria-label="${T[k].n} 팔로우">${STAR}</button></div>`).join('')}</div></section>
  ${notiCard(mine)}`}
 
 /* ---------- 시트 (팀 / 선수 / 경기 상세) ---------- */
@@ -723,11 +724,20 @@ function open(html){sheet.innerHTML=html;sheet.classList.add('op');scrim.classLi
 function close(){sheet.classList.remove('op');scrim.classList.remove('op');unlockBody()}
 scrim.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 const ptags=(n,y)=>{const o=[],S=setOf(y);S.ap.forEach(([pos,l])=>l.forEach(([m,k],i)=>{if(m===n)o.push(`올-LCK ${APN[i]} (${pos} · ${T[k].k})`)}));[...S.aw.big,...S.aw.etc].forEach(([h,m,k])=>{if(m===n)o.push(`${h} (${T[k].k})`)});S.comps.forEach(c=>{if(c.ros&&c.ros[1].includes(n)&&c.id!=='lck')o.push(`${c.n} 우승 (${TT(c.ros[0]).k})`)});return o};
+/* 시즌 시작 전 팀 정보: 다음 경기 · 선수단 · 지난 시즌 · 팀 소식 */
+const TNW={gen:/젠지|Gen\.?G/i,hle:/한화생명|HLE/,t1:/(?<![A-Za-z0-9])T1(?![A-Za-z0-9])|티원/,dk:/디플러스|딥기|(?<![A-Za-z])DK(?![A-Za-z])/,kt:/(?<![A-Za-z])kt(?![A-Za-z])|롤스터/i,bro:/브리온/,ns:/농심/,bfx:/피어엑스|BFX/,krx:/DRX|디알엑스/,dns:/수퍼스|(?<![A-Za-z])DN(?![A-Za-z])/};
+function tnews(k){const seen=new Set();return [...stoveList(),...(KN||[])].filter(n=>n&&TNW[k].test(n.t)&&!seen.has(n.t)&&seen.add(n.t)).sort((a,b)=>a.d<b.d?1:-1).slice(0,8)}
+function preInfo(k,ps){const y=Math.max(...Object.keys(SETS).map(Number)),o=STAT[y],r=o[k],i=Object.keys(o).indexOf(k),w=r.w/((r.w+r.l)||1);
+ const cups=SETS[y].comps.filter(c=>c.id!=='lck'&&c.place).map(c=>{const x=c.place.find(z=>z[1]===k);return x?[c.n,x[2]]:null}).filter(Boolean),nx=folSched(k),nw=tnews(k);
+ return `<section class="card"><div class="ch">다음 경기</div>${nx||'<div class="ln sub">아직 잡힌 경기가 없어요. 일정이 나오면 여기에 자동으로 나와요.</div>'}</section>
+ <section class="card"><div class="ch">${YR} 선수단<small>${T[k].coach} 감독</small></div>${ps.map(p=>plRow(p)).join('')}</section>
+ <section class="card"><div class="ch">지난 시즌 (${y})${r.champ?CUP:''}</div><div class="kv" style="grid-template-columns:repeat(3,1fr)"><div><b>${i+1}위</b><span>LCK 순위</span></div><div><b>${r.w}-${r.l}</b><span>승-패</span></div><div><b>${f3(w)}</b><span>승률</span></div></div><div class="ln">${r.ps||'플레이오프 진출 실패'}</div>${cups.map(([n,v])=>`<div class="ln"><b>${n}</b> · ${v}</div>`).join('')}</section>
+ ${ncard(T[k].k+' 소식',nw)}`}
 function teamSheet(k,tab='info'){
  const t=T[k];if(!t)return xTeamSheet(k);const i=ORDER.indexOf(k),on=fol.includes(k),ps=PL.filter(p=>p.t===k),ink=t.ink||'#fff';
  const ti=[...AP.flatMap(([pos,l])=>l.map(([n,tk],j)=>tk===k?`${n} · 올-LCK ${APN[j]} (${pos})`:null)),...[...AW.big,...AW.etc].map(([h,n,tk])=>tk===k?`${n} · ${h}`:null)].filter(Boolean);
  const kv=t.w+t.l?`<section class="card"><div class="kv"><div><b>${i+1}위</b><span>${cy()?'현재':YR} 순위</span></div><div><b>${t.w}-${t.l}</b><span>승-패</span></div><div><b>${f3(pct(t))}</b><span>승률</span></div><div><b>${i?gb(t).toFixed(1):'-'}</b><span>게임차</span></div></div></section>`:'';
- const info=setOf(YR).empty?`${kv||`<section class="card"><div class="empty">${YR} 시즌은 아직 시작 전이에요.</div></section>`}${folSched(k)?`<section class="card">${folSched(k)}</section>`:''}`:`${kv}
+ const info=setOf(YR).empty?`${kv}${preInfo(k,ps)}`:`${kv}
   <section class="card"><div class="ch">${YR} 성적${t.champ?CUP:''}</div><div class="ln">${t.ps||'플레이오프 진출 실패'}</div></section>
   ${ti.length?`<section class="card"><div class="ch">${YR} 개인 수상<small>당시 소속</small></div>${ti.map(x=>`<div class="ln">${x}</div>`).join('')}</section>`:''}
   <section class="card"><div class="ch">시즌 메모</div><div class="ln">${t.note}</div></section>${teamGames(k)}`;
@@ -945,7 +955,7 @@ function liveCard(){if(!LIVE)return '';const gs=(LIVE.games||[]).filter(g=>ofC(g
 function applyStandings(){const s=LIVE&&LIVE.standings&&LIVE.standings.lck&&LIVE.standings.lck.rows;if(!s||s.length!==10||!s.every(r=>T[r.team]))return;
  if(!s.some(r=>r.w+r.l)||LIVE.season!==YR)return;
  s.forEach(r=>{const t=T[r.team];t.w=r.w;t.l=r.l;t.sd=r.sd||0});ORDER=s.map(r=>r.team);TOP=T[ORDER[0]];LIVE_ST=hm(LIVE.updated).slice(0,5)}
-function showUpd(){const u=document.getElementById('upd');const t=[CHK,LIVE&&LIVE.updated].filter(Boolean).sort().pop();if(u&&t){u.textContent='업데이트 '+hm(t);document.querySelectorAll('.lup').forEach(e=>e.textContent=hm(t)+' 업데이트')}}
+function showUpd(){const u=document.getElementById('upd');const t=[CHK,LIVE&&LIVE.updated].filter(Boolean).sort().pop();if(u&&t){const h=hm(t);u.textContent='업데이트 '+(h.slice(0,5)===todayStr().slice(5).replace('-','.')?h.slice(6):h.slice(0,5));document.querySelectorAll('.lup').forEach(e=>e.textContent=hm(t)+' 업데이트')}}
 async function pull(){try{fetch('data/checked.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(c&&c.t&&c.t!==CHK){if(CHK)reloadAll();CHK=c.t;showUpd();if(cur==='matches'&&LIVE)V.innerHTML=VIEWS[cur]()}}).catch(()=>{});
  const r=await fetch('data/live.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
  if(BASE&&j.updated===BASE.updated)return;BASE=j;addTeams(j.teams);mix(true)}catch(e){}}
