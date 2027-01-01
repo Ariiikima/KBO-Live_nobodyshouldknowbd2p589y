@@ -13,6 +13,9 @@ from email.utils import parsedate_to_datetime
 
 DATA = os.environ.get("LOL_DATA") or os.path.join(os.path.dirname(__file__), "..", "data")
 KST = timezone(timedelta(hours=9))
+NOW = datetime.now(KST)
+SEASON = NOW.year + 1 if (NOW.month, NOW.day) >= (11, 20) else NOW.year  # 지금 시즌 (롤드컵이 끝나면 다음 해)
+KEEP_DAYS = 14  # 이보다 오래된 기사는 쓰지 않음
 MOVE_Q = ["LCK 영입", "LCK 재계약", "LCK 로스터 발표", "LCK 감독 선임"]
 LCK_Q = ["LCK 경기 결과", "LCK 승리", "LoL MSI", "롤드컵", "롤 퍼스트 스탠드", "롤 EWC", "롤 KeSPA컵", "LCK 일정 개막", "롤 e스포츠 LCK"]
 LOL = re.compile(r"LCK|롤드컵|LoL|리그 오브 레전드|월즈|MSI|T1|티원|젠지|한화생명|디플러스|롤스터|브리온|농심|피어엑스|DRX|수퍼스")
@@ -29,7 +32,7 @@ def load(name):
 
 
 def save(name, items):
-    if items and items != load(name):
+    if items is not None and items != load(name):
         with open(os.path.join(DATA, name), "w", encoding="utf-8") as f:
             json.dump({"items": items}, f, ensure_ascii=False, separators=(",", ":"))
         print("저장", name, len(items))
@@ -52,6 +55,12 @@ def fetch(q):
     return out
 
 
+def old_topic(t):
+    """제목이 지난 해 이야기인지 (2022 롤드컵, 2026 시즌 결산 …)"""
+    ys = [int(y) for y in re.findall(r"(?<!\d)(20[12]\d)(?!\d)", t)] + [2000 + int(y) for y in re.findall(r"(?<!\d)['’‘](\d{2})(?!\d)", t)]
+    return bool(ys) and max(ys) < SEASON
+
+
 def words(t):
     return {w for w in re.findall(r"[가-힣A-Za-z0-9]{2,}", t) if w not in ("LCK", "LoL", "영입", "계약", "재계약", "공식", "오피셜")}
 
@@ -69,18 +78,32 @@ def collect(qs, ok, n):
             items += fetch(q)
         except Exception as e:  # noqa: BLE001
             print("실패", q, repr(e)[:100])
-    out = []
-    for x in sorted(items, key=lambda x: x["ts"], reverse=True):
-        if LOL.search(x["t"]) and not SKIP.search(x["t"]) and ok(x["t"]) and not any(same(x, p) for p in out):
-            out.append(x)
+    if not items:
+        return None  # 구글 뉴스가 안 되면 지난 목록을 그대로 둠
+    import artdate  # 기사 페이지에 적힌 진짜 작성일
     import gnews  # 구글 뉴스 링크 → 실제 기사 주소 (휴대폰 앱에서 바로 기사로 열리게)
-    res = []
-    for x in out[:n]:
+    first = (NOW - timedelta(days=KEEP_DAYS)).strftime("%Y-%m-%d")
+    out, tried = [], set()
+    for x in sorted(items, key=lambda x: x["ts"], reverse=True):
+        if len(out) >= n or len(tried) >= n * 3:
+            break
+        if x["u"] in tried or not LOL.search(x["t"]) or SKIP.search(x["t"]) or not ok(x["t"]) or old_topic(x["t"]) or any(same(x, p) for p in out):
+            continue
+        tried.add(x["u"])
         u = gnews.resolve(x["u"])
-        if not re.search(r"dosyahaber|newsbreak|flipboard", u, re.I):
-            res.append({"d": x["d"], "t": x["t"], "u": u})
+        if re.search(r"dosyahaber|newsbreak|flipboard", u, re.I):
+            continue
+        d = artdate.published(u)
+        # 구글 날짜만 오늘이고 실제로는 옛날 기사이거나, 작성일을 확인할 수 없으면 버림
+        if not d or d < first or abs((datetime.fromisoformat(d) - datetime.fromisoformat(x["d"])).days) > 3:
+            print("뺌", d or "날짜 모름", "(구글 " + x["d"] + ")", x["t"][:50], u[:70])
+            continue
+        y = {"d": d, "t": re.sub(r"\s*\|\s*[^|]{2,12}$", "", x["t"]), "u": u}
+        if not any(same(y, p) for p in out):
+            out.append(y)
     gnews.save()
-    return res
+    artdate.save()
+    return sorted(out, key=lambda x: x["d"], reverse=True)
 
 
 def main():
@@ -88,13 +111,19 @@ def main():
     save("stove-news.json", mv)
     save("lck-news.json", collect(LCK_Q, lambda t: not MOVE.search(t), 40))
     arc = load("stove-archive.json")
+    import artdate
     import gnews
     for a in arc[:200]:
         if "news.google.com" in a.get("u", ""):
             a["u"] = gnews.resolve(a["u"])
     gnews.save()
     have = {a["u"] for a in arc}
-    add = [x for x in mv if x["u"] not in have]
+    def real(a):  # 옛날 기사가 오늘 날짜로 들어와 있으면 뺌
+        d = artdate.published(a["u"])
+        return not d or abs((datetime.fromisoformat(d) - datetime.fromisoformat(a["d"])).days) <= 3
+    arc = [a for a in arc if real(a)]
+    artdate.save()
+    add = [x for x in mv or [] if x["u"] not in have]
     save("stove-archive.json", sorted(arc + add, key=lambda x: x["d"], reverse=True)[:800])
 
 

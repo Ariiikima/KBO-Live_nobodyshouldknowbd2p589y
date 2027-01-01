@@ -128,6 +128,7 @@ async function handle(req, env) {
     }
     return json({ ok: true, topics });
   }
+  if (url.pathname === "/log") return json({ ok: true, events: (await env.SUBS.get("log", "json")) || [] });
   if (url.pathname === "/live") {
     try { return new Response(JSON.stringify(await liveGames()), { headers: { ...h, "Cache-Control": "no-store" } }); }
     catch (e) { return json({ ok: false, error: String(e && e.message).slice(0, 80) }, 502); }
@@ -232,6 +233,12 @@ async function tick(env) {
   ];
   if (!fresh.length) return;
   await env.SUBS.put("seen", JSON.stringify([...seen, ...fresh.map((e) => e.id)].slice(-400)));
+
+  if (games.length) { // 앱의 '받은 알림'에서 바로 볼 수 있게 경기 알림을 남김
+    const t = new Date(now + 9 * 3600e3).toISOString().slice(0, 19) + "+09:00";
+    const log = (await env.SUBS.get("log", "json")) || [];
+    await env.SUBS.put("log", JSON.stringify([...log, ...games.map((g) => ({ ...g, t }))].slice(-60)));
+  }
 
   const v = await vapidKeys(env.SUBS);
   const subs = [];

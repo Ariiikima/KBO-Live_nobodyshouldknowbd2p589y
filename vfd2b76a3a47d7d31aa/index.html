@@ -265,6 +265,10 @@ nav button[aria-current=page]{color:var(--acc)}
 .bd{font-size:9px}
 .brow{grid-template-columns:62px minmax(0,1fr) 48px}
 .bar p span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}.bar h1{white-space:nowrap}
+.bell{position:relative;flex:none;width:38px;height:38px;border:0;border-radius:99px;background:var(--chip);color:var(--ink);display:grid;place-items:center;cursor:pointer}.bell svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.bell i{position:absolute;top:7px;right:8px;width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px var(--bg)}
+.nlog{display:flex;gap:12px;align-items:flex-start;width:100%;padding:13px 16px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.nlog:first-of-type{border-top:0}.nlog .ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--card2);font-size:17px}.nlog b{display:block;font-size:14.5px}.nlog span.bd2{display:block;color:var(--ink);font-size:13.5px;margin-top:3px;line-height:1.45}.nlog small{display:block;color:var(--sub);font-size:12px;margin-top:4px}.nlog.new b::after{content:'NEW';margin-left:6px;font-size:10.5px;font-weight:800;color:#fff;background:#ef4444;border-radius:5px;padding:1px 5px;vertical-align:2px}
+.cbtn span{max-width:88px;overflow:hidden;text-overflow:ellipsis}.bar h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar>div:nth-child(2){min-width:0}a.nlog{text-decoration:none}
+@media (max-width:379px){.bar{gap:6px;padding-inline:12px}.cbtn span{max-width:60px}}
 .bar{gap:8px}.bar>div:nth-child(2){flex:1}.pill.yr{margin-left:0}
 .cbtn{display:flex;align-items:center;gap:6px;min-height:38px;background:var(--acc);color:var(--accink);font-weight:800;white-space:nowrap}.cbtn svg{width:11px;height:8px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}.cbtn[aria-expanded=true] svg{transform:rotate(180deg)}
 .pill.yr{min-height:38px;display:flex;align-items:center;gap:5px;padding-inline:11px}.pill.yr svg{width:10px;height:7px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}.pill.yr[aria-expanded=true] svg{transform:rotate(180deg)}.cmenu.ym{width:176px}.cbtn{padding-inline:11px}.lg{width:38px;height:38px}
@@ -280,6 +284,7 @@ nav button[aria-current=page]{color:var(--acc)}
     <div class="lg"><img src="icons/logo3.svg" alt="LCK 라이브" width="44" height="44"></div>
     <div><h1 id="ttl">LCK 리그</h1><p><span id="sea">2027 시즌 4월 개막 예정</span><span id="upd">데이터 기준 2026.12.25</span></p></div>
     <button class="pill cbtn" id="cbtn" aria-haspopup="true" aria-expanded="false" aria-controls="cmenu"><span id="cname">LCK</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.5 6 6l4.5-4.5"/></svg></button><button class="pill yr" id="ybtn" aria-haspopup="true" aria-expanded="false" aria-controls="ymenu" aria-label="연도 선택"><span id="yname">2026</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.5 6 6l4.5-4.5"/></svg></button>
+    <button class="bell" id="bell" aria-label="받은 알림"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9"/><path d="M10 19a2 2 0 0 0 4 0"/></svg><i id="bdot" hidden></i></button>
     <div class="cmenu" id="cmenu" aria-label="대회 선택" hidden></div>
     <div class="cmenu ym" id="ymenu" aria-label="연도 선택" hidden></div>
   </header>
@@ -525,9 +530,7 @@ const NEWS=[
  ['11.21','T1, 꼬마·톰 감독, 마타 코치와 결별','https://www.ggilbo.com/news/articleView.html?idxno=1194938'],
  ['11.20','kt, 서포터 켈린 영입','https://www.ggilbo.com/news/articleView.html?idxno=1194938'],
  ['11.19','디플러스 기아, 쇼메이커·스매쉬·씨맥 감독 재계약','https://www.ggilbo.com/news/articleView.html?idxno=1194938'],
- ['11.19','kt, 정글러 랩터 영입','https://www.ggilbo.com/news/articleView.html?idxno=1194938'],
- ['11.15','롤드컵 결승: BLG가 젠지를 3-1로 꺾고 우승, 결승 MVP 나이트','https://www.inven.co.kr/webzine/news/?news=323389'],
- ['09.13','젠지, 한화생명 3-1로 꺾고 LCK 2연패','https://sports.khan.co.kr/article/202609131832003']];
+ ['11.19','kt, 정글러 랩터 영입','https://www.ggilbo.com/news/articleView.html?idxno=1194938']];
 
 const PL=PLR.map((r,i)=>({id:i,t:r[0],n:r[1],en:r[2],rn:r[3],pos:r[4],tags:r[5]?r[5].split(','):[],until:r[6],st:r[7],story:r[8],mv:r[9],src:r[10]||SI}));
 const POS=['탑','정글','미드','원딜','서포터'];
@@ -596,11 +599,27 @@ const nyr=String(new Date(Date.now()+9*3600e3).getUTCFullYear());
 const nrow=n=>`<a class="nrow" href="${esc(n.u)}" target="_blank" rel="noopener"><span class="md">${(n.d.slice(0,4)===nyr?n.d.slice(5):n.d.slice(2)).replace(/-/g,'.')}</span><span>${esc(n.t)}</span></a>`;
 /* 소식은 위에서 고른 연도와 상관없이 늘 같은 목록을 최신순으로 보여줌 */
 const nuniq=l=>{const s=new Set();return l.filter(n=>!s.has(n.u+n.t)&&s.add(n.u+n.t)).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0)};
-const seasonNews=id=>Object.keys(SETS).sort().slice(-1).flatMap(y=>SETS[y].comps.filter(c=>c.id===id).flatMap(c=>c.news.map(([d,t,u])=>({d:y+'-'+d.replace('.','-'),t,u}))));
 const ncard=(h,l,auto)=>l.length?`<section class="card"><div class="ch">${h}${auto?'<small>자동 업데이트</small>':''}</div>${l.map(nrow).join('')}</section>`:'';
 function vNews(){const st=stoveList(),k=KN||[],c=CP(CMP);let top='';
- if(CMP!=='lck')top=ncard(c.n+' 소식',nuniq([...[...st,...k].filter(n=>c.re.test(n.t)),...seasonNews(CMP)]).slice(0,30),1);
- return top+ncard('이적 · 계약 소식',st,1)+ncard('LCK 소식',k.slice(0,15),1)+'<p class="disc">연도를 바꿔도 소식은 항상 최신순으로 보여요. 소식을 누르면 기사가 새 창으로 열려요.</p>'}
+ if(CMP!=='lck')top=ncard(c.n+' 소식',nuniq([...[...st,...k].filter(n=>c.re.test(n.t))]).slice(0,30),1);
+ return top+ncard('이적 · 계약 소식',st,1)+ncard('LCK 소식',k.slice(0,15),1)+`<p class="disc">${SYEAR} 시즌 소식만 최신순으로 모아요. 소식을 누르면 기사가 새 창으로 열려요.</p>`}
+
+/* ---------- 받은 알림 모아보기 (오른쪽 위 종) ----------
+   소식 알림은 data/push-events.json, 경기 시작·종료는 알림 서버(/log)가 보낸 즉시 */
+let NLOG=[],NL1=[],NL2=[],nSeen='';try{nSeen=localStorage.getItem('lck-noti-seen')||''}catch(e){}
+const nT=e=>Date.parse(e.t)||0;
+const nMine=()=>{const ts=new Set(['news',...fol]);return NLOG.filter(e=>(e.topics||[]).some(t=>ts.has(t))).sort((a,b)=>nT(b)-nT(a)).slice(0,40)};
+function nDot(){const l=nMine(),d=document.getElementById('bdot');if(d)d.hidden=!(l.length&&nT(l[0])>(+nSeen||0))}
+function nMix(){const ids=new Set(NL2.map(e=>e.id));NLOG=[...NL2,...NL1.filter(e=>!ids.has(e.id)&&!/^demo/.test(e.id||''))].filter(e=>e&&e.t&&e.title);nDot()}
+function pullNlog(){fetch('data/push-events.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.events){NL1=j.events;nMix()}}).catch(()=>{});
+ if(PUSH)fetch(PUSH+'/log',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.events){NL2=j.events;nMix()}}).catch(()=>{})}
+const nGame=e=>/^경기 /.test(e.title),nIcon=e=>/^경기 종료/.test(e.title)?'🏁':nGame(e)?'🎮':/^이적/.test(e.title)?'✍️':'📰';
+function nlogSheet(){const l=nMine(),seen=+nSeen||0;
+ open(`<div class="shh"><button class="x" aria-label="닫기">×</button><h2>받은 알림</h2><p class="sub">새 소식${fol.length?' · '+fol.map(k=>T[k].k).join('·')+' 경기':''}</p></div>
+ <div class="shb"><section class="card">${l.length?l.map(e=>{const ext=/^https?:/.test(e.url||'')&&!e.url.startsWith(location.origin),in_=`<span class="ic">${nIcon(e)}</span><span><b>${esc(e.title)}</b><span class="bd2">${esc(e.body)}</span><small>${hm(e.t)}${ext?' · 기사 보기':''}</small></span>`,c=`class="nlog ${nT(e)>seen?'new':''}"`;
+  return ext?`<a ${c} href="${esc(e.url)}" target="_blank" rel="noopener">${in_}</a>`:`<button ${c} data-nlog="${nGame(e)?'g':'n'}">${in_}</button>`}).join(''):'<div class="lvempty">아직 받은 알림이 없어요. 새 소식이나 팔로잉한 팀 경기 소식이 생기면 여기에 모여요.</div>'}</section>
+ <p class="disc">휴대폰 알림을 꺼 두어도 여기서 볼 수 있어요. 경기 알림은 팔로잉한 팀 것만 보여요.</p></div>`);
+ if(l.length){nSeen=String(nT(l[0]));try{localStorage.setItem('lck-noti-seen',nSeen)}catch(e){}nDot()}}
 
 /* ---------- 순위 ---------- */
 let rdTab='all';
@@ -786,7 +805,7 @@ loadSched();
 const reloadAll=()=>{loadSched();loadNews();loadLead();loadSA();loadRO()};
 const todayStr=()=>kst().toISOString().slice(0,10);
 function seasonHead(){const c=CP(CMP),t=todayStr(),l=cy()?(SCHED||[]).filter(ofC):[],el=document.getElementById('sea');
- document.getElementById('ttl').textContent=c.n;document.getElementById('cname').textContent=c.n;document.getElementById('yname').textContent=YR;
+ document.getElementById('ttl').textContent=c.n;document.getElementById('cname').textContent=c.id==='fst'?'퍼스트':c.n;document.getElementById('ttl').style.fontSize=c.n.length>6?'17px':'';document.getElementById('yname').textContent=YR;
  el.textContent=setOf(YR).empty?c.d:`${YR}년 ${c.d}`;
  if(!l.length)return;const o=l[0].date,e=l[l.length-1].date,D=x=>Date.UTC(+x.slice(0,4),+x.slice(5,7)-1,+x.slice(8,10));
  el.textContent=t<o?`${YR} 개막 D-${Math.round((D(o)-D(t))/864e5)}`:t<=e?`${YR} 대회 진행 중`:`${YR} 일정 종료`}
@@ -870,7 +889,7 @@ function go(v,push=true){if(!VIEWS[v])v='matches';cur=v;V.innerHTML=VIEWS[v]();
  document.querySelectorAll('nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.go===v)&&b.setAttribute('aria-current','page'));
  if(push&&location.hash!=='#'+v){try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}}
  window.scrollTo(0,0)}
-function toggleFol(k){fol=fol.includes(k)?fol.filter(x=>x!==k):[...fol,k];saveFol()}
+function toggleFol(k){fol=fol.includes(k)?fol.filter(x=>x!==k):[...fol,k];saveFol();nDot()}
 /* 바깥 기사 링크: 홈 화면 앱에서는 같은 창으로(새 창이 막히는 경우가 있어서), 브라우저에서는 새 탭으로 */
 const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 function openOut(url){if(isApp()){location.href=url;return}
@@ -881,6 +900,8 @@ document.addEventListener('click',e=>{if(!isApp())return;const a=e.target.closes
  e.preventDefault();location.href=u.href},true);
 document.addEventListener('click',e=>{
  const q=s=>e.target.closest(s);let el;
+ if(q('#bell')){menu();return nlogSheet()}
+ if(q('[data-nlog]')){const t=q('[data-nlog]').dataset.nlog;close();return go(t==='g'?'matches':'news')}
  if(q('#cbtn'))return menu(cmenu.hidden?'c':'');
  if(q('#ybtn'))return menu(ymenu.hidden?'y':'');
  if(el=q('[data-year]'))return setYear(+el.dataset.year);
@@ -949,6 +970,7 @@ const rtHot=()=>[...(RT&&RT.games||[]),...(BASE&&BASE.games||[])].some(g=>g.stat
 async function pullRT(now){if(!PUSH||rtBusy||document.hidden||(!now&&Date.now()-rtAt<(rtHot()?19e3:3e5)))return;rtBusy=true;rtAt=Date.now();
  try{const r=await fetch(PUSH+'/live',{cache:'no-store'}),j=r.ok?await r.json():null;if(j&&j.ok){RT=j;addTeams(j.teams);mix()}}catch(e){}rtBusy=false}
 pull();setInterval(()=>{if(!document.hidden)pull()},60000);setInterval(pullRT,5000);
+setTimeout(pullNlog,0);setTimeout(pullNlog,2500);setInterval(()=>{if(!document.hidden)pullNlog()},60000);
 /* 당겨서 새로고침 (홈 화면 앱에는 새로고침 버튼이 없어서) */
 (()=>{const ptr=document.createElement('div');ptr.className='ptr';document.body.appendChild(ptr);let y0=null,dy=0;
  const top=()=>(document.scrollingElement||document.documentElement).scrollTop<=0;
@@ -957,7 +979,7 @@ pull();setInterval(()=>{if(!document.hidden)pull()},60000);setInterval(pullRT,50
   const d=Math.min(dy,110);ptr.style.opacity=Math.min(d/70,1);ptr.style.transform=`translate(-50%,${d*.6}px)`;ptr.textContent=dy>80?'놓으면 새로고침':'당겨서 새로고침'},{passive:true});
  addEventListener('touchend',()=>{if(y0!==null&&dy>80&&top()){ptr.textContent='새로고침 중…';ptr.style.opacity=1;setTimeout(()=>location.reload(),150)}else{ptr.style.opacity=0;ptr.style.transform='translate(-50%,0)'}y0=null},{passive:true});
  const u=document.getElementById('upd');if(u){u.style.cursor='pointer';u.addEventListener('click',()=>location.reload())}})();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){pull();pullRT(true)}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){pull();pullRT(true);pullNlog()}});
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 loadYear();seasonHead();go(location.hash.slice(1)||'matches',false);
 }

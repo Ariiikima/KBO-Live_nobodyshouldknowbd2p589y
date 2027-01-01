@@ -1,96 +1,6 @@
 {
 "events": [
 {
-"id": "k:NXZZV0NnRTZ1QnM0MWd3RTZEMWJKR09wbVU?oc=5",
-"topics": [
-"news"
-],
-"title": "LCK 소식",
-"body": "T1, 4년 연속 올해의 e스포츠 팀상…스타즈에는 ‘페이커’ 이상혁 등 6명 선정",
-"url": "https://sports.khan.co.kr/article/202612151825003",
-"t": "2026-12-25T17:37:41+09:00"
-},
-{
-"id": "k:mVQS1Z0UE92QzFMNTV2WmlOMkhVQW5MY2Fu?oc=5",
-"topics": [
-"news"
-],
-"title": "LCK 소식",
-"body": "[LCK] LoL 다섯 번째 수상에도 쵸비는 침묵… LCK의 국제 경쟁력은",
-"url": "https://www.asportstv.kr/news/articleView.html?idxno=2427",
-"t": "2026-12-25T17:37:41+09:00"
-},
-{
-"id": "k:sU1A1NTk3Znp1UmMydF9DSjZNbEJfV3FSSQ?oc=5",
-"topics": [
-"news"
-],
-"title": "LCK 소식",
-"body": "롤드컵 명곡부터 캐럴까지…수원시립예술단 크리스마스 기획콘서트 선봬",
-"url": "https://www.kihoilbo.co.kr/news/articleView.html?idxno=3044338",
-"t": "2026-12-25T17:37:41+09:00"
-},
-{
-"id": "k:SQVJURXhiSjkxeVJXNHBYY1hvZmYwRHpOdw?oc=5",
-"topics": [
-"news"
-],
-"title": "LCK 소식",
-"body": "젠지 ‘쵸비’ 정지훈, ‘2026 LCK 어워드’ 올해의 선수상 등 5관왕",
-"url": "http://www.worktoday.co.kr/news/articleView.html?idxno=94008",
-"t": "2026-12-25T17:37:42+09:00"
-},
-{
-"id": "k:ZGl3WDVwOU5ZMUYyQ2tFNDZvdzhodEprN1E?oc=5",
-"topics": [
-"news"
-],
-"title": "LCK 소식",
-"body": "Hanwha Life Esports vs Gen.G 3–2 | LCK Cup 2025 Finals",
-"url": "https://www.sheepesports.com/kr/lol/matches/LCK%2F2025%20Season%2FCup_Finals_1?tab=roster",
-"t": "2026-12-25T17:37:42+09:00"
-},
-{
-"id": "k:ThwNnhjaUQxWXU5QkFsNDFPcXNjS3lrWWJn?oc=5",
-"topics": [
-"news"
-],
-"title": "LCK 소식",
-"body": "Nongshim RedForce vs Hanwha Life Esports 2–0 | LCK Cup 2026 Week 1",
-"url": "https://www.sheepesports.com/kr/lol/matches/LCK%2F2026%20Season%2FCup_Week%201_9?tab=stats",
-"t": "2026-12-25T18:22:29+09:00"
-},
-{
-"id": "demo:1225:1",
-"topics": [
-"news"
-],
-"title": "[예시] 이적·계약 소식",
-"body": "여기에 기사 제목이 나와요. 누르면 기사가 열려요.",
-"url": "https://ariiikima.github.io/KBO-Live_nobodyshouldknowbd2p589y/vfd2b76a3a47d7d31aa/",
-"t": "2026-12-25T18:48:00+09:00"
-},
-{
-"id": "demo:1225:2",
-"topics": [
-"news"
-],
-"title": "[예시] 경기 시작 · T1 vs 젠지",
-"body": "LCK컵 경기가 시작됐어요.",
-"url": "https://ariiikima.github.io/KBO-Live_nobodyshouldknowbd2p589y/vfd2b76a3a47d7d31aa/",
-"t": "2026-12-25T18:48:00+09:00"
-},
-{
-"id": "demo:1225:3",
-"topics": [
-"news"
-],
-"title": "[예시] 경기 종료 · T1 2 : 1 젠지",
-"body": "T1 승리",
-"url": "https://ariiikima.github.io/KBO-Live_nobodyshouldknowbd2p589y/vfd2b76a3a47d7d31aa/",
-"t": "2026-12-25T18:48:00+09:00"
-},
-{
 "id": "k:0VWWDkxazgyRXpXUzhKczd3ODN6ampDR3Rm?oc=5",
 "topics": [
 "news"
@@ -119,26 +29,6 @@
 "body": "[오!쎈 인터뷰] IG 손대영 총감독 “7년 만의 월즈 4강 반등, 결국 팀원들 때문에 남았다” ①",
 "url": "https://www.osen.co.kr/article/G1112928638",
 "t": "2026-12-27T15:20:58+09:00"
-},
-{
-"id": "k:ews.php?sclass=17&iskin=mr&p=42&c=304535",
-"topics": [
-"news"
-],
-"title": "LCK 소식",
-"body": "[LCK] DRX 김상수 감독, \"개막전 승리 기뻐... 강팀 이기려면 더 성장해야\" | 웹진 인벤",
-"url": "https://m.inven.co.kr/webzine/wznews.php?sclass=17&iskin=mr&p=42&c=304535",
-"t": "2026-12-28T19:36:50+09:00"
-},
-{
-"id": "k:26-lol-esports-seasons-month-by-month/kr",
-"topics": [
-"news"
-],
-"title": "LCK 소식",
-"body": "월별로 돌아본 2026 LoL 이스포츠 시즌의 주인공 12명",
-"url": "https://www.sheepesports.com/kr/articles/the-12-main-characters-of-the-2026-lol-esports-seasons-month-by-month/kr",
-"t": "2026-12-28T22:47:59+09:00"
 },
 {
 "id": "k:ress.todayan.com/newsRead.php?no=1050431",
@@ -189,16 +79,6 @@
 "body": "LCK, 디플러스 기아 슬롯 매각... 2월 말 계약 목표",
 "url": "https://www.inven.co.kr/webzine/news/?news=325051&site=lol",
 "t": "2026-12-31T15:37:50+09:00"
-},
-{
-"id": "k:tps://www.osen.co.kr/article/G1111978803",
-"topics": [
-"news"
-],
-"title": "LCK 소식",
-"body": "[롤드컵] 체급의 젠지, 디알엑스 상대 1세트 완벽 ‘기선 제압’",
-"url": "https://www.osen.co.kr/article/G1111978803",
-"t": "2027-01-01T20:27:31+09:00"
 }
 ]
 }
